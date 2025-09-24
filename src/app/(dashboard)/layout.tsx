@@ -6,7 +6,6 @@ import {
   LineChart,
   Menu,
   Package,
-  Package2,
   ShoppingCart,
   MessageSquare,
 } from 'lucide-react';
@@ -24,6 +23,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 
 const navItems = [
   { href: '/dashboard', icon: LineChart, label: 'Dashboard' },
@@ -46,8 +46,7 @@ export default function DashboardLayout({
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold">
-              <Package2 className="h-6 w-6 text-primary" />
-              <span className="">GullyDukaan</span>
+              <GullyDukaanLogo className="h-8 w-auto text-primary" />
             </Link>
           </div>
           <div className="flex-1">
@@ -88,8 +87,7 @@ export default function DashboardLayout({
                   href="#"
                   className="mb-4 flex items-center gap-2 text-lg font-semibold"
                 >
-                  <Package2 className="h-6 w-6 text-primary" />
-                  <span className="">GullyDukaan</span>
+                   <GullyDukaanLogo className="h-8 w-auto text-primary" />
                 </Link>
                 {navItems.map((item) => (
                   <Link
