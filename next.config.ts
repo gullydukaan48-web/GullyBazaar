@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -29,6 +30,10 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  // Adding server configuration to ensure it's accessible on the local network.
+  devServer: {
+    hostname: '0.0.0.0',
   },
 };
 
