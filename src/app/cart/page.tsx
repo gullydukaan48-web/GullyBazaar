@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React from 'react';
@@ -35,6 +36,7 @@ export default function CartPage() {
 
   return (
     <div className="container py-12">
+       <Link href="/" className="text-sm text-primary hover:underline mb-4 block">&larr; Continue Shopping</Link>
       <h1 className="text-3xl font-bold tracking-tight mb-8">My Cart</h1>
       <div className="grid lg:grid-cols-3 gap-12 items-start">
         <div className="lg:col-span-2 flex flex-col gap-6">
