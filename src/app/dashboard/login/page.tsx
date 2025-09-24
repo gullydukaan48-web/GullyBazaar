@@ -20,7 +20,7 @@ import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 
-export default function VendorLoginPage() {
+export default function DukaanLoginPage() {
   const [email, setEmail] = React.useState('vendor@example.com');
   const [password, setPassword] = React.useState('password123');
   const [showPassword, setShowPassword] = React.useState(false);
@@ -31,7 +31,7 @@ export default function VendorLoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      login(email, password, 'vendor');
+      login(email, password, 'dukaan');
       toast({ title: "Login Successful", description: "Welcome to your dashboard." });
       router.push('/dashboard');
     } catch (error) {
@@ -63,7 +63,7 @@ export default function VendorLoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="vendor@example.com"
+                  placeholder="dukaan@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -104,3 +104,5 @@ export default function VendorLoginPage() {
     </div>
   )
 }
+
+    

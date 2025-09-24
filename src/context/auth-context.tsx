@@ -11,12 +11,12 @@ interface User {
   phone?: string;
   addresses?: Address[];
   orders?: CustomerOrder[];
-  type: 'customer' | 'vendor';
+  type: 'customer' | 'dukaan';
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, type?: 'customer' | 'vendor', details?: { name: string }) => void;
+  login: (email: string, password: string, type?: 'customer' | 'dukaan', details?: { name: string }) => void;
   loginWithOtp: (phone: string, otp: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
@@ -76,55 +76,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const login = (email: string, password: string, type: 'customer' | 'vendor' = 'customer', details?: { name: string }) => {
+  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
-    if (type === 'vendor') {
-        const storedUser = localStorage.getItem('gullydukaan-user');
-        const storedSettings = localStorage.getItem('app-settings');
+    if (type === 'dukaan') {
+        const storedSettingsJSON = localStorage.getItem('app-settings');
 
         // Handle registration flow (details are passed)
         if (details?.name) {
-            const vendorUser: User = {
-                id: `ven_${Date.now()}`,
+            const dukaanUser: User = {
+                id: `duk_${Date.now()}`,
                 name: details.name,
                 email,
-                type: 'vendor',
+                type: 'dukaan',
                 addresses: [],
                 orders: [],
             };
-            updateUserInStorage(vendorUser);
+            updateUserInStorage(dukaanUser);
             return;
         }
 
         // Handle login flow (no details passed)
-        // First, try to log in with an existing user object
-        if (storedUser) {
-            const parsedUser: User = JSON.parse(storedUser);
-            if (parsedUser.type === 'vendor' && parsedUser.email === email) {
+        if (storedSettingsJSON) {
+            const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
+            if (dukaanSettings.ownerEmail === email) {
+                // In a real app, you'd verify the password hash here.
+                const dukaanUser: User = {
+                    id: `duk_${dukaanSettings.ownerEmail}`,
+                    name: dukaanSettings.ownerName,
+                    email: dukaanSettings.ownerEmail,
+                    type: 'dukaan'
+                };
+                updateUserInStorage(dukaanUser);
+                return;
+            }
+        }
+        
+        // Fallback for user object if settings are somehow missing
+        const storedUserJSON = localStorage.getItem('gullydukaan-user');
+         if (storedUserJSON) {
+            const parsedUser: User = JSON.parse(storedUserJSON);
+            if (parsedUser.type === 'dukaan' && parsedUser.email === email) {
                 // In a real app, you'd verify the password hash here
                 updateUserInStorage(parsedUser);
                 return;
             }
         }
-        
-        // If no user object, fall back to settings (e.g., for first login after registration on another device)
-        if (storedSettings) {
-            const vendorSettings: Settings = JSON.parse(storedSettings);
-            if (vendorSettings.ownerEmail === email) {
-                // In a real app, you'd verify the password here.
-                const vendorUser: User = {
-                    id: `ven_${vendorSettings.ownerEmail}`,
-                    name: vendorSettings.ownerName,
-                    email: vendorSettings.ownerEmail,
-                    type: 'vendor'
-                };
-                updateUserInStorage(vendorUser);
-                return;
-            }
-        }
 
         // If neither method works, throw an error.
-        throw new Error('Invalid vendor credentials.');
+        throw new Error('Invalid Dukaan credentials.');
     }
 
     // Customer login
@@ -246,3 +245,5 @@ export function useAuth() {
   }
   return context;
 }
+
+    

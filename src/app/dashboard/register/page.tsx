@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
 import { Eye, EyeOff } from 'lucide-react';
 
-export default function VendorRegisterPage() {
+export default function DukaanRegisterPage() {
   const [ownerName, setOwnerName] = React.useState('');
   const [storeName, setStoreName] = React.useState('');
   const [email, setEmail] = React.useState('');
@@ -64,7 +64,7 @@ export default function VendorRegisterPage() {
     try {
       // Now, use the login function to create the user state and store it.
       // This ensures both the settings and the user object are created.
-      login(email, password, 'vendor', { name: ownerName });
+      login(email, password, 'dukaan', { name: ownerName });
       
       toast({ 
         title: "Registration Successful", 
@@ -88,7 +88,7 @@ export default function VendorRegisterPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
             <GullyDukaanLogo className="h-20 w-auto mx-auto mb-4" />
-          <CardTitle className="text-2xl">Create a Vendor Account</CardTitle>
+          <CardTitle className="text-2xl">Create a Dukaan Account</CardTitle>
           <CardDescription>
             Join our platform and start selling today.
           </CardDescription>
@@ -107,7 +107,7 @@ export default function VendorRegisterPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="storeName">Store Name</Label>
+                <Label htmlFor="storeName">Dukaan Name</Label>
                 <Input
                   id="storeName"
                   placeholder="e.g., John's General Store"
@@ -121,7 +121,7 @@ export default function VendorRegisterPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="vendor@example.com"
+                  placeholder="dukaan@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -173,3 +173,5 @@ export default function VendorRegisterPage() {
     </div>
   )
 }
+
+    

@@ -20,7 +20,7 @@ import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Eye, EyeOff } from 'lucide-react';
 
-function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'vendor' }) {
+function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'dukaan' }) {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
@@ -33,7 +33,7 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
     try {
       login(email, password, userType);
       
-      if (userType === 'vendor') {
+      if (userType === 'dukaan') {
         toast({ title: "Login Successful", description: "Welcome to your dashboard." });
         router.push('/dashboard');
       } else {
@@ -51,7 +51,7 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
     }
   };
 
-  const defaultEmail = userType === 'vendor' ? 'vendor@example.com' : 'customer@example.com';
+  const defaultEmail = userType === 'dukaan' ? 'dukaan@example.com' : 'customer@example.com';
 
   return (
     <form onSubmit={handleLogin}>
@@ -102,7 +102,7 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
   )
 }
 
-function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'vendor' }) {
+function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'dukaan' }) {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -131,9 +131,9 @@ function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'v
     e.preventDefault();
     if (otp.length === 6) {
         try {
-            if (userType === 'vendor') {
-                // Mock vendor OTP login
-                login('vendor@example.com', 'password123', 'vendor', { name: 'Vendor' });
+            if (userType === 'dukaan') {
+                // Mock dukaan OTP login
+                login('vendor@example.com', 'password123', 'dukaan', { name: 'Dukaan Owner' });
                 toast({ title: "Login Successful", description: "Welcome to your dashboard." });
                 router.push('/dashboard');
             } else {
@@ -203,7 +203,7 @@ function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'v
   )
 }
 
-function LoginPortal({ userType }: { userType: 'customer' | 'vendor' }) {
+function LoginPortal({ userType }: { userType: 'customer' | 'dukaan' }) {
     const title = userType === 'customer' ? 'Customer Login' : 'Dukaan Login';
     const description = userType === 'customer' 
         ? "Enter your mobile number to get started."
@@ -276,9 +276,11 @@ export default function LoginPage() {
             <LoginPortal userType="customer" />
         </TabsContent>
         <TabsContent value="dukaan">
-            <LoginPortal userType="vendor" />
+            <LoginPortal userType="dukaan" />
         </TabsContent>
       </Tabs>
     </div>
   )
 }
+
+    

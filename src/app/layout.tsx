@@ -48,7 +48,7 @@ function AuthArea() {
     )
   }
 
-  const isVendor = user.type === 'vendor';
+  const isDukaan = user.type === 'dukaan';
   
   return (
       <DropdownMenu>
@@ -70,7 +70,7 @@ function AuthArea() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
            <DropdownMenuGroup>
-              {isVendor ? (
+              {isDukaan ? (
                 <>
                    <DropdownMenuItem asChild>
                     <Link href="/dashboard">
@@ -127,7 +127,7 @@ function AuthArea() {
               )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            {!isVendor && (
+            {!isDukaan && (
               <>
                 <DropdownMenuGroup>
                     <DropdownMenuItem asChild>
@@ -250,3 +250,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    
