@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type {Metadata} from 'next';
@@ -12,12 +11,17 @@ import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield } from 'lucide-react';
+import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import SearchBar from '@/components/search-bar';
 import { CartProvider, useCart } from '@/context/cart-context';
 import { Badge } from '@/components/ui/badge';
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -27,10 +31,10 @@ function AuthArea() {
 
   if (!user) {
     return (
-      <Button variant="ghost" className="hidden lg:flex" asChild>
+      <Button variant="ghost" asChild>
         <Link href="/login">
             <User className="h-5 w-5 mr-2" />
-            Login
+            <span className="hidden sm:inline">Login</span>
         </Link>
       </Button>
     )
@@ -125,36 +129,45 @@ function CartButton() {
     )
 }
 
+function MobileSearchSheet() {
+    return (
+        <Sheet>
+            <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden">
+                    <Search className="h-5 w-5" />
+                    <span className="sr-only">Search</span>
+                </Button>
+            </SheetTrigger>
+            <SheetContent side="top" className="p-4">
+                <SearchBar />
+            </SheetContent>
+        </Sheet>
+    )
+}
+
 function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-20 items-center gap-6">
-            {/* 1. Logo */}
-            <Link href="/" className="flex items-center space-x-2 shrink-0">
+        <div className="container flex h-20 items-center justify-between gap-4">
+            <Link href="/" className="flex items-center space-x-2 shrink-0 mr-4">
                 <GullyDukaanLogo className="h-10 w-auto text-primary" />
             </Link>
             
-            {/* 2. Location */}
-            <Button variant="ghost" className="hidden md:flex items-center gap-2 text-left h-auto">
-                <MapPin className="w-5 h-5 text-primary" />
-                <div className="grid gap-0.5">
-                    <p className="font-bold text-base">Delivering to</p>
-                    <p className="text-xs text-muted-foreground">123 Fashion Street, Bangalore...</p>
-                </div>
-                <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            </Button>
-
-
-            {/* 3. Search Bar */}
-            <div className="flex-1 hidden sm:block">
+            <div className="flex-1 hidden md:block">
                  <SearchBar />
             </div>
 
-            <div className="flex items-center justify-end gap-2">
-                {/* 4. Login */}
+            <div className="flex items-center justify-end gap-1 sm:gap-2">
+                <Button variant="ghost" className="hidden sm:flex items-center gap-2 text-left h-auto">
+                    <MapPin className="w-5 h-5 text-primary" />
+                    <div className="hidden lg:grid gap-0.5">
+                        <p className="font-bold text-sm">Delivering to</p>
+                        <p className="text-xs text-muted-foreground">Bangalore 560001</p>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-muted-foreground hidden lg:block" />
+                </Button>
+                <MobileSearchSheet />
                 <AuthArea />
-                
-                {/* 5. Cart */}
                 <CartButton />
             </div>
         </div>
