@@ -331,8 +331,6 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
   let finalPrice = product.price;
   let appliedPromotion = null;
 
-  // Simple promotion logic: apply the first active promotion. 
-  // A more complex system might handle multiple promotions.
   if (activePromotions.length > 0) {
       const firstActivePromo = activePromotions[0];
       if (firstActivePromo.type === 'percentage') {
@@ -432,8 +430,8 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onEdit(product)}>Edit</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onDelete(product)} className="text-destructive">Delete</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onEdit(product)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onDelete(product)} className="text-destructive">Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </CardFooter>

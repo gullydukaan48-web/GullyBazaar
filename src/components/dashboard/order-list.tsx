@@ -32,7 +32,6 @@ export default function OrderList() {
             order.id === orderId ? { ...order, status: newStatus } : order
         )
     );
-    // Here you would typically also make an API call to update the backend
   };
 
   const getStatusBadgeVariant = (status: Order["status"]): "default" | "destructive" | "secondary" | "outline" => {
@@ -92,10 +91,10 @@ export default function OrderList() {
                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
                   <DropdownMenuItem>View Details</DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'confirmed')}>Mark as Confirmed</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'out_for_delivery')}>Mark as Out for Delivery</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleStatusChange(order.id, 'delivered')}>Mark as Delivered</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'confirmed')}>Mark as Confirmed</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'out_for_delivery')}>Mark as Out for Delivery</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'delivered')}>Mark as Delivered</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </TableCell>

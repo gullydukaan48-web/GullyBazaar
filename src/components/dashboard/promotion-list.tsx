@@ -194,13 +194,13 @@ export default function PromotionList() {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
-                                        <DropdownMenuItem onClick={() => handleEdit(promo)}>Edit</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => handleEdit(promo)}>Edit</DropdownMenuItem>
                                         {promo.status === 'active' ? (
-                                            <DropdownMenuItem onClick={() => handleStatusChange(promo.id, 'inactive')}>Deactivate</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => handleStatusChange(promo.id, 'inactive')}>Deactivate</DropdownMenuItem>
                                         ) : (
-                                            <DropdownMenuItem onClick={() => handleStatusChange(promo.id, 'active')}>Activate</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => handleStatusChange(promo.id, 'active')}>Activate</DropdownMenuItem>
                                         )}
-                                        <DropdownMenuItem onClick={() => handleDeleteRequest(promo)} className="text-destructive">Delete</DropdownMenuItem>
+                                        <DropdownMenuItem onSelect={() => handleDeleteRequest(promo)} className="text-destructive">Delete</DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             </TableCell>
