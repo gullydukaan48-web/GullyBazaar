@@ -97,28 +97,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // First, check if a user object matches
         const storedUserJSON = localStorage.getItem('gullydukaan-user');
          if (storedUserJSON) {
-            const parsedUser: User = JSON.parse(storedUserJSON);
-            if (parsedUser.type === 'dukaan' && parsedUser.email === email) {
-                // In a real app, you'd verify the password hash here
-                updateUserInStorage(parsedUser);
-                return;
+            try {
+                const parsedUser: User = JSON.parse(storedUserJSON);
+                if (parsedUser.type === 'dukaan' && parsedUser.email === email) {
+                    // In a real app, you'd verify the password hash here
+                    updateUserInStorage(parsedUser);
+                    return;
+                }
+            } catch (e) {
+                console.error("Error parsing user from storage", e);
             }
         }
         
         // Fallback to check settings if user object is somehow missing/mismatched
         const storedSettingsJSON = localStorage.getItem('app-settings');
         if (storedSettingsJSON) {
-            const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
-            if (dukaanSettings.ownerEmail === email) {
-                // In a real app, you'd verify the password hash here.
-                const dukaanUser: User = {
-                    id: `duk_${dukaanSettings.ownerEmail}`,
-                    name: dukaanSettings.ownerName,
-                    email: dukaanSettings.ownerEmail,
-                    type: 'dukaan'
-                };
-                updateUserInStorage(dukaanUser);
-                return;
+            try {
+                const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
+                if (dukaanSettings.ownerEmail === email) {
+                    // In a real app, you'd verify the password hash here.
+                    const dukaanUser: User = {
+                        id: `duk_${dukaanSettings.ownerEmail}`,
+                        name: dukaanSettings.ownerName,
+                        email: dukaanSettings.ownerEmail,
+                        type: 'dukaan'
+                    };
+                    updateUserInStorage(dukaanUser);
+                    return;
+                }
+            } catch(e) {
+                console.error("Error parsing settings from storage", e);
             }
         }
 
