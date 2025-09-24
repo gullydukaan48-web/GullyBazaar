@@ -93,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return;
         }
 
-        // Handle login flow
+        // Handle Dukaan login flow
         const storedSettingsJSON = localStorage.getItem('app-settings');
         if (storedSettingsJSON) {
             try {
