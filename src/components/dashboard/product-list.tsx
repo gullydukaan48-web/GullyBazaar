@@ -21,8 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { products as initialProducts } from "@/lib/data"
-import type { Product, ProductDetails } from "@/lib/types"
+import { products as initialProducts, promotions as initialPromotions } from "@/lib/data"
+import type { Product, ProductDetails, Promotion } from "@/lib/types"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
   Dialog,
@@ -307,7 +307,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   )
 }
 
-function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: (product: Product) => void, onDelete: (product: Product) => void }) {
+function ProductCard({ product, promotions, onEdit, onDelete }: { product: Product, promotions: Promotion[], onEdit: (product: Product) => void, onDelete: (product: Product) => void }) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   
@@ -326,8 +326,26 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
       setCurrent(api.selectedScrollSnap() + 1)
     })
   }, [api])
+
+  const activePromotions = promotions.filter(p => p.status === 'active');
+  let finalPrice = product.price;
+  let appliedPromotion = null;
+
+  // Simple promotion logic: apply the first active promotion. 
+  // A more complex system might handle multiple promotions.
+  if (activePromotions.length > 0) {
+      const firstActivePromo = activePromotions[0];
+      if (firstActivePromo.type === 'percentage') {
+          finalPrice = product.price * (1 - firstActivePromo.discount / 100);
+          appliedPromotion = `${firstActivePromo.discount}% off`;
+      } else if (firstActivePromo.type === 'fixed') {
+          finalPrice = product.price - firstActivePromo.discount;
+          appliedPromotion = `₹${firstActivePromo.discount} off`;
+      }
+  }
+
+  const discount = product.mrp > finalPrice ? Math.round(((product.mrp - finalPrice) / product.mrp) * 100) : 0;
   
-  const discount = product.mrp > product.price ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0;
   const hasImages = product.images && product.images.length > 0;
   const imageCount = product.images.length;
 
@@ -386,11 +404,14 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
             ))}
           </div>
         )}
+         {appliedPromotion && (
+          <Badge variant="destructive" className="absolute top-2 left-2">{appliedPromotion}</Badge>
+        )}
       </CardHeader>
       <CardContent className="p-4 grid gap-2">
         <CardTitle className="text-base line-clamp-1">{product.title}</CardTitle>
         <div className="flex items-baseline gap-2">
-          <span className="text-lg font-bold">₹{product.price.toFixed(2)}</span>
+          <span className="text-lg font-bold">₹{finalPrice.toFixed(2)}</span>
            {discount > 0 && (
             <>
                 <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
@@ -422,6 +443,7 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
 
 export default function ProductList() {
   const [products, setProducts] = React.useState<Product[]>(initialProducts)
+  const [promotions, setPromotions] = React.useState<Promotion[]>(initialPromotions);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
   const [deleteConfirmationOpen, setDeleteConfirmationOpen] = React.useState(false)
@@ -489,7 +511,7 @@ export default function ProductList() {
           </div>
           <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} onEdit={handleEdit} onDelete={handleDeleteRequest} />
+              <ProductCard key={product.id} product={product} promotions={promotions} onEdit={handleEdit} onDelete={handleDeleteRequest} />
             ))}
           </div>
         </div>
@@ -514,3 +536,5 @@ export default function ProductList() {
     </>
   )
 }
+
+    
