@@ -14,6 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Separator } from '@/components/ui/separator';
 
 export default function SettingsPage() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === '6');
@@ -66,16 +67,44 @@ export default function SettingsPage() {
         
         <Card>
           <CardHeader>
-            <CardTitle>Social Profiles</CardTitle>
+            <CardTitle>Social & Web Profiles</CardTitle>
             <CardDescription>
-              Link your social media accounts.
+              Link your social media accounts and website.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-                <Label htmlFor="instagram-url">Instagram Profile URL</Label>
-                <Input id="instagram-url" placeholder="https://instagram.com/riaboutique" />
+          <CardContent className="grid gap-6">
+            <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="instagram-url">Instagram</Label>
+                    <Input id="instagram-url" placeholder="https://instagram.com/riaboutique" />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="facebook-url">Facebook</Label>
+                    <Input id="facebook-url" placeholder="https://facebook.com/riaboutique" />
+                </div>
             </div>
+             <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="twitter-url">X (Twitter)</Label>
+                    <Input id="twitter-url" placeholder="https://x.com/riaboutique" />
+                </div>
+            </div>
+             <Separator className="my-2" />
+             <div className="grid gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="website-url">Personal Website URL</Label>
+                    <Input id="website-url" placeholder="https://riaboutique.com" />
+                </div>
+                <div className="flex items-center justify-between space-x-2 rounded-lg border p-4">
+                  <Label htmlFor="order-routing" className="flex flex-col space-y-1">
+                    <span>Route Website Orders</span>
+                    <span className="font-normal leading-snug text-muted-foreground">
+                        Enable this to route orders from your personal website to the GullyDukaan dashboard. Requires setup.
+                    </span>
+                  </Label>
+                  <Switch id="order-routing" />
+                </div>
+             </div>
           </CardContent>
         </Card>
 
@@ -116,7 +145,7 @@ export default function SettingsPage() {
                 </div>
             </div>
           </CardContent>
-        </Card>
+        </card>
         
         <Card>
           <CardHeader>
