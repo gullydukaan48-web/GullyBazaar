@@ -137,9 +137,12 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
                     <Label htmlFor="colorFamily" className="text-right">Colour Family</Label>
                     <Input id="colorFamily" name="colorFamily" value={details.colorFamily || ''} onChange={handleDetailChange} className="col-span-3" />
                   </div>
-                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="size" className="text-right">Size</Label>
-                    <Input id="size" name="size" value={details.size || ''} onChange={handleDetailChange} className="col-span-3" />
+                   <div className="grid grid-cols-4 items-start gap-4">
+                    <Label htmlFor="size" className="text-right pt-2">Size</Label>
+                    <div className="col-span-3">
+                      <Input id="size" name="size" value={details.size || ''} onChange={handleDetailChange} />
+                      <p className="text-xs text-muted-foreground mt-1">Enter sizes separated by commas (e.g., S, M, L, XL).</p>
+                    </div>
                   </div>
                 </div>
               </AccordionContent>
