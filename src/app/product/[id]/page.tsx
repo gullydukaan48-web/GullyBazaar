@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { products } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
   return (
     <div className="container mx-auto max-w-5xl py-12">
+      <Link href="/" className="text-sm text-primary hover:underline mb-4 block">&larr; Back to Home</Link>
       <div className="grid md:grid-cols-2 gap-12">
         <div>
           <div className="aspect-square relative rounded-lg overflow-hidden border">
