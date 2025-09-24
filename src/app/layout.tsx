@@ -59,7 +59,25 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const isDashboard = (children as React.ReactElement)?.props?.childProp?.segment === '__PAGE__';
+  
+  const isDashboardLayout = (children as any)?.props?.childProp?.segment === '(dashboard)';
+
+  if (isDashboardLayout) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        </head>
+        <body className={cn("font-body antialiased min-h-screen bg-background", inter.variable)}>
+            <SettingsProvider>
+              {children}
+            </SettingsProvider>
+        </body>
+      </html>
+    );
+  }
 
   return (
     <html lang="en" suppressHydrationWarning>
