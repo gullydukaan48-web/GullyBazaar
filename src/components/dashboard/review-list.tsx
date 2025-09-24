@@ -1,7 +1,8 @@
+
 "use client"
 
 import * as React from "react"
-import { Star, StarHalf, CircleDollarSign } from "lucide-react"
+import { Star, StarHalf, CircleDollarSign, Bot, Loader2, CornerDownRight } from "lucide-react"
 import { reviews as initialReviews } from "@/lib/data"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -20,7 +21,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "../ui/badge"
-import type { Review } from "@/lib/types"
+import type { Review, ReviewReply } from "@/lib/types"
+import { Textarea } from "../ui/textarea"
+import { useToast } from "@/hooks/use-toast"
+import { generateCustomerResponse } from "@/ai/flows/generate-customer-response"
+import { Separator } from "../ui/separator"
 
 function StarRating({ rating }: { rating: number }) {
     const fullStars = Math.floor(rating);
@@ -80,6 +85,108 @@ function RefundDialog({ review, onOfferRefund }: { review: Review, onOfferRefund
     )
 }
 
+function ReplyDialog({ 
+    review, 
+    onReply,
+    replyType 
+}: { 
+    review: Review, 
+    onReply: (reviewId: string, reply: ReviewReply) => void,
+    replyType: 'public' | 'private'
+}) {
+    const [replyText, setReplyText] = React.useState("");
+    const [isOpen, setIsOpen] = React.useState(false);
+    const [isPending, startTransition] = React.useTransition();
+    const { toast } = useToast();
+
+    const handleGenerateResponse = () => {
+        startTransition(async () => {
+            try {
+                const prompt = `Customer review: "${review.comment}". Product: "${review.productName}". Generate a ${replyType} and professional response.`;
+                const result = await generateCustomerResponse({
+                    customerInquiry: prompt,
+                    productDetails: `Product: ${review.productName}, Rating: ${review.rating}/5`,
+                });
+                setReplyText(result.response);
+            } catch (error) {
+                console.error(error);
+                toast({
+                    title: "Error",
+                    description: "Failed to generate a response. Please try again.",
+                    variant: "destructive",
+                });
+            }
+        });
+    }
+    
+    const handleSubmitReply = () => {
+        if (!replyText.trim()) {
+            toast({ title: "Reply cannot be empty.", variant: "destructive"});
+            return;
+        }
+        const newReply: ReviewReply = {
+            author: 'vendor',
+            content: replyText,
+            date: new Date().toLocaleDateString('en-CA'),
+            type: replyType,
+        };
+        onReply(review.id, newReply);
+        setIsOpen(false);
+        setReplyText("");
+    }
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                    {replyType === 'public' ? "Reply" : "Reply Privately"}
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>Reply to {review.customerName}</DialogTitle>
+                    <DialogDescription>
+                        {replyType === 'public' ? 'Your response will be publicly visible on the product page.' : 'Your response will be sent privately to the customer.'}
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid gap-2">
+                        <Label>Customer Comment:</Label>
+                        <p className="text-sm text-muted-foreground p-3 bg-muted rounded-md">{review.comment}</p>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="reply-text">Your Response</Label>
+                        <Textarea 
+                            id="reply-text" 
+                            value={replyText} 
+                            onChange={(e) => setReplyText(e.target.value)} 
+                            placeholder="Type your response here..."
+                            className="min-h-32"
+                        />
+                    </div>
+                    <Button onClick={handleGenerateResponse} variant="secondary" className="w-full sm:w-auto justify-self-start" disabled={isPending}>
+                         {isPending ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Generating...
+                            </>
+                        ) : (
+                            <>
+                                <Bot className="mr-2 h-4 w-4" />
+                                Generate with AI
+                            </>
+                        )}
+                    </Button>
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
+                    <Button onClick={handleSubmitReply}>Send Reply</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 export default function ReviewList() {
     const [reviews, setReviews] = React.useState<Review[]>(initialReviews)
     const avatars = PlaceHolderImages.filter(p => parseInt(p.id) >= 7);
@@ -91,6 +198,14 @@ export default function ReviewList() {
     const handleIgnore = (reviewId: string) => {
         setReviews(reviews.map(r => r.id === reviewId ? { ...r, refundStatus: 'ignored' } : r))
     }
+    
+    const handleReply = (reviewId: string, reply: ReviewReply) => {
+        setReviews(reviews.map(r => 
+            r.id === reviewId 
+            ? { ...r, replies: [...r.replies, reply] } 
+            : r
+        ))
+    }
 
     return (
         <div className="grid gap-6">
@@ -98,6 +213,7 @@ export default function ReviewList() {
                 const avatar = avatars[index % avatars.length];
                 const isEscalation = review.rating <= 3;
                 const refundActionTaken = review.refundStatus && review.refundStatus !== 'none';
+                const hasReplied = review.replies.some(r => r.author === 'vendor');
 
                 return (
                     <Card key={review.id}>
@@ -118,12 +234,29 @@ export default function ReviewList() {
                                     </div>
                                     <p className="text-sm text-muted-foreground mt-2">{review.comment}</p>
                                     
-                                    {isEscalation && !refundActionTaken && (
-                                        <div className="flex gap-2 mt-2">
-                                            <RefundDialog review={review} onOfferRefund={handleOfferRefund} />
-                                            <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => handleIgnore(review.id)}>Ignore</Button>
+                                    {review.replies.map((reply, i) => (
+                                        <div key={i} className="mt-4 ml-6 pl-4 border-l-2">
+                                            <div className="flex items-center gap-2">
+                                                <CornerDownRight className="h-4 w-4 text-muted-foreground" />
+                                                <p className="font-semibold text-sm">Your Reply</p>
+                                                <p className="text-xs text-muted-foreground">{reply.date}</p>
+                                            </div>
+                                            <p className="text-sm text-muted-foreground mt-1">{reply.content}</p>
                                         </div>
-                                    )}
+                                    ))}
+                                    
+                                    <div className="mt-4 flex gap-2">
+                                        {isEscalation ? (
+                                            <>
+                                                <ReplyDialog review={review} onReply={handleReply} replyType="private" />
+                                                {!refundActionTaken && <RefundDialog review={review} onOfferRefund={handleOfferRefund} />}
+                                                {!refundActionTaken && <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => handleIgnore(review.id)}>Ignore</Button>}
+                                            </>
+                                        ) : (
+                                            !hasReplied && <ReplyDialog review={review} onReply={handleReply} replyType="public" />
+                                        )}
+                                    </div>
+
 
                                     {refundActionTaken && (
                                         <div className="mt-2">
@@ -141,12 +274,7 @@ export default function ReviewList() {
                                             )}
                                         </div>
                                     )}
-                                    
-                                    {!isEscalation && (
-                                        <div className="flex gap-2 mt-2">
-                                            <Button variant="outline" size="sm">Reply</Button>
-                                        </div>
-                                    )}
+
                                 </div>
                            </div>
                         </CardContent>

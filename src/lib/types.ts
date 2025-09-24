@@ -64,6 +64,13 @@ export type Promotion = {
   status: 'active' | 'inactive';
 };
 
+export type ReviewReply = {
+  author: 'vendor' | 'customer';
+  content: string;
+  date: string;
+  type: 'public' | 'private';
+}
+
 export type Review = {
   id: string;
   customerName: string;
@@ -74,4 +81,5 @@ export type Review = {
   orderId: string;
   refundStatus?: 'offered' | 'processed' | 'ignored' | 'none';
   refundAmount?: number;
+  replies: ReviewReply[];
 };

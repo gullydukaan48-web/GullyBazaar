@@ -161,9 +161,9 @@ export const promotions: Promotion[] = [
 ];
 
 export const reviews: Review[] = [
-    { id: 'REV001', customerName: 'Priya Mehta', rating: 5, comment: 'Absolutely stunning saree! The quality is amazing.', date: '2023-10-25', productName: 'Occasion Saree - Red', orderId: 'ORD001', refundStatus: 'none' },
-    { id: 'REV002', customerName: 'Rohan Joshi', rating: 4, comment: 'Good quality kurta, very comfortable.', date: '2023-10-29', productName: 'Casual Kurta - Blue', orderId: 'ORD002', refundStatus: 'none' },
-    { id: 'REV003', customerName: 'Sneha Reddy', rating: 2, comment: 'The lehenga is beautiful but the color is slightly different from the picture.', date: '2023-11-01', productName: 'Wedding Lehenga - Green', orderId: 'ORD003', refundStatus: 'none' },
-    { id: 'REV004', customerName: 'Aditya Rao', rating: 5, comment: 'Perfect fit and great fabric. Highly recommended!', date: '2023-11-02', productName: 'Groom Sherwani - Black', orderId: 'ORD005', refundStatus: 'none' },
-    { id: 'REV005', customerName: 'Anika Desai', rating: 1, comment: 'The sharara arrived damaged. Very disappointed.', date: '2023-11-03', productName: 'Party Sharara - Yellow', orderId: 'ORD004', refundStatus: 'offered', refundAmount: 500 },
+    { id: 'REV001', customerName: 'Priya Mehta', rating: 5, comment: 'Absolutely stunning saree! The quality is amazing.', date: '2023-10-25', productName: 'Occasion Saree - Red', orderId: 'ORD001', refundStatus: 'none', replies: [] },
+    { id: 'REV002', customerName: 'Rohan Joshi', rating: 4, comment: 'Good quality kurta, very comfortable.', date: '2023-10-29', productName: 'Casual Kurta - Blue', orderId: 'ORD002', refundStatus: 'none', replies: [] },
+    { id: 'REV003', customerName: 'Sneha Reddy', rating: 2, comment: 'The lehenga is beautiful but the color is slightly different from the picture.', date: '2023-11-01', productName: 'Wedding Lehenga - Green', orderId: 'ORD003', refundStatus: 'none', replies: [] },
+    { id: 'REV004', customerName: 'Aditya Rao', rating: 5, comment: 'Perfect fit and great fabric. Highly recommended!', date: '2023-11-02', productName: 'Groom Sherwani - Black', orderId: 'ORD005', refundStatus: 'none', replies: [] },
+    { id: 'REV005', customerName: 'Anika Desai', rating: 1, comment: 'The sharara arrived damaged. Very disappointed.', date: '2023-11-03', productName: 'Party Sharara - Yellow', orderId: 'ORD004', refundStatus: 'offered', refundAmount: 500, replies: [] },
 ];
