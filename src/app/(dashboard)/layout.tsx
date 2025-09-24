@@ -10,7 +10,8 @@ import {
   MessageSquare,
   Star,
   Tag,
-  Settings
+  Settings,
+  User as UserIcon,
 } from 'lucide-react';
 import Image from 'next/image';
 import { SettingsProvider, useSettings } from '@/context/settings-context';
@@ -38,6 +39,7 @@ const navItems = [
   { href: '/promotions', icon: Tag, label: 'Promotions' },
   { href: '/reviews', icon: Star, label: 'Reviews' },
   { href: '/support', icon: MessageSquare, label: 'Support' },
+  { href: '/profile', icon: UserIcon, label: 'Profile' },
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
@@ -63,7 +65,9 @@ function HeaderUserMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{settings.storeName}</DropdownMenuLabel>
+        <DropdownMenuLabel>
+            <Link href="/profile">{settings.storeName}</Link>
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/settings">Settings</Link>
