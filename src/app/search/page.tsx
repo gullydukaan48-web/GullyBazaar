@@ -18,44 +18,50 @@ function searchProducts(query: string): Product[] {
   }
 
   const lowercasedQuery = query.toLowerCase();
+  const queryWords = lowercasedQuery.split(' ').filter(w => w.length > 0);
 
-  const matchingCategories = allCategories
-    .filter(category => 
-      category.name.toLowerCase().includes(lowercasedQuery) || 
-      category.subcategories.some(sub => sub.toLowerCase().includes(lowercasedQuery))
-    )
-    .map(c => c.name.toLowerCase());
+  const filteredProducts = products.map(product => {
+    let score = 0;
+    const productText = `
+      ${product.title.toLowerCase()} 
+      ${product.description.toLowerCase()} 
+      ${product.category.toLowerCase()} 
+      ${product.details ? Object.values(product.details).join(' ').toLowerCase() : ''}
+    `;
 
-  const filteredProducts = products.filter(product => {
-    const inCategory = matchingCategories.includes(product.category.toLowerCase());
-    const titleMatch = product.title.toLowerCase().includes(lowercasedQuery);
-    const descriptionMatch = product.description.toLowerCase().includes(lowercasedQuery);
-    const detailsMatch = product.details && Object.values(product.details).some(value => value?.toString().toLowerCase().includes(lowercasedQuery));
-    
-    return inCategory || titleMatch || descriptionMatch || detailsMatch;
-  });
+    queryWords.forEach(word => {
+      if (productText.includes(word)) {
+        score++;
+      }
+    });
+
+    return { product, score };
+  })
+  .filter(item => item.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .map(item => item.product);
 
   return filteredProducts;
 }
 
+
 function SearchResults() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const query = searchParams.get('q');
   
-  // Redirect logic
   if (query) {
     const lowercasedQuery = query.toLowerCase();
     
-    // Check for exact match with a main category
-    const matchingCategory = allCategories.find(c => c.name.toLowerCase() === lowercasedQuery);
-    if (matchingCategory) {
+    // Check for category/subcategory matches for redirect
+    const matchingCategory = allCategories.find(c => c.name.toLowerCase().includes(lowercasedQuery));
+    if (matchingCategory && matchingCategory.name.toLowerCase() === lowercasedQuery) {
       redirect(`/category/${matchingCategory.slug}`);
     }
 
-    // Check for exact match with a sub-category
     for (const category of allCategories) {
-      const matchingSubcategory = category.subcategories.find(sub => sub.toLowerCase() === lowercasedQuery);
-      if (matchingSubcategory) {
+      const matchingSubcategory = category.subcategories.find(sub => sub.toLowerCase().includes(lowercasedQuery));
+      if (matchingSubcategory && matchingSubcategory.toLowerCase() === lowercasedQuery) {
         redirect(`/category/${category.slug}?subcategory=${slugify(matchingSubcategory)}`);
       }
     }
