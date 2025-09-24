@@ -55,8 +55,7 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettingsState] = useState<Settings>(initialSettings);
-  const [isLoaded, setIsLoaded] = useState(false);
-
+  
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -68,7 +67,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         console.error("Failed to parse settings from localStorage", error);
       }
     }
-    setIsLoaded(true);
   }, []);
 
   const setSettings = (newSettings: Settings) => {
@@ -81,11 +79,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const contextValue = {
     settings,
     setSettings,
-  }
-
-  // To prevent hydration mismatch, we don't render children until settings are loaded on the client
-  if (!isLoaded) {
-    return null; 
   }
 
   return (
