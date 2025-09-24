@@ -94,7 +94,7 @@ export default function CheckoutPage() {
     console.log("Order placed:", data);
     
     if (user) {
-        if (data.saveAddress) {
+        if (selectedAddress === 'new' && data.saveAddress) {
             const newAddress: Address = {
                 name: data.name,
                 address: data.address,
