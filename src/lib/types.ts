@@ -1,5 +1,6 @@
 
 
+
 export type Order = {
   id: string;
   customerName: string;
@@ -133,4 +134,24 @@ export type User = {
   phone?: string;
   addresses?: Address[];
   orders?: CustomerOrder[];
+}
+
+export interface Settings {
+  storeName: string;
+  storeTagline: string;
+  storeDescription: string;
+  storeAddress: string;
+  instagramUrl: string;
+  facebookUrl: string;
+  twitterUrl: string;
+  websiteUrl: string;
+  routeWebsiteOrders: boolean;
+  acceptOrders: boolean;
+  codPayments: boolean;
+  deliveryRadius: number | '';
+  deliveryFee: number | '';
+  ownerName: string;
+  ownerEmail: string;
+  ownerPhone: string;
+  avatar: string | null;
 }

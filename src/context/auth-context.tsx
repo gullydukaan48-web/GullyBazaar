@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { CustomerOrder, Address } from '@/lib/types';
+import type { CustomerOrder, Address, Settings } from '@/lib/types';
 
 interface User {
   id: string;
@@ -79,16 +79,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (email: string, password: string, type: 'customer' | 'vendor' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
     if (type === 'vendor') {
-        const vendorUser: User = {
-            id: `ven_${Date.now()}`,
-            name: details?.name || 'Vendor',
-            email,
-            type: 'vendor',
-            addresses: [],
-            orders: [],
-        };
-        updateUserInStorage(vendorUser);
-        return;
+        const storedSettings = localStorage.getItem('app-settings');
+        // Handle registration flow (details are passed)
+        if (details?.name) {
+            const vendorUser: User = {
+                id: `ven_${Date.now()}`,
+                name: details.name,
+                email,
+                type: 'vendor',
+                addresses: [],
+                orders: [],
+            };
+            updateUserInStorage(vendorUser);
+            return;
+        }
+
+        // Handle login flow (no details passed)
+        if (storedSettings) {
+            const vendorSettings: Settings = JSON.parse(storedSettings);
+            if (vendorSettings.ownerEmail === email) {
+                // In a real app, you'd verify the password here.
+                // For this mock, we just check if the email matches.
+                const vendorUser: User = {
+                    id: `ven_${vendorSettings.ownerEmail}`,
+                    name: vendorSettings.ownerName,
+                    email: vendorSettings.ownerEmail,
+                    type: 'vendor'
+                };
+                updateUserInStorage(vendorUser);
+                return;
+            }
+        }
+        throw new Error('Invalid vendor credentials.');
     }
 
     if (email === 'customer@example.com' && password === 'password123') {

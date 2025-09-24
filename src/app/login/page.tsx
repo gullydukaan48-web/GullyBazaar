@@ -30,17 +30,12 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // In a real app, you might have different login logic based on userType
+      login(email, password, userType);
+      
       if (userType === 'vendor') {
-         if (email === 'vendor@example.com' && password === 'password123') {
-            login('vendor@example.com', 'password123', 'vendor', { name: 'Vendor' });
-            toast({ title: "Login Successful", description: "Welcome to your dashboard." });
-            router.push('/dashboard');
-         } else {
-            throw new Error('Invalid vendor credentials.');
-         }
+        toast({ title: "Login Successful", description: "Welcome to your dashboard." });
+        router.push('/dashboard');
       } else {
-        login(email, password);
         toast({ title: "Login Successful", description: "Welcome back!" });
         router.push('/');
       }
