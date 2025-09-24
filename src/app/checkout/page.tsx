@@ -37,7 +37,7 @@ type ShippingFormData = z.infer<typeof shippingSchema>;
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, addAddress } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -61,6 +61,17 @@ export default function CheckoutPage() {
   
   const onSubmit = (data: ShippingFormData) => {
     console.log("Order placed:", data);
+
+    if (data.saveAddress && user) {
+        addAddress({
+            name: data.name,
+            address: data.address,
+            city: data.city,
+            pincode: data.pincode,
+            phone: data.phone,
+        });
+    }
+
     toast({
       title: "Order Placed Successfully!",
       description: "Thank you for your purchase. You will be redirected to the homepage.",

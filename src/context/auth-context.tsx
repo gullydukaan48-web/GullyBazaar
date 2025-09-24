@@ -3,22 +3,33 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 
+interface Address {
+    name: string;
+    address: string;
+    city: string;
+    pincode: string;
+    phone: string;
+}
+
 interface User {
   id: string;
   name: string;
   email: string;
+  addresses?: Address[];
 }
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => void;
   logout: () => void;
+  addAddress: (address: Address) => void;
 }
 
 const sampleUser: User = {
   id: 'cus_001',
   name: 'Valued Customer',
   email: 'customer@example.com',
+  addresses: [],
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,16 +49,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('gullydukaan-customer');
     }
   }, []);
+  
+  const updateUserInStorage = (updatedUser: User | null) => {
+    setUser(updatedUser);
+    if (updatedUser) {
+        try {
+            localStorage.setItem('gullydukaan-customer', JSON.stringify(updatedUser));
+        } catch (error) {
+            console.error("Failed to save user to localStorage", error);
+        }
+    } else {
+        try {
+            localStorage.removeItem('gullydukaan-customer');
+        } catch (error) {
+            console.error("Failed to remove user from localStorage", error);
+        }
+    }
+  };
+
 
   const login = (email: string, password: string) => {
     // This is a mock login function.
     // In a real app, you would validate against a backend.
     if (email === 'customer@example.com' && password === 'password123') {
-      setUser(sampleUser);
-      try {
-        localStorage.setItem('gullydukaan-customer', JSON.stringify(sampleUser));
-      } catch (error) {
-        console.error("Failed to save user to localStorage", error);
+      const storedUser = localStorage.getItem('gullydukaan-customer');
+      if (storedUser) {
+          updateUserInStorage(JSON.parse(storedUser));
+      } else {
+          updateUserInStorage(sampleUser);
       }
     } else {
       throw new Error('Invalid email or password.');
@@ -55,16 +84,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-    setUser(null);
-    try {
-      localStorage.removeItem('gullydukaan-customer');
-    } catch (error) {
-        console.error("Failed to remove user from localStorage", error);
-    }
+    updateUserInStorage(null);
   };
 
+  const addAddress = (address: Address) => {
+      if (user) {
+          const updatedUser = {
+              ...user,
+              addresses: [...(user.addresses || []), address]
+          };
+          updateUserInStorage(updatedUser);
+      }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, addAddress }}>
       {children}
     </AuthContext.Provider>
   );

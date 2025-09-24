@@ -57,7 +57,7 @@ function AuthArea() {
           <DropdownMenuSeparator />
            <DropdownMenuGroup>
                 <DropdownMenuItem asChild>
-                    <Link href="#">
+                    <Link href="/account">
                         <User className="mr-2 h-4 w-4" />
                         <span>My Account</span>
                     </Link>
@@ -69,7 +69,7 @@ function AuthArea() {
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="#">
+                    <Link href="/account/addresses">
                         <Map className="mr-2 h-4 w-4" />
                         <span>Saved Addresses</span>
                     </Link>
