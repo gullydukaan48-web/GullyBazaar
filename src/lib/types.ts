@@ -44,4 +44,7 @@ export type Review = {
   comment: string;
   date: string;
   productName: string;
+  orderId: string;
+  refundStatus?: 'offered' | 'processed' | 'ignored' | 'none';
+  refundAmount?: number;
 };
