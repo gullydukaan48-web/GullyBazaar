@@ -5,6 +5,7 @@ import { useAuth } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function SavedAddressesPage() {
   const { user, removeAddress } = useAuth();
@@ -14,9 +15,11 @@ export default function SavedAddressesPage() {
     <div className="grid gap-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Saved Addresses</h1>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add New Address
+        <Button asChild>
+          <Link href="/account/addresses/add">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add New Address
+          </Link>
         </Button>
       </div>
       {addresses.length > 0 ? (
