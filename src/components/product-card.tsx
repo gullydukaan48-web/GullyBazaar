@@ -7,6 +7,8 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { Product } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Badge } from './ui/badge';
+import { Clock } from 'lucide-react';
 
 export function ProductCard({ product }: { product: Product }) {
   const firstVariant = product.variants[0];
@@ -19,35 +21,39 @@ export function ProductCard({ product }: { product: Product }) {
     : 0;
 
   return (
-    <Card className="overflow-hidden flex flex-col">
-      <Link href={`/product/${product.id}`}>
-        <div className="aspect-square relative overflow-hidden">
-          <Image
-            alt={product.title}
-            className="object-cover transition-transform duration-300 hover:scale-105"
-            src={imageUrl}
-            fill
-            data-ai-hint={imageHint}
-          />
+    <Card className="overflow-hidden flex flex-col group border-2 border-transparent hover:border-primary transition-all duration-300">
+        <Link href={`/product/${product.id}`} className="block p-4">
+            <div className="aspect-square relative overflow-hidden rounded-md">
+                <Image
+                    alt={product.title}
+                    className="object-contain transition-transform duration-300 group-hover:scale-105"
+                    src={imageUrl}
+                    fill
+                    data-ai-hint={imageHint}
+                />
+                 {discount > 0 && (
+                    <Badge variant="destructive" className="absolute top-2 left-2">{discount}% OFF</Badge>
+                )}
+            </div>
+        </Link>
+      <CardContent className="p-4 pt-0 flex-grow grid gap-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Clock className="w-3 h-3" />
+            <span>12 MINS</span>
         </div>
-      </Link>
-      <CardContent className="p-4 flex-grow">
-        <h3 className="text-lg font-semibold line-clamp-2">
+        <h3 className="text-sm font-medium line-clamp-2 h-10">
           <Link href={`/product/${product.id}`}>{product.title}</Link>
         </h3>
-        <p className="text-sm text-muted-foreground mt-1 line-clamp-3">{product.description}</p>
+        {firstVariant.size && <p className="text-sm text-muted-foreground">{firstVariant.size}</p>}
       </CardContent>
-      <CardFooter className="flex flex-col items-start gap-4 p-4 pt-0">
-        <div className="flex items-baseline gap-2">
-          <span className="text-xl font-bold">₹{firstVariant.price.toFixed(2)}</span>
-          {discount > 0 && (
-            <>
-              <span className="text-sm text-muted-foreground line-through">₹{firstVariant.mrp.toFixed(2)}</span>
-              <span className="text-sm font-semibold text-green-600">{discount}% off</span>
-            </>
-          )}
+      <CardFooter className="flex items-center justify-between p-4 pt-0">
+        <div className="flex flex-col items-start">
+            <span className="text-base font-bold">₹{firstVariant.price.toFixed(2)}</span>
+            {discount > 0 && (
+                <span className="text-xs text-muted-foreground line-through">₹{firstVariant.mrp.toFixed(2)}</span>
+            )}
         </div>
-        <Button className="w-full">Add to Cart</Button>
+        <Button variant="outline" className="border-primary text-primary hover:bg-primary/10 hover:text-primary font-bold">ADD</Button>
       </CardFooter>
     </Card>
   );

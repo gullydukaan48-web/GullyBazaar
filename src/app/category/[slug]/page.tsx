@@ -4,6 +4,8 @@
 
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ProductCard } from '@/components/product-card';
+import { products } from '@/lib/data';
 
 // NOTE: In a real app, you'd fetch this from a CMS or database.
 const categoriesData = [
@@ -174,8 +176,10 @@ export default function CategoryPage({ params }: { params: { slug: string } }) {
             </div>
         </aside>
         <main>
-            <div className="flex items-center justify-center h-96 border-2 border-dashed rounded-lg bg-muted/50">
-                <p className="text-muted-foreground">Product listing area</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                ))}
             </div>
         </main>
       </div>
