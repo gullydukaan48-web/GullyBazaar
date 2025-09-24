@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
+import { useAuth } from '@/context/auth-context';
 
 const navItems = [
   { href: '/dashboard', icon: LineChart, label: 'Dashboard' },
@@ -37,6 +38,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
     <div className="container py-12">
@@ -57,13 +59,13 @@ export default function DashboardLayout({
                         </Link>
                     ))}
                 </nav>
-                 <Link
-                    href="/"
+                 <button
+                    onClick={logout}
                     className="flex items-center gap-3 rounded-lg px-3 py-2 text-destructive transition-colors hover:bg-destructive/10"
                 >
                     <LogOut className="h-4 w-4" />
-                    Logout
-                </Link>
+                    Log Out
+                </button>
             </aside>
             <main>{children}</main>
         </div>
