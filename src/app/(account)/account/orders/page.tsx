@@ -16,6 +16,97 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import Invoice from '@/components/invoice';
 import type { CustomerOrder } from '@/lib/types';
 import { useSettings } from '@/context/settings-context';
+import { useCart } from '@/context/cart-context';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
+function OrderActions({ order }: { order: CustomerOrder }) {
+    const { addVariantToCart } = useCart();
+    const { updateOrderStatus } = useAuth();
+    const { toast } = useToast();
+    const { settings } = useSettings();
+
+    const handleBuyAgain = () => {
+        order.items.forEach(item => {
+            // This is a simplified "buy again" logic.
+            // It assumes the product and variant still exist.
+            // In a real app, you'd need to fetch the latest product info.
+             addVariantToCart(
+                { id: item.productId, title: item.title, description: '', category: '', images: [item.image], variants: [] },
+                { id: item.variantId, price: item.price, mrp: item.mrp, stock: item.stock, size: item.size, color: item.color },
+                item.quantity
+            );
+        });
+        toast({
+            title: "Items Added to Cart",
+            description: "The items from your previous order have been added to your cart.",
+        });
+    }
+
+    const handleCancelOrder = () => {
+        updateOrderStatus(order.id, 'cancelled');
+        toast({
+            title: "Order Cancelled",
+            description: `Your order #${order.id} has been cancelled.`,
+        });
+    }
+
+    const canCancel = order.status === 'placed' || order.status === 'confirmed';
+
+    return (
+        <CardFooter className="flex justify-end gap-2">
+            {order.status === 'out_for_delivery' && <Button variant="outline">Track Order</Button>}
+            
+            {order.status === 'delivered' && (
+                <>
+                    <Button variant="outline">Return/Exchange</Button>
+                    <Button onClick={handleBuyAgain}>Buy Again</Button>
+                </>
+            )}
+
+            {canCancel && (
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive">Cancel Order</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure you want to cancel this order?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. You will be refunded according to our policy.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Keep Order</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleCancelOrder}>Confirm Cancellation</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
+
+            {order.status !== 'cancelled' && (
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button variant={canCancel ? 'outline' : 'default'}>View Invoice</Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl p-0">
+                        <Invoice order={order} settings={settings} />
+                    </DialogContent>
+                </Dialog>
+            )}
+       </CardFooter>
+    );
+}
 
 
 function OrderCard({ order, settings }: { order: CustomerOrder, settings: any }) {
@@ -72,17 +163,7 @@ function OrderCard({ order, settings }: { order: CustomerOrder, settings: any })
                 </AccordionItem>
             </Accordion>
           </CardContent>
-           <CardFooter className="flex justify-end gap-2">
-                <Button variant="outline">Track Order</Button>
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button>View Invoice</Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-4xl p-0">
-                        <Invoice order={order} settings={settings} />
-                    </DialogContent>
-                </Dialog>
-           </CardFooter>
+           <OrderActions order={order} />
         </Card>
     )
 }

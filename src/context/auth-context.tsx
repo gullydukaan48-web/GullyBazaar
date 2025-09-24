@@ -19,6 +19,7 @@ interface AuthContextType {
   addAddress: (address: Address) => void;
   removeAddress: (index: number) => void;
   addOrder: (order: CustomerOrder) => void;
+  updateOrderStatus: (orderId: string, status: CustomerOrder['status']) => void;
 }
 
 const sampleUser: User = {
@@ -51,7 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updatedUser);
     if (updatedUser) {
         try {
-            localStorage.setItem('gullydukaan-customer', JSON.stringify(updatedUser));
+            // Ensure orders and addresses are arrays
+            const userToSave = {
+              ...updatedUser,
+              orders: updatedUser.orders || [],
+              addresses: updatedUser.addresses || [],
+            };
+            localStorage.setItem('gullydukaan-customer', JSON.stringify(userToSave));
         } catch (error) {
             console.error("Failed to save user to localStorage", error);
         }
@@ -114,9 +121,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const updateOrderStatus = (orderId: string, status: CustomerOrder['status']) => {
+    if (user && user.orders) {
+      const updatedOrders = user.orders.map(order => 
+        order.id === orderId ? { ...order, status: status } : order
+      );
+      const updatedUser = { ...user, orders: updatedOrders };
+      updateUserInStorage(updatedUser);
+    }
+  };
+
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, addAddress, removeAddress, addOrder }}>
+    <AuthContext.Provider value={{ user, login, logout, addAddress, removeAddress, addOrder, updateOrderStatus }}>
       {children}
     </AuthContext.Provider>
   );
