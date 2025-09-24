@@ -46,8 +46,8 @@ import { cn } from "@/lib/utils"
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
-  const [price, setPrice] = React.useState(product?.price || 0)
-  const [mrp, setMrp] = React.useState(product?.mrp || 0)
+  const [price, setPrice] = React.useState<number | "">(product?.price || 0)
+  const [mrp, setMrp] = React.useState<number | "">(product?.mrp || 0)
   const [stock, setStock] = React.useState(product?.stock || 0)
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
   const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
@@ -83,13 +83,22 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
     setDetails(prev => ({ ...prev, [name]: value }));
   }
 
+  const handleNumberChange = (setter: React.Dispatch<React.SetStateAction<number | "">>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === "") {
+      setter("");
+    } else {
+      setter(Number(value));
+    }
+  };
+
   const handleSubmit = () => {
     const newProductData: Product = {
       id: product?.id || `prod_${Date.now()}`,
       title,
       description,
-      price,
-      mrp: mrp,
+      price: typeof price === 'number' ? price : 0,
+      mrp: typeof mrp === 'number' ? mrp : 0,
       category: product?.category || "Uncategorized",
       stock,
       images: images.map(img => typeof img === 'string' ? img : URL.createObjectURL(img)),
@@ -125,13 +134,13 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
             <Label htmlFor="mrp" className="text-right">
               Actual Price (MRP)
             </Label>
-            <Input id="mrp" type="number" value={mrp} onChange={(e) => setMrp(Number(e.target.value))} className="col-span-3" />
+            <Input id="mrp" type="number" value={mrp} onChange={handleNumberChange(setMrp)} className="col-span-3" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="price" className="text-right">
               Offer Price
             </Label>
-            <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3" />
+            <Input id="price" type="number" value={price} onChange={handleNumberChange(setPrice)} className="col-span-3" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="stock" className="text-right">
@@ -229,7 +238,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="fabric">
-              <AccordionTrigger>Fabric & Wash Care</AccordionTrigger>
+              <AccordionTrigger>Fabric &amp; Wash Care</AccordionTrigger>
               <AccordionContent>
                  <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
@@ -252,7 +261,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
               </AccordionContent>
             </AccordionItem>
              <AccordionItem value="legal">
-              <AccordionTrigger>Legal & Logistics</AccordionTrigger>
+              <AccordionTrigger>Legal &amp; Logistics</AccordionTrigger>
               <AccordionContent>
                  <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
