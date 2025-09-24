@@ -295,7 +295,7 @@ function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: 
   const [count, setCount] = React.useState(0)
   
   const plugin = React.useRef(
-    Autoplay({ delay: 2000, stopOnInteraction: true })
+    Autoplay({ delay: 2000, stopOnInteraction: false, stopOnMouseEnter: true })
   )
 
   React.useEffect(() => {
@@ -320,7 +320,7 @@ function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: 
           setApi={setApi}
           plugins={[plugin.current]}
           onMouseEnter={plugin.current.stop}
-          onMouseLeave={plugin.current.reset}
+          onMouseLeave={plugin.current.play}
         >
           <CarouselContent>
             {product.images.length > 0 ? (
