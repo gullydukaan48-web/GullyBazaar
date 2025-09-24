@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, User } from 'lucide-react';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'GullyDukaan',
@@ -53,13 +54,13 @@ function PublicFooter() {
   )
 }
 
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  
+  // Check if the current route is part of the dashboard
+  // This is a simplified check; a more robust solution might use route groups
   const isDashboardLayout = (children as any)?.props?.childProp?.segment === '(dashboard)';
 
   if (isDashboardLayout) {
@@ -79,6 +80,7 @@ export default function RootLayout({
     );
   }
 
+  // Render the public layout for all other pages
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -93,6 +95,7 @@ export default function RootLayout({
                 <main className="flex-1">{children}</main>
                 <PublicFooter />
               </div>
+              <Toaster />
           </SettingsProvider>
       </body>
     </html>
