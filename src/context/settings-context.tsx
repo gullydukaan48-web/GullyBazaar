@@ -29,26 +29,24 @@ interface SettingsContextType {
   setSettings: (settings: Settings) => void;
 }
 
-const defaultAvatar = PlaceHolderImages.find((img) => img.id === '6');
-
 const initialSettings: Settings = {
-  storeName: "Ria Boutique",
-  storeTagline: "Exquisite ethnic wear for every occasion",
-  storeDescription: "Ria Boutique offers a curated collection of high-quality sarees, lehengas, and kurtas. We believe in celebrating Indian craftsmanship and bringing you the latest trends in ethnic fashion.",
-  storeAddress: "123, Fashion Street, Commercial Road, Bangalore, Karnataka 560001, India",
-  instagramUrl: "https://instagram.com/riaboutique",
-  facebookUrl: "https://facebook.com/riaboutique",
-  twitterUrl: "https://x.com/riaboutique",
-  websiteUrl: "https://riaboutique.com",
+  storeName: "",
+  storeTagline: "",
+  storeDescription: "",
+  storeAddress: "",
+  instagramUrl: "",
+  facebookUrl: "",
+  twitterUrl: "",
+  websiteUrl: "",
   routeWebsiteOrders: false,
   acceptOrders: true,
   codPayments: true,
   deliveryRadius: 10,
   deliveryFee: 50,
-  ownerName: "Ria Sharma",
-  ownerEmail: "ria.sharma@example.com",
-  ownerPhone: "+91 98765 43210",
-  avatar: defaultAvatar?.imageUrl || null,
+  ownerName: "",
+  ownerEmail: "",
+  ownerPhone: "",
+  avatar: null,
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);

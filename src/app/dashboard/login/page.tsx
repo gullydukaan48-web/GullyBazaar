@@ -7,6 +7,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -16,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth } from '@/context/auth-context';
+import Link from 'next/link';
 
 export default function VendorLoginPage() {
   const [email, setEmail] = React.useState('vendor@example.com');
@@ -28,9 +30,6 @@ export default function VendorLoginPage() {
     e.preventDefault();
     // Mock login logic for vendor
     if (email === 'vendor@example.com' && password === 'password123') {
-      // In a real app you might have a separate vendor login, 
-      // but for now we can reuse the customer one or have a specific flag.
-      // For simplicity, we'll just log them in and redirect.
       try {
         login('customer@example.com', 'password123'); // Using a default customer login for demo
         toast({ title: "Login Successful", description: "Welcome to your dashboard." });
@@ -93,6 +92,12 @@ export default function VendorLoginPage() {
             </div>
           </form>
         </CardContent>
+        <CardFooter className="flex justify-center text-sm">
+            <p className="text-muted-foreground">Don't have an account?&nbsp;</p>
+            <Link href="/dashboard/register" className="font-semibold text-primary hover:underline">
+                Register
+            </Link>
+        </CardFooter>
       </Card>
     </div>
   )
