@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { promotions as initialPromotions } from "@/lib/data"
 import type { Promotion } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 
 function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion | null, onSave: (p: Promotion) => void, onCancel: () => void }) {
@@ -94,6 +95,8 @@ export default function PromotionList() {
     const [promotions, setPromotions] = React.useState<Promotion[]>(initialPromotions);
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
     const [editingPromotion, setEditingPromotion] = React.useState<Promotion | null>(null);
+    const [deleteConfirmationOpen, setDeleteConfirmationOpen] = React.useState(false);
+    const [promotionToDelete, setPromotionToDelete] = React.useState<Promotion | null>(null);
 
     const handleEdit = (promotion: Promotion) => {
         setEditingPromotion(promotion);
@@ -118,9 +121,27 @@ export default function PromotionList() {
         setIsDialogOpen(false);
         setEditingPromotion(null);
     };
+
+    const handleDeleteRequest = (promotion: Promotion) => {
+        setPromotionToDelete(promotion);
+        setDeleteConfirmationOpen(true);
+    };
+
+    const handleDelete = () => {
+        if (promotionToDelete) {
+            setPromotions(promotions.filter(p => p.id !== promotionToDelete.id));
+        }
+        setDeleteConfirmationOpen(false);
+        setPromotionToDelete(null);
+    };
     
     return (
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            handleCancel();
+          }
+          setIsDialogOpen(isOpen)
+        }}>
             <div className="flex items-center justify-end mb-4">
                 <DialogTrigger asChild>
                     <Button onClick={handleAddNew} size="sm" className="gap-1">
@@ -170,7 +191,7 @@ export default function PromotionList() {
                                     <DropdownMenuContent align="end">
                                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                         <DropdownMenuItem onClick={() => handleEdit(promo)}>Edit</DropdownMenuItem>
-                                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleDeleteRequest(promo)} className="text-destructive">Delete</DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             </TableCell>
@@ -181,6 +202,20 @@ export default function PromotionList() {
             <DialogContent className="sm:max-w-[480px]">
                 <PromotionForm promotion={editingPromotion} onSave={handleSave} onCancel={handleCancel} />
             </DialogContent>
+            <AlertDialog open={deleteConfirmationOpen} onOpenChange={setDeleteConfirmationOpen}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the promotion "{promotionToDelete?.title}".
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
         </Dialog>
     )
 }
