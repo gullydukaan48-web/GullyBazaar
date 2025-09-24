@@ -94,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // Handle login flow (no details passed)
-        // First, check if a user object matches
+        // First, check if a user object with matching email and type exists.
         const storedUserJSON = localStorage.getItem('gullydukaan-user');
          if (storedUserJSON) {
             try {
@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
         }
         
-        // Fallback to check settings if user object is somehow missing/mismatched
+        // If no user object, fall back to checking settings. This handles first login on a new device.
         const storedSettingsJSON = localStorage.getItem('app-settings');
         if (storedSettingsJSON) {
             try {
