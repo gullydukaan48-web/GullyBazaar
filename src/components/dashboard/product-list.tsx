@@ -47,6 +47,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
   const [price, setPrice] = React.useState(product?.price || 0)
+  const [mrp, setMrp] = React.useState(product?.mrp || 0)
   const [stock, setStock] = React.useState(product?.stock || 0)
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
   const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
@@ -88,7 +89,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
       title,
       description,
       price,
-      mrp: price * 1.5, // Mock MRP
+      mrp: mrp,
       category: product?.category || "Uncategorized",
       stock,
       images: images.map(img => typeof img === 'string' ? img : URL.createObjectURL(img)),
@@ -121,8 +122,14 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="mrp" className="text-right">
+              Actual Price (MRP)
+            </Label>
+            <Input id="mrp" type="number" value={mrp} onChange={(e) => setMrp(Number(e.target.value))} className="col-span-3" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="price" className="text-right">
-              Price
+              Offer Price
             </Label>
             <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3" />
           </div>
@@ -303,6 +310,8 @@ function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: 
       setCurrent(api.selectedScrollSnap() + 1)
     })
   }, [api])
+  
+  const discount = product.mrp > product.price ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0;
 
   return (
     <Card className="overflow-hidden">
@@ -359,11 +368,16 @@ function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: 
           </div>
         )}
       </CardHeader>
-      <CardContent className="p-4 grid gap-1">
-        <CardTitle className="text-base">{product.title}</CardTitle>
-        <div className="flex justify-between items-baseline">
+      <CardContent className="p-4 grid gap-2">
+        <CardTitle className="text-base line-clamp-1">{product.title}</CardTitle>
+        <div className="flex items-baseline gap-2">
           <span className="text-lg font-bold">₹{product.price.toFixed(2)}</span>
-          <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
+           {discount > 0 && (
+            <>
+                <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
+                <span className="text-sm font-semibold text-green-600">{discount}% off</span>
+            </>
+          )}
         </div>
       </CardContent>
       <CardFooter className="flex justify-between items-center p-4 pt-0">
@@ -446,3 +460,5 @@ export default function ProductList() {
     </Dialog>
   )
 }
+
+    
