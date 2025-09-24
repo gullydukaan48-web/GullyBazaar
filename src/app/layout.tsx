@@ -8,7 +8,8 @@ import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User } from 'lucide-react';
+import { ShoppingCart, User, Search, MapPin, ChevronDown } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 export const metadata: Metadata = {
   title: 'GullyDukaan',
@@ -20,24 +21,45 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center">
-            <Link href="/" className="mr-6 flex items-center space-x-2">
-                <GullyDukaanLogo className="h-8 w-auto text-primary" />
+        <div className="container flex h-20 items-center gap-6">
+            {/* 1. Logo */}
+            <Link href="/" className="flex items-center space-x-2 shrink-0">
+                <GullyDukaanLogo className="h-10 w-auto text-primary" />
             </Link>
-            <nav className="flex items-center gap-6 text-sm font-medium">
-              <Link href="/products" className="transition-colors hover:text-foreground/80 text-foreground/60">Products</Link>
-              <Link href="/about" className="transition-colors hover:text-foreground/80 text-foreground/60">About</Link>
-              <Link href="/contact" className="transition-colors hover:text-foreground/80 text-foreground/60">Contact</Link>
-            </nav>
-            <div className="flex flex-1 items-center justify-end gap-2">
-                <Button variant="ghost" size="icon">
-                    <ShoppingCart className="h-5 w-5" />
-                    <span className="sr-only">Cart</span>
-                </Button>
-                <Button variant="ghost" size="icon" asChild>
+            
+            {/* 2. Location */}
+            <Button variant="ghost" className="hidden md:flex items-center gap-2 text-left h-auto">
+                <MapPin className="w-5 h-5 text-primary" />
+                <div className="grid gap-0.5">
+                    <p className="font-bold text-base">Delivering to</p>
+                    <p className="text-xs text-muted-foreground">123 Fashion Street, Bangalore...</p>
+                </div>
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+            </Button>
+
+
+            {/* 3. Search Bar */}
+            <div className="flex-1 hidden sm:block">
+                 <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input placeholder="Search for products..." className="w-full pl-10 h-12 text-base" />
+                </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2">
+                {/* 4. Login */}
+                <Button variant="ghost" className="hidden lg:flex" asChild>
                     <Link href="/dashboard">
-                        <User className="h-5 w-5" />
-                        <span className="sr-only">Vendor Dashboard</span>
+                        <User className="h-5 w-5 mr-2" />
+                        Login
+                    </Link>
+                </Button>
+                
+                {/* 5. Cart */}
+                <Button variant="default" className="flex items-center gap-2 h-12" asChild>
+                     <Link href="/cart">
+                        <ShoppingCart className="h-5 w-5" />
+                        <span className='hidden md:inline'>My Cart</span>
                     </Link>
                 </Button>
             </div>
