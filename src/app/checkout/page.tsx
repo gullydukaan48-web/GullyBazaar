@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { IndianRupee, CreditCard, Landmark, CircleDotDashed } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const shippingSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -28,6 +29,8 @@ const shippingSchema = z.object({
   pincode: z.string().length(6, { message: "Pincode must be 6 digits." }),
   phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
   paymentMethod: z.enum(['cod', 'card', 'upi'], { required_error: 'You need to select a payment method.' }),
+  saveAddress: z.boolean().optional(),
+  sameAsShipping: z.boolean().optional(),
 });
 
 type ShippingFormData = z.infer<typeof shippingSchema>;
@@ -47,6 +50,8 @@ export default function CheckoutPage() {
       city: '',
       pincode: '',
       paymentMethod: 'cod',
+      saveAddress: false,
+      sameAsShipping: true,
     },
   });
 
@@ -154,6 +159,44 @@ export default function CheckoutPage() {
                       <FormMessage />
                     </FormItem>
                   )}
+                />
+                <FormField
+                    control={form.control}
+                    name="sameAsShipping"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                                <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                                <FormLabel>
+                                Billing address is the same as my shipping address
+                                </FormLabel>
+                            </div>
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="saveAddress"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                                <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                                <FormLabel>
+                                Save this information for next time
+                                </FormLabel>
+                            </div>
+                        </FormItem>
+                    )}
                 />
               </CardContent>
             </Card>
