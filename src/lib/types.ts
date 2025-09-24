@@ -125,3 +125,12 @@ export type CustomerOrder = {
     total: number;
     shippingAddress: Address;
 }
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  addresses?: Address[];
+  orders?: CustomerOrder[];
+}

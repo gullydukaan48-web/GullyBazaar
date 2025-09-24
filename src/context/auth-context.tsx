@@ -8,6 +8,7 @@ interface User {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   addresses?: Address[];
   orders?: CustomerOrder[];
 }
@@ -15,6 +16,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => void;
+  loginWithOtp: (phone: string, otp: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
   updateAddress: (index: number, address: Address) => void;
@@ -88,6 +90,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const loginWithOtp = (phone: string, otp: string) => {
+    // This is a mock OTP login function.
+    // In a real app, you would verify the OTP against a backend.
+    // For now, we accept any 6-digit OTP.
+    if (otp.length === 6) {
+      // Check if a user with this phone number exists, otherwise create one.
+      const storedUser = localStorage.getItem('gullydukaan-customer');
+      let userToLogin = storedUser ? JSON.parse(storedUser) : null;
+
+      if (userToLogin && userToLogin.phone === phone) {
+        updateUserInStorage(userToLogin);
+      } else {
+        // Create a new user if not found (or update existing one with phone)
+        const newUser: User = {
+          id: `cus_${Date.now()}`,
+          name: `User ${phone.slice(-4)}`,
+          email: '', // Email can be collected later
+          phone: phone,
+          addresses: [],
+          orders: [],
+        };
+        updateUserInStorage(newUser);
+      }
+    } else {
+      throw new Error('Invalid OTP.');
+    }
+  };
+
   const logout = () => {
     updateUserInStorage(null);
   };
@@ -145,7 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus }}>
+    <AuthContext.Provider value={{ user, login, loginWithOtp, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus }}>
       {children}
     </AuthContext.Provider>
   );

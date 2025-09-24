@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -16,11 +16,11 @@ import Link from "next/link"
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-export default function LoginPage() {
-  const [loginEmail, setLoginEmail] = React.useState('');
-  const [loginPassword, setLoginPassword] = React.useState('');
-  
+function EmailLoginForm() {
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const { login } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      login(loginEmail, loginPassword);
+      login(email, password);
       toast({ title: "Login Successful", description: "Welcome back!" });
       router.push('/');
     } catch (error) {
@@ -43,86 +43,176 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container py-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Welcome back! Please enter your details to login.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin}>
-            <div className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="customer@example.com"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="#"
-                    className="ml-auto inline-block text-sm underline"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <Input 
-                  id="password" 
-                  type="password" 
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  required 
-                />
-              </div>
-              <Button type="submit" className="w-full">
-                Login
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Sign Up</CardTitle>
-          <CardDescription>
-            New to GullyDukaan? Create an account to get started.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-                <Label htmlFor="full-name">Full Name</Label>
-                <Input id="full-name" placeholder="Ria Sharma" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email-signup">Email</Label>
-              <Input
-                id="email-signup"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password-signup">Password</Label>
-              <Input id="password-signup" type="password" required />
-            </div>
-            <Button type="submit" className="w-full">
-              Create an account
-            </Button>
+    <form onSubmit={handleLogin}>
+      <div className="grid gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="customer@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="grid gap-2">
+          <div className="flex items-center">
+            <Label htmlFor="password">Password</Label>
+            <Link
+              href="#"
+              className="ml-auto inline-block text-sm underline"
+            >
+              Forgot your password?
+            </Link>
           </div>
-        </CardContent>
-      </Card>
+          <Input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <Button type="submit" className="w-full">
+          Login with Email
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function MobileLoginForm() {
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const { loginWithOtp } = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const handleSendOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    // In a real app, you would integrate with an OTP service like Firebase Auth or Twilio.
+    // For now, we just simulate the OTP being sent.
+    if (phone.length === 10) {
+      setOtpSent(true);
+      toast({
+        title: "OTP Sent",
+        description: "An OTP has been sent to your mobile number (use any 6 digits).",
+      });
+    } else {
+        toast({
+            title: "Invalid Phone Number",
+            description: "Please enter a valid 10-digit mobile number.",
+            variant: "destructive",
+        });
+    }
+  };
+
+  const handleVerifyOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otp.length === 6) {
+        try {
+            loginWithOtp(phone, otp);
+            toast({ title: "Login Successful", description: "Welcome!" });
+            router.push('/');
+        } catch (error) {
+            if (error instanceof Error) {
+                toast({
+                  title: "Login Failed",
+                  description: error.message,
+                  variant: "destructive",
+                });
+            }
+        }
+    } else {
+         toast({
+            title: "Invalid OTP",
+            description: "Please enter a valid 6-digit OTP.",
+            variant: "destructive",
+        });
+    }
+  };
+
+  return (
+    <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp}>
+        <div className="grid gap-4">
+            <div className="grid gap-2">
+                <Label htmlFor="phone">Mobile Number</Label>
+                <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="10-digit mobile number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    required
+                    disabled={otpSent}
+                />
+            </div>
+
+            {otpSent && (
+                 <div className="grid gap-2">
+                    <Label htmlFor="otp">One-Time Password (OTP)</Label>
+                    <Input
+                        id="otp"
+                        type="text"
+                        placeholder="6-digit OTP"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        required
+                    />
+                </div>
+            )}
+           
+            <Button type="submit" className="w-full">
+                {otpSent ? 'Verify OTP & Login' : 'Send OTP'}
+            </Button>
+
+            {otpSent && (
+                <Button variant="link" size="sm" onClick={() => setOtpSent(false)} className="mx-auto">
+                    Change number
+                </Button>
+            )}
+        </div>
+    </form>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <div className="container py-12 flex justify-center">
+      <Tabs defaultValue="mobile" className="w-full max-w-md">
+        <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="mobile">Mobile Number</TabsTrigger>
+            <TabsTrigger value="email">Email</TabsTrigger>
+        </TabsList>
+        <TabsContent value="mobile">
+             <Card>
+                <CardHeader>
+                    <CardTitle className="text-2xl">Login or Sign Up</CardTitle>
+                    <CardDescription>
+                        Enter your mobile number to get started.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <MobileLoginForm />
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="email">
+             <Card>
+                <CardHeader>
+                    <CardTitle className="text-2xl">Login</CardTitle>
+                    <CardDescription>
+                        Welcome back! Please enter your details to login.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <EmailLoginForm />
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
