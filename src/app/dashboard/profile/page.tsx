@@ -8,7 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Globe, Instagram, Facebook, Twitter, User, Star, MapPin, Pencil, Bookmark } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
-import Map from '@/components/map';
 
 function SocialLink({ href, icon: Icon, label }: { href: string, icon: React.ElementType, label: string }) {
     if (!href) return null;
@@ -105,7 +104,10 @@ export default function ProfilePage() {
                 <h3 className="text-lg font-semibold">Location & Hours</h3>
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="w-full md:w-1/2 h-48 bg-muted rounded-lg flex items-center justify-center">
-                        <Map address={settings.storeAddress} />
+                       <div className="text-center text-muted-foreground">
+                            <MapPin className="h-8 w-8 mx-auto mb-2" />
+                            <p>Map will be shown here.</p>
+                       </div>
                     </div>
                     <div className='grid gap-1 text-muted-foreground'>
                          <p className="font-medium text-foreground">{settings.storeAddress}</p>
