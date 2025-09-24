@@ -17,10 +17,12 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Eye, EyeOff } from 'lucide-react';
 
 function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'vendor' }) {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
   const { login } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -31,7 +33,7 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
       // In a real app, you might have different login logic based on userType
       if (userType === 'vendor') {
          if (email === 'vendor@example.com' && password === 'password123') {
-            login('customer@example.com', 'password123'); // Still using customer login for prototype
+            login('vendor@example.com', 'password123', 'vendor', { name: 'Vendor' });
             toast({ title: "Login Successful", description: "Welcome to your dashboard." });
             router.push('/dashboard');
          } else {
@@ -69,7 +71,7 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
             required
           />
         </div>
-        <div className="grid gap-2">
+        <div className="grid gap-2 relative">
           <div className="flex items-center">
             <Label htmlFor="password">Password</Label>
             <Link
@@ -81,11 +83,20 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
           </div>
           <Input
             id="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+           <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-8 h-7 w-7 text-muted-foreground"
+                onClick={() => setShowPassword(prev => !prev)}
+            >
+                {showPassword ? <EyeOff /> : <Eye />}
+            </Button>
         </div>
         <Button type="submit" className="w-full">
           Login with Email
@@ -126,7 +137,7 @@ function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'v
         try {
             if (userType === 'vendor') {
                 // Mock vendor OTP login
-                login('customer@example.com', 'password123'); // Use default login for prototype
+                login('vendor@example.com', 'password123', 'vendor', { name: 'Vendor' });
                 toast({ title: "Login Successful", description: "Welcome to your dashboard." });
                 router.push('/dashboard');
             } else {

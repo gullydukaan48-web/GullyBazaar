@@ -18,10 +18,12 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function VendorLoginPage() {
   const [email, setEmail] = React.useState('vendor@example.com');
   const [password, setPassword] = React.useState('password123');
+  const [showPassword, setShowPassword] = React.useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { login } = useAuth();
@@ -76,15 +78,24 @@ export default function VendorLoginPage() {
                   required
                 />
               </div>
-              <div className="grid gap-2">
+              <div className="grid gap-2 relative">
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+                    onClick={() => setShowPassword(prev => !prev)}
+                >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
               </div>
               <Button type="submit" className="w-full">
                 Login

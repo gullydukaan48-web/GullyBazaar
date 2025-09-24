@@ -19,6 +19,7 @@ import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useSettings } from '@/context/settings-context';
 import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function VendorRegisterPage() {
   const [ownerName, setOwnerName] = React.useState('');
@@ -26,6 +27,7 @@ export default function VendorRegisterPage() {
   const [email, setEmail] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
   
   const { toast } = useToast();
   const router = useRouter();
@@ -133,15 +135,24 @@ export default function VendorRegisterPage() {
                   required
                 />
               </div>
-              <div className="grid gap-2">
+              <div className="grid gap-2 relative">
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+                    onClick={() => setShowPassword(prev => !prev)}
+                >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
               </div>
               <Button type="submit" className="w-full">
                 Create Account
