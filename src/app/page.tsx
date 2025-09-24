@@ -4,12 +4,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { products } from '@/lib/data';
 import { ProductCard } from '@/components/product-card';
+import PublicLayout from './(public)/layout';
 
 export default function HomePage() {
   const featuredProducts = products.slice(0, 4);
 
   return (
-    <>
+    <PublicLayout>
         <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/10">
           <div className="container px-4 md:px-6">
             <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
@@ -58,6 +59,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-    </>
+    </PublicLayout>
   );
 }

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, User } from 'lucide-react';
+import { Toaster } from '@/components/ui/toaster';
 
 function PublicHeader() {
   return (
@@ -45,6 +46,7 @@ export default function PublicLayout({
       <footer className="flex items-center justify-center w-full h-16 border-t">
         <p className="text-muted-foreground text-sm">&copy; 2024 GullyDukaan. All rights reserved.</p>
       </footer>
+      <Toaster />
     </div>
   )
 }
