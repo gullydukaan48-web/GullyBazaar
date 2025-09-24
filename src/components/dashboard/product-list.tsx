@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import * as React from "react"
@@ -387,7 +388,7 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
             setApi={setApi}
             plugins={[plugin.current]}
             opts={{
-              loop: true,
+              loop: imageCount > 1,
             }}
             onMouseEnter={plugin.current.stop}
             onMouseLeave={plugin.current.play}
