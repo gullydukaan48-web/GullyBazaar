@@ -454,7 +454,7 @@ export default function ProductList() {
           ))}
         </div>
       </div>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-4xl">
         <ProductForm product={editingProduct} onSave={handleSaveProduct} onCancel={handleCancel} />
       </DialogContent>
     </Dialog>
