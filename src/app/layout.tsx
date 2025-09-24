@@ -1,22 +1,65 @@
 
+'use client';
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Inter } from 'next/font/google';
 import { SettingsProvider } from '@/context/settings-context';
+import { AuthProvider, useAuth } from '@/context/auth-context';
 import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User, Search, MapPin, ChevronDown } from 'lucide-react';
+import { ShoppingCart, User, Search, MapPin, ChevronDown, LogOut } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
-export const metadata: Metadata = {
-  title: 'GullyDukaan',
-  description: 'Your neighborhood store, online.',
-};
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
+function AuthArea() {
+  const { user, logout } = useAuth();
+
+  if (!user) {
+    return (
+      <Button variant="ghost" className="hidden lg:flex" asChild>
+        <Link href="/login">
+            <User className="h-5 w-5 mr-2" />
+            Login
+        </Link>
+      </Button>
+    )
+  }
+  
+  return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+            <Avatar className="h-10 w-10">
+              <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56" align="end" forceMount>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">{user.name}</p>
+              <p className="text-xs leading-none text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={logout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Log out</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+  );
+}
 
 function PublicHeader() {
   return (
@@ -48,12 +91,7 @@ function PublicHeader() {
 
             <div className="flex items-center justify-end gap-2">
                 {/* 4. Login */}
-                <Button variant="ghost" className="hidden lg:flex" asChild>
-                    <Link href="/login">
-                        <User className="h-5 w-5 mr-2" />
-                        Login
-                    </Link>
-                </Button>
+                <AuthArea />
                 
                 {/* 5. Cart */}
                 <Button variant="default" className="flex items-center gap-2 h-12" asChild>
@@ -115,6 +153,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("min-h-screen bg-background font-sans antialiased", inter.variable)}>
+        <AuthProvider>
           <SettingsProvider>
             <div className="relative flex min-h-screen flex-col">
               <PublicHeader />
@@ -123,6 +162,7 @@ export default function RootLayout({
             </div>
             <Toaster />
           </SettingsProvider>
+        </AuthProvider>
       </body>
     </html>
   );
