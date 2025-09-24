@@ -27,7 +27,11 @@ export default function OrderList() {
   const [orders, setOrders] = React.useState<Order[]>(initialOrders);
 
   const handleStatusChange = (orderId: string, newStatus: Order["status"]) => {
-    setOrders(orders.map(order => order.id === orderId ? { ...order, status: newStatus } : order));
+    setOrders(currentOrders => 
+        currentOrders.map(order => 
+            order.id === orderId ? { ...order, status: newStatus } : order
+        )
+    );
     // Here you would typically also make an API call to update the backend
   };
 
