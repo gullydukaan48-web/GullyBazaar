@@ -2,7 +2,6 @@
 
 import { products } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
-import RootLayout from "@/app/layout";
 
 export default function ProductsPage() {
   return (
