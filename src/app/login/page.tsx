@@ -178,39 +178,77 @@ function MobileLoginForm() {
   )
 }
 
+function CustomerLogin() {
+    return (
+        <Tabs defaultValue="mobile" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="mobile">Mobile Number</TabsTrigger>
+                <TabsTrigger value="email">Email</TabsTrigger>
+            </TabsList>
+            <TabsContent value="mobile">
+                 <Card className="border-t-0 rounded-t-none">
+                    <CardHeader>
+                        <CardTitle className="text-2xl">Customer Login</CardTitle>
+                        <CardDescription>
+                            Enter your mobile number to get started.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <MobileLoginForm />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="email">
+                 <Card className="border-t-0 rounded-t-none">
+                    <CardHeader>
+                        <CardTitle className="text-2xl">Customer Login</CardTitle>
+                        <CardDescription>
+                            Welcome back! Please enter your details to login.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <EmailLoginForm />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+        </Tabs>
+    );
+}
+
+function DukaanLogin() {
+    return (
+        <Card className="border-t-0 rounded-t-none">
+            <CardHeader>
+                <CardTitle className="text-2xl">Dukaan / Vendor Login</CardTitle>
+                <CardDescription>
+                    Access your vendor dashboard to manage your store, products, and orders.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center gap-4 text-center">
+                 <p>Click the button below to proceed to the vendor login page.</p>
+                 <Button asChild size="lg">
+                    <Link href="/dashboard/login">
+                        Go to Vendor Login
+                    </Link>
+                 </Button>
+            </CardContent>
+        </Card>
+    )
+}
+
 export default function LoginPage() {
   return (
     <div className="container py-12 flex justify-center">
-      <Tabs defaultValue="mobile" className="w-full max-w-md">
+      <Tabs defaultValue="customer" className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="mobile">Mobile Number</TabsTrigger>
-            <TabsTrigger value="email">Email</TabsTrigger>
+            <TabsTrigger value="customer">Customer</TabsTrigger>
+            <TabsTrigger value="dukaan">Dukaan Login</TabsTrigger>
         </TabsList>
-        <TabsContent value="mobile">
-             <Card>
-                <CardHeader>
-                    <CardTitle className="text-2xl">Login or Sign Up</CardTitle>
-                    <CardDescription>
-                        Enter your mobile number to get started.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <MobileLoginForm />
-                </CardContent>
-            </Card>
+        <TabsContent value="customer">
+            <CustomerLogin />
         </TabsContent>
-        <TabsContent value="email">
-             <Card>
-                <CardHeader>
-                    <CardTitle className="text-2xl">Login</CardTitle>
-                    <CardDescription>
-                        Welcome back! Please enter your details to login.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <EmailLoginForm />
-                </CardContent>
-            </Card>
+        <TabsContent value="dukaan">
+            <DukaanLogin />
         </TabsContent>
       </Tabs>
     </div>
