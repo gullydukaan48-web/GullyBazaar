@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ShoppingCart } from "lucide-react"
+import { ShoppingCart, Tag } from "lucide-react"
 import SalesChart from "@/components/dashboard/sales-chart";
 import RecentOrders from "@/components/dashboard/recent-orders";
+import { promotions } from "@/lib/data";
 
 function RupeeIcon() {
   return (
@@ -20,6 +21,8 @@ function RupeeIcon() {
 }
 
 export default function DashboardPage() {
+  const activePromotions = promotions.filter(p => p.status === 'active').length;
+
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -51,13 +54,13 @@ export default function DashboardPage() {
         </Card>
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending Orders</CardTitle>
-              <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Active Promotions</CardTitle>
+              <Tag className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">2</div>
+              <div className="text-2xl font-bold">{activePromotions}</div>
               <p className="text-xs text-muted-foreground">
-                Needs processing
+                Currently running
               </p>
             </CardContent>
         </Card>

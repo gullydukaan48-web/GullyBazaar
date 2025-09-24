@@ -1,0 +1,186 @@
+"use client"
+
+import * as React from "react"
+import { MoreHorizontal, PlusCircle } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Textarea } from "@/components/ui/textarea"
+import { promotions as initialPromotions } from "@/lib/data"
+import type { Promotion } from "@/lib/types"
+import { cn } from "@/lib/utils"
+
+
+function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion | null, onSave: (p: Promotion) => void, onCancel: () => void }) {
+    const [title, setTitle] = React.useState(promotion?.title || "");
+    const [description, setDescription] = React.useState(promotion?.description || "");
+    const [discount, setDiscount] = React.useState(promotion?.discount || 0);
+    const [type, setType] = React.useState<Promotion['type']>(promotion?.type || 'percentage');
+    const [status, setStatus] = React.useState<Promotion['status']>(promotion?.status || 'inactive');
+
+    const handleSubmit = () => {
+        const newPromotionData: Promotion = {
+            id: promotion?.id || `promo_${Date.now()}`,
+            title,
+            description,
+            discount,
+            type,
+            status,
+        };
+        onSave(newPromotionData);
+    };
+
+    return (
+        <>
+            <DialogHeader>
+                <DialogTitle>{promotion ? "Edit Promotion" : "Add Promotion"}</DialogTitle>
+                <DialogDescription>
+                    {promotion ? "Update the details of your promotion." : "Add a new promotion to your store."}
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="title" className="text-right">Title</Label>
+                    <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="description" className="text-right">Description</Label>
+                    <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="discount" className="text-right">Discount</Label>
+                    <Input id="discount" type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value))} className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="type" className="text-right">Type</Label>
+                    <Select value={type} onValueChange={(v) => setType(v as Promotion['type'])}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="percentage">Percentage</SelectItem>
+                            <SelectItem value="fixed">Fixed Amount</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="status" className="text-right">Status</Label>
+                    <Select value={status} onValueChange={(v) => setStatus(v as Promotion['status'])}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={onCancel}>Cancel</Button>
+                <Button onClick={handleSubmit}>Save Promotion</Button>
+            </DialogFooter>
+        </>
+    );
+}
+
+
+export default function PromotionList() {
+    const [promotions, setPromotions] = React.useState<Promotion[]>(initialPromotions);
+    const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+    const [editingPromotion, setEditingPromotion] = React.useState<Promotion | null>(null);
+
+    const handleEdit = (promotion: Promotion) => {
+        setEditingPromotion(promotion);
+        setIsDialogOpen(true);
+    };
+
+    const handleAddNew = () => {
+        setEditingPromotion(null);
+        setIsDialogOpen(true);
+    };
+
+    const handleSave = (promotion: Promotion) => {
+        if (editingPromotion) {
+            setPromotions(promotions.map(p => p.id === promotion.id ? promotion : p));
+        } else {
+            setPromotions([promotion, ...promotions]);
+        }
+        handleCancel();
+    };
+
+    const handleCancel = () => {
+        setIsDialogOpen(false);
+        setEditingPromotion(null);
+    };
+    
+    return (
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <div className="flex items-center justify-end mb-4">
+                <DialogTrigger asChild>
+                    <Button onClick={handleAddNew} size="sm" className="gap-1">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                            Add Promotion
+                        </span>
+                    </Button>
+                </DialogTrigger>
+            </div>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Title</TableHead>
+                        <TableHead className="hidden md:table-cell">Discount</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>
+                            <span className="sr-only">Actions</span>
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {promotions.map((promo) => (
+                        <TableRow key={promo.id}>
+                            <TableCell>
+                                <div className="font-medium">{promo.title}</div>
+                                <div className="hidden text-sm text-muted-foreground md:inline">
+                                    {promo.description}
+                                </div>
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                                {promo.type === 'percentage' ? `${promo.discount}%` : `₹${promo.discount.toFixed(2)}`}
+                            </TableCell>
+                            <TableCell>
+                                <Badge variant={promo.status === 'active' ? 'default' : 'outline'} className={cn('capitalize', promo.status === 'active' ? 'bg-green-500/80 hover:bg-green-600/80' : '')}>
+                                    {promo.status}
+                                </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                            <span className="sr-only">Promotion Actions</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                        <DropdownMenuItem onClick={() => handleEdit(promo)}>Edit</DropdownMenuItem>
+                                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+            <DialogContent className="sm:max-w-[480px]">
+                <PromotionForm promotion={editingPromotion} onSave={handleSave} onCancel={handleCancel} />
+            </DialogContent>
+        </Dialog>
+    )
+}

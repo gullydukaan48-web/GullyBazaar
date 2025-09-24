@@ -1,4 +1,4 @@
-import { type Order, type Product, type SalesData } from '@/lib/types';
+import { type Order, type Product, type SalesData, type Promotion, type Review } from '@/lib/types';
 
 export const salesData: SalesData[] = [
   { month: 'Jan', totalSales: Math.floor(Math.random() * 5000) + 1000 },
@@ -114,4 +114,17 @@ export const products: Product[] = [
     stock: 8,
     images: ['5'],
   },
+];
+
+export const promotions: Promotion[] = [
+    { id: 'PROMO001', title: 'Diwali Special', description: 'Get 20% off on all sarees.', discount: 20, type: 'percentage', status: 'active' },
+    { id: 'PROMO002', title: 'New Year Sale', description: 'Flat ₹500 off on orders above ₹2000.', discount: 500, type: 'fixed', status: 'active' },
+    { id: 'PROMO003', title: 'Holi Dhamaka', description: '10% off on all kurtas.', discount: 10, type: 'percentage', status: 'inactive' },
+];
+
+export const reviews: Review[] = [
+    { id: 'REV001', customerName: 'Priya Mehta', rating: 5, comment: 'Absolutely stunning saree! The quality is amazing.', date: '2023-10-25', productName: 'Occasion Saree - Red' },
+    { id: 'REV002', customerName: 'Rohan Joshi', rating: 4, comment: 'Good quality kurta, very comfortable.', date: '2023-10-29', productName: 'Casual Kurta - Blue' },
+    { id: 'REV003', customerName: 'Sneha Reddy', rating: 3, comment: 'The lehenga is beautiful but the color is slightly different from the picture.', date: '2023-11-01', productName: 'Wedding Lehenga - Green' },
+    { id: 'REV004', customerName: 'Aditya Rao', rating: 5, comment: 'Perfect fit and great fabric. Highly recommended!', date: '2023-11-02', productName: 'Groom Sherwani - Black' },
 ];

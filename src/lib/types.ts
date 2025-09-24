@@ -27,3 +27,21 @@ export type SalesData = {
   month: string;
   totalSales: number;
 };
+
+export type Promotion = {
+  id: string;
+  title: string;
+  description: string;
+  discount: number;
+  type: 'percentage' | 'fixed';
+  status: 'active' | 'inactive';
+};
+
+export type Review = {
+  id: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  date: string;
+  productName: string;
+};

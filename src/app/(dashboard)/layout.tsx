@@ -8,6 +8,8 @@ import {
   Package,
   ShoppingCart,
   MessageSquare,
+  Star,
+  Tag,
 } from 'lucide-react';
 import Image from 'next/image';
 
@@ -29,6 +31,8 @@ const navItems = [
   { href: '/dashboard', icon: LineChart, label: 'Dashboard' },
   { href: '/orders', icon: ShoppingCart, label: 'Orders' },
   { href: '/products', icon: Package, label: 'Products' },
+  { href: '/promotions', icon: Tag, label: 'Promotions' },
+  { href: '/reviews', icon: Star, label: 'Reviews' },
   { href: '/support', icon: MessageSquare, label: 'Support' },
 ];
 
