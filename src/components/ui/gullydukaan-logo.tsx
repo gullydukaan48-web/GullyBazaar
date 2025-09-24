@@ -35,8 +35,8 @@ export function GullyDukaanLogo({ className }: { className?: string }) {
       </g>
       
       {/* Text */}
-      <text x="35" y="100" class="gully-font" font-size="16" fill="#003D40" letter-spacing="1">GULLYDUKAAN</text>
-      <text x="43" y="112" class="delivery-font" font-size="7" fill="#C55A11">DELIVERY IN 60 MINUTES</text>
+      <text x="35" y="100" className="gully-font" fontSize="16" fill="#003D40" letterSpacing="1">GULLYDUKAAN</text>
+      <text x="43" y="112" className="delivery-font" fontSize="7" fill="#C55A11">DELIVERY IN 60 MINUTES</text>
     </svg>
   );
 }
