@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User, X } from 'lucide-react';
@@ -24,45 +23,33 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useSettings } from '@/context/settings-context';
+import type { Settings } from '@/context/settings-context';
 
 export default function SettingsPage() {
   const { toast } = useToast();
-  const defaultAvatar = PlaceHolderImages.find((img) => img.id === '6');
+  const { settings, setSettings } = useSettings();
+  
+  const [localSettings, setLocalSettings] = useState<Settings>(settings);
 
-  const [settings, setSettings] = useState({
-    storeName: "Ria Boutique",
-    storeTagline: "Exquisite ethnic wear for every occasion",
-    storeDescription: "Ria Boutique offers a curated collection of high-quality sarees, lehengas, and kurtas. We believe in celebrating Indian craftsmanship and bringing you the latest trends in ethnic fashion.",
-    storeAddress: "123, Fashion Street, Commercial Road, Bangalore, Karnataka 560001, India",
-    instagramUrl: "https://instagram.com/riaboutique",
-    facebookUrl: "https://facebook.com/riaboutique",
-    twitterUrl: "https://x.com/riaboutique",
-    websiteUrl: "https://riaboutique.com",
-    routeWebsiteOrders: false,
-    acceptOrders: true,
-    codPayments: true,
-    deliveryRadius: 10,
-    deliveryFee: 50,
-    ownerName: "Ria Sharma",
-    ownerEmail: "ria.sharma@example.com",
-    ownerPhone: "+91 98765 43210"
-  });
-
-  const [avatar, setAvatar] = useState<string | null>(defaultAvatar?.imageUrl || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    setLocalSettings(settings);
+  }, [settings]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
-    setSettings(prev => ({ ...prev, [id]: value }));
+    setLocalSettings(prev => ({ ...prev, [id]: value }));
   };
 
-  const handleSwitchChange = (id: keyof typeof settings, checked: boolean) => {
-    setSettings(prev => ({ ...prev, [id]: checked }));
+  const handleSwitchChange = (id: keyof Settings, checked: boolean) => {
+    setLocalSettings(prev => ({ ...prev, [id]: checked }));
   };
 
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
-    setSettings(prev => ({...prev, [id]: Number(value) }));
+    setLocalSettings(prev => ({...prev, [id]: value === '' ? '' : Number(value) }));
   }
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,14 +57,14 @@ export default function SettingsPage() {
       const file = event.target.files[0];
       const reader = new FileReader();
       reader.onloadend = () => {
-        setAvatar(reader.result as string);
+        setLocalSettings(prev => ({ ...prev, avatar: reader.result as string }));
       };
       reader.readAsDataURL(file);
     }
   };
 
   const handleRemoveAvatar = () => {
-    setAvatar(null);
+    setLocalSettings(prev => ({ ...prev, avatar: null }));
     if (fileInputRef.current) {
         fileInputRef.current.value = '';
     }
@@ -88,13 +75,25 @@ export default function SettingsPage() {
   }
 
   const handleSaveChanges = () => {
-    // Here you would typically make an API call to save the settings
-    console.log("Saving settings:", { ...settings, avatar });
+    // Make sure numbers are numbers, not empty strings
+    const settingsToSave = {
+      ...localSettings,
+      deliveryRadius: Number(localSettings.deliveryRadius) || 0,
+      deliveryFee: Number(localSettings.deliveryFee) || 0,
+    }
+    setSettings(settingsToSave);
+    console.log("Saving settings:", settingsToSave);
     toast({
       title: "Settings Saved",
       description: "Your changes have been successfully saved.",
     });
   };
+  
+  const handleCancel = () => {
+    setLocalSettings(settings);
+  }
+
+  const avatar = localSettings.avatar;
 
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
@@ -117,25 +116,25 @@ export default function SettingsPage() {
             <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="storeName">Store Name</Label>
-                    <Input id="storeName" value={settings.storeName} onChange={handleInputChange} />
+                    <Input id="storeName" value={localSettings.storeName} onChange={handleInputChange} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="storeTagline">Store Tagline</Label>
-                    <Input id="storeTagline" value={settings.storeTagline} onChange={handleInputChange} />
+                    <Input id="storeTagline" value={localSettings.storeTagline} onChange={handleInputChange} />
                 </div>
             </div>
              <div className="grid gap-2">
               <Label htmlFor="storeDescription">Store Description</Label>
               <Textarea
                 id="storeDescription"
-                value={settings.storeDescription} onChange={handleInputChange}
+                value={localSettings.storeDescription} onChange={handleInputChange}
               />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="storeAddress">Full Address</Label>
               <Textarea
                 id="storeAddress"
-                value={settings.storeAddress} onChange={handleInputChange}
+                value={localSettings.storeAddress} onChange={handleInputChange}
               />
             </div>
             
@@ -153,24 +152,24 @@ export default function SettingsPage() {
             <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="instagramUrl">Instagram</Label>
-                    <Input id="instagramUrl" value={settings.instagramUrl} onChange={handleInputChange} placeholder="https://instagram.com/your-store" />
+                    <Input id="instagramUrl" value={localSettings.instagramUrl} onChange={handleInputChange} placeholder="https://instagram.com/your-store" />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="facebookUrl">Facebook</Label>
-                    <Input id="facebookUrl" value={settings.facebookUrl} onChange={handleInputChange} placeholder="https://facebook.com/your-store" />
+                    <Input id="facebookUrl" value={localSettings.facebookUrl} onChange={handleInputChange} placeholder="https://facebook.com/your-store" />
                 </div>
             </div>
              <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="twitterUrl">X (Twitter)</Label>
-                    <Input id="twitterUrl" value={settings.twitterUrl} onChange={handleInputChange} placeholder="https://x.com/your-store" />
+                    <Input id="twitterUrl" value={localSettings.twitterUrl} onChange={handleInputChange} placeholder="https://x.com/your-store" />
                 </div>
             </div>
              <Separator className="my-2" />
              <div className="grid gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="websiteUrl">Personal Website URL</Label>
-                    <Input id="websiteUrl" value={settings.websiteUrl} onChange={handleInputChange} placeholder="https://your-store.com" />
+                    <Input id="websiteUrl" value={localSettings.websiteUrl} onChange={handleInputChange} placeholder="https://your-store.com" />
                 </div>
                 <div className="flex items-center justify-between space-x-2 rounded-lg border p-4">
                   <Label htmlFor="routeWebsiteOrders" className="flex flex-col space-y-1">
@@ -179,7 +178,7 @@ export default function SettingsPage() {
                         Enable this to route orders from your personal website to the GullyDukaan dashboard. Requires setup.
                     </span>
                   </Label>
-                  <Switch id="routeWebsiteOrders" checked={settings.routeWebsiteOrders} onCheckedChange={(c) => handleSwitchChange('routeWebsiteOrders', c)} />
+                  <Switch id="routeWebsiteOrders" checked={localSettings.routeWebsiteOrders} onCheckedChange={(c) => handleSwitchChange('routeWebsiteOrders', c)} />
                 </div>
              </div>
           </CardContent>
@@ -200,7 +199,7 @@ export default function SettingsPage() {
                     Disable this to temporarily stop receiving new orders.
                 </span>
               </Label>
-              <Switch id="acceptOrders" checked={settings.acceptOrders} onCheckedChange={(c) => handleSwitchChange('acceptOrders', c)} />
+              <Switch id="acceptOrders" checked={localSettings.acceptOrders} onCheckedChange={(c) => handleSwitchChange('acceptOrders', c)} />
             </div>
              <div className="flex items-center justify-between space-x-2">
               <Label htmlFor="codPayments" className="flex flex-col space-y-1">
@@ -209,16 +208,16 @@ export default function SettingsPage() {
                     Allow customers to pay on delivery.
                 </span>
               </Label>
-              <Switch id="codPayments" checked={settings.codPayments} onCheckedChange={(c) => handleSwitchChange('codPayments', c)} />
+              <Switch id="codPayments" checked={localSettings.codPayments} onCheckedChange={(c) => handleSwitchChange('codPayments', c)} />
             </div>
              <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="deliveryRadius">Delivery Radius (in km)</Label>
-                    <Input id="deliveryRadius" type="number" value={settings.deliveryRadius} onChange={handleNumberChange} />
+                    <Input id="deliveryRadius" type="number" value={localSettings.deliveryRadius} onChange={handleNumberChange} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="deliveryFee">Delivery Fee (₹)</Label>
-                    <Input id="deliveryFee" type="number" value={settings.deliveryFee} onChange={handleNumberChange} />
+                    <Input id="deliveryFee" type="number" value={localSettings.deliveryFee} onChange={handleNumberChange} />
                 </div>
             </div>
           </CardContent>
@@ -265,24 +264,24 @@ export default function SettingsPage() {
              <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="ownerName">Owner Name</Label>
-                    <Input id="ownerName" value={settings.ownerName} onChange={handleInputChange} />
+                    <Input id="ownerName" value={localSettings.ownerName} onChange={handleInputChange} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="ownerEmail">Contact Email</Label>
-                    <Input id="ownerEmail" type="email" value={settings.ownerEmail} onChange={handleInputChange} />
+                    <Input id="ownerEmail" type="email" value={localSettings.ownerEmail} onChange={handleInputChange} />
                 </div>
             </div>
              <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="ownerPhone">Contact Phone</Label>
-                    <Input id="ownerPhone" type="tel" value={settings.ownerPhone} onChange={handleInputChange} />
+                    <Input id="ownerPhone" type="tel" value={localSettings.ownerPhone} onChange={handleInputChange} />
                 </div>
             </div>
           </CardContent>
         </Card>
 
         <div className="flex justify-end gap-2">
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" onClick={handleCancel}>Cancel</Button>
             <Button onClick={handleSaveChanges}>Save Changes</Button>
         </div>
       </div>

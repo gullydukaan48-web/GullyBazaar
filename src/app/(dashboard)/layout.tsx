@@ -13,6 +13,7 @@ import {
   Settings
 } from 'lucide-react';
 import Image from 'next/image';
+import { SettingsProvider, useSettings } from '@/context/settings-context';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +28,8 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { User } from 'lucide-react';
 
 const navItems = [
   { href: '/dashboard', icon: LineChart, label: 'Dashboard' },
@@ -38,14 +41,50 @@ const navItems = [
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
-export default function DashboardLayout({
+function HeaderUserMenu() {
+  const { settings } = useSettings();
+  const defaultAvatar = PlaceHolderImages.find((img) => img.id === '6');
+  const avatarUrl = settings.avatar || defaultAvatar?.imageUrl;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="secondary" size="icon" className="rounded-full">
+          <Avatar className="h-9 w-9">
+            {avatarUrl ? (
+              <AvatarImage src={avatarUrl} alt="User Avatar" />
+            ) : (
+              <AvatarFallback>
+                <User className="h-5 w-5 text-muted-foreground" />
+              </AvatarFallback>
+            )}
+          </Avatar>
+          <span className="sr-only">Toggle user menu</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{settings.storeName}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/settings">Settings</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/support">Support</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>Logout</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function DashboardLayoutContent({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const userAvatar = PlaceHolderImages.find((img) => img.id === '6');
-
+  
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
@@ -114,35 +153,7 @@ export default function DashboardLayout({
           <div className="w-full flex-1">
             {/* Can add search bar here if needed */}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full">
-                {userAvatar && (
-                  <Image
-                    src={userAvatar.imageUrl}
-                    width={36}
-                    height={36}
-                    alt="User Avatar"
-                    className="rounded-full"
-                    data-ai-hint={userAvatar.imageHint}
-                  />
-                )}
-                <span className="sr-only">Toggle user menu</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Ria Boutique</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/settings">Settings</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/support">Support</Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <HeaderUserMenu />
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
           {children}
@@ -150,4 +161,16 @@ export default function DashboardLayout({
       </div>
     </div>
   );
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <SettingsProvider>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </SettingsProvider>
+  )
 }
