@@ -1,0 +1,96 @@
+
+'use client';
+
+import { useAuth } from '@/context/auth-context';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Package } from 'lucide-react';
+
+export default function OrdersPage() {
+  const { user } = useAuth();
+  const orders = user?.orders || [];
+
+  if (orders.length === 0) {
+    return (
+        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+          <Package className="mx-auto h-16 w-16 text-muted-foreground" />
+          <h2 className="mt-4 text-xl font-semibold">No Orders Yet</h2>
+          <p className="mt-2 text-muted-foreground">You haven't placed any orders with us yet.</p>
+          <Button variant="link" asChild className="mt-4">
+            <Link href="/">Start Shopping</Link>
+          </Button>
+        </div>
+    )
+  }
+
+  return (
+    <div className="grid gap-6">
+       <h1 className="text-2xl font-bold">My Orders</h1>
+      {orders.map((order) => (
+        <Card key={order.id}>
+          <CardHeader>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <div>
+                    <CardTitle className="text-lg">Order #{order.id}</CardTitle>
+                    <CardDescription>Placed on {new Date(order.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</CardDescription>
+                </div>
+                 <div className="flex items-center gap-4">
+                    <Badge variant="secondary" className="capitalize">{order.status.replace(/_/g, ' ')}</Badge>
+                    <span className="font-bold text-lg">₹{order.total.toFixed(2)}</span>
+                </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Accordion type="single" collapsible>
+                <AccordionItem value="item-1">
+                    <AccordionTrigger>View Items ({order.items.length})</AccordionTrigger>
+                    <AccordionContent>
+                        <div className="grid gap-4 pt-4">
+                            {order.items.map(item => {
+                                const placeholderImage = PlaceHolderImages.find(img => img.id === item.image);
+                                const imageUrl = placeholderImage?.imageUrl || 'https://placehold.co/100x100';
+
+                                return (
+                                <div key={item.id} className="flex items-center gap-4">
+                                    <div className="relative h-16 w-16 rounded-md overflow-hidden border">
+                                        <Image src={imageUrl} alt={item.title} fill className="object-cover" />
+                                    </div>
+                                    <div className="flex-grow grid gap-0.5 text-sm">
+                                        <h3 className="font-medium line-clamp-1">{item.title}</h3>
+                                        <p className="text-muted-foreground">Qty: {item.quantity}</p>
+                                    </div>
+                                    <p className="font-medium text-sm">₹{(item.price * item.quantity).toFixed(2)}</p>
+                                </div>
+                                )
+                            })}
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+                 <AccordionItem value="item-2">
+                    <AccordionTrigger>Shipping Details</AccordionTrigger>
+                    <AccordionContent>
+                         <div className="grid gap-1 text-sm text-muted-foreground pt-4">
+                            <p className="font-semibold text-foreground">{order.shippingAddress.name}</p>
+                            <p>{order.shippingAddress.address}</p>
+                            <p>{order.shippingAddress.city}, {order.shippingAddress.pincode}</p>
+                            <p>Phone: {order.shippingAddress.phone}</p>
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
+          </CardContent>
+           <CardFooter className="flex justify-end gap-2">
+                <Button variant="outline">Track Order</Button>
+                <Button>View Invoice</Button>
+           </CardFooter>
+        </Card>
+      ))}
+    </div>
+  );
+}

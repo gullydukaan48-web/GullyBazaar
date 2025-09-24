@@ -10,7 +10,7 @@ import { Toaster } from '@/components/ui/toaster';
 
 const navItems = [
   { href: '/account', icon: User, label: 'My Account' },
-  { href: '#', icon: Package, label: 'My Orders' },
+  { href: '/account/orders', icon: Package, label: 'My Orders' },
   { href: '/account/addresses', icon: Map, label: 'Saved Addresses' },
   { href: '#', icon: CreditCard, label: 'E-Gift Cards' },
   { href: '#', icon: HelpCircle, label: 'FAQ\'s' },

@@ -63,7 +63,7 @@ function AuthArea() {
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="#">
+                    <Link href="/account/orders">
                         <Package className="mr-2 h-4 w-4" />
                         <span>My Orders</span>
                     </Link>

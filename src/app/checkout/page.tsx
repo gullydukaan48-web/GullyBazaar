@@ -22,6 +22,7 @@ import { IndianRupee, CreditCard, Landmark, CircleDotDashed } from 'lucide-react
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Checkbox } from '@/components/ui/checkbox';
+import type { CustomerOrder } from '@/lib/types';
 
 const shippingSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -38,7 +39,7 @@ type ShippingFormData = z.infer<typeof shippingSchema>;
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
-  const { user, addAddress } = useAuth();
+  const { user, addAddress, addOrder } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -62,23 +63,41 @@ export default function CheckoutPage() {
   
   const onSubmit = (data: ShippingFormData) => {
     console.log("Order placed:", data);
-
-    if (data.saveAddress && user) {
-        addAddress({
-            name: data.name,
-            address: data.address,
-            city: data.city,
-            pincode: data.pincode,
-            phone: data.phone,
-        });
+    
+    if (user) {
+        if (data.saveAddress) {
+            addAddress({
+                name: data.name,
+                address: data.address,
+                city: data.city,
+                pincode: data.pincode,
+                phone: data.phone,
+            });
+        }
+        
+        const newOrder: CustomerOrder = {
+            id: `GD${Date.now()}`,
+            date: new Date().toISOString(),
+            status: 'placed',
+            items: cart,
+            total: total,
+            shippingAddress: {
+                name: data.name,
+                address: data.address,
+                city: data.city,
+                pincode: data.pincode,
+                phone: data.phone,
+            }
+        }
+        addOrder(newOrder);
     }
 
     toast({
       title: "Order Placed Successfully!",
-      description: "Thank you for your purchase. You will be redirected to the homepage.",
+      description: "Thank you for your purchase. You will be redirected to your orders page.",
     });
     clearCart();
-    setTimeout(() => router.push('/'), 2000);
+    setTimeout(() => router.push('/account/orders'), 2000);
   };
 
   if (cart.length === 0) {
