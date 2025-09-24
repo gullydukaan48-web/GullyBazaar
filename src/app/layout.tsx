@@ -73,7 +73,7 @@ function PublicFooter() {
     <footer className="border-t bg-card">
       <div className="container py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="grid gap-4">
-          <h3 className="font-bold text-lg">For Restaurants</h3>
+          <h3 className="font-bold text-lg">For Dukaan</h3>
           <ul className="grid gap-2 text-muted-foreground">
             <li><Link href="#" className="hover:text-primary">Partner With Us</Link></li>
             <li><Link href="#" className="hover:text-primary">Apps For You</Link></li>
