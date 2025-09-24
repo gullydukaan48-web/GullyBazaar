@@ -18,6 +18,11 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User, X } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 export default function SettingsPage() {
   const defaultAvatar = PlaceHolderImages.find((img) => img.id === '6');
@@ -183,15 +188,22 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="grid gap-6">
             <div className="flex items-start gap-4">
-                <Avatar className="w-20 h-20">
-                    {avatar ? (
-                        <AvatarImage src={avatar} alt="Owner Avatar" />
-                    ) : (
-                        <AvatarFallback>
-                            <User className="w-10 h-10 text-muted-foreground" />
-                        </AvatarFallback>
-                    )}
-                </Avatar>
+               <Dialog>
+                 <DialogTrigger asChild>
+                    <Avatar className="w-20 h-20 cursor-pointer">
+                        {avatar ? (
+                            <AvatarImage src={avatar} alt="Owner Avatar" />
+                        ) : (
+                            <AvatarFallback>
+                                <User className="w-10 h-10 text-muted-foreground" />
+                            </AvatarFallback>
+                        )}
+                    </Avatar>
+                 </DialogTrigger>
+                 <DialogContent className="p-0 border-0 w-auto bg-transparent shadow-none">
+                   {avatar && <Image src={avatar} alt="Owner Avatar" width={512} height={512} className="rounded-lg" />}
+                 </DialogContent>
+               </Dialog>
                 <div className="grid gap-2 flex-1">
                      <Label>Profile Picture</Label>
                      <div className="flex items-center gap-2">
