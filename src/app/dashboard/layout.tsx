@@ -91,7 +91,7 @@ export default function DashboardLayout({
 
   const handleLogout = () => {
     logout();
-    router.push('/dashboard/login');
+    router.push('/login');
   };
   
   if (isLoginPage) {
