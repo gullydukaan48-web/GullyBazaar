@@ -57,12 +57,6 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
-        <div className="flex flex-col items-start gap-2 mb-4">
-            <h1 className="text-3xl font-bold tracking-tight">Vendor Profile</h1>
-            <p className="text-muted-foreground">
-                This is how your profile appears to customers on GullyDukaan and Google.
-            </p>
-        </div>
       <Card>
         <CardHeader className="items-start text-left flex-row gap-4">
             <Avatar className="h-24 w-24">
