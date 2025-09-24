@@ -95,7 +95,7 @@ function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 've
                 className="absolute right-1 top-8 h-7 w-7 text-muted-foreground"
                 onClick={() => setShowPassword(prev => !prev)}
             >
-                {showPassword ? <EyeOff /> : <Eye />}
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
         </div>
         <Button type="submit" className="w-full">
