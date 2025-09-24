@@ -50,7 +50,7 @@ const prompt = ai.definePrompt({
   Vendor Response Templates: {{{vendorResponseTemplates}}}
   {{/if}}
 
-  Response:`,
+  Generate a suitable response based on the information provided.`,
 });
 
 const generateCustomerResponseFlow = ai.defineFlow(
