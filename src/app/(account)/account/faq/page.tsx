@@ -22,11 +22,11 @@ const faqs = [
     },
     {
         question: "What is your return policy?",
-        answer: "We offer a 7-day return policy for most items. The item must be unused and in its original packaging. To initiate a return, please go to the 'My Orders' page and select the 'Return/Exchange' option for the relevant order."
+        answer: "We offer a 30-minute return policy for most items from the time of delivery. The item must be unused and in its original packaging. To initiate a return, please go to the 'My Orders' page and select the 'Return/Exchange' option for the relevant order within the time limit."
     },
     {
         question: "How long does delivery take?",
-        answer: "Delivery times vary depending on your location. Typically, orders are delivered within 3-5 business days. You will see an estimated delivery date at checkout."
+        answer: "For locations within 10kms, orders are typically delivered within 60 to 120 minutes. For locations beyond 10kms, we offer same-day delivery. You will see a more accurate estimated delivery time at checkout."
     },
     {
         question: "Can I cancel my order?",
