@@ -88,17 +88,6 @@ const categories = [
     ]
   },
   { 
-    name: 'Electronics & Gadgets', 
-    imageUrl: 'https://picsum.photos/seed/electronics-gadgets/200/200', 
-    hint: 'electronics gadgets',
-    subcategories: [
-        "Mobiles & Accessories",
-        "Headphones & Speakers",
-        "Chargers, Cables & Power Banks",
-        "Computer Accessories",
-    ]
-  },
-  { 
     name: 'Gifting & Occasions', 
     imageUrl: 'https://picsum.photos/seed/gifting/200/200', 
     hint: 'gift box',
@@ -130,6 +119,47 @@ const categories = [
         "Grooming Products",
     ]
   },
+  {
+    name: 'Electronics & Gadgets',
+    imageUrl: 'https://picsum.photos/seed/electronics-gadgets/200/200',
+    hint: 'electronics gadgets',
+    subcategories: [
+      'Mobiles & Accessories',
+      'Headphones & Speakers',
+      'Chargers, Cables & Power Banks',
+      'Computer Accessories',
+    ],
+  },
+  {
+    name: 'Stationery Needs',
+    imageUrl: 'https://picsum.photos/seed/stationery/200/200',
+    hint: 'stationery supplies',
+    subcategories: ['Pens & Pencils', 'Notebooks', 'Art Supplies'],
+  },
+  {
+    name: 'Books',
+    imageUrl: 'https://picsum.photos/seed/books/200/200',
+    hint: 'books novels',
+    subcategories: ['Fiction', 'Non-Fiction', 'Childrens Books'],
+  },
+  {
+    name: 'Toys & Games',
+    imageUrl: 'https://picsum.photos/seed/toys/200/200',
+    hint: 'toys games',
+    subcategories: ['Action Figures', 'Board Games', 'Puzzles'],
+  },
+  {
+    name: 'Print Store',
+    imageUrl: 'https://picsum.photos/seed/print/200/200',
+    hint: 'printing service',
+    subcategories: ['Business Cards', 'Flyers', 'Banners'],
+  },
+  {
+    name: 'E-Gift Cards',
+    imageUrl: 'https://picsum.photos/seed/giftcard/200/200',
+    hint: 'gift card',
+    subcategories: ['Holiday', 'Birthday', 'Corporate'],
+  },
 ];
 
 const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
@@ -145,10 +175,6 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 md:gap-6">
               {topCategories.map((category) => (
                 <Link key={category.name} href={`/category/${slugify(category.name)}`} className="group block overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-1">
-                  <div className='p-4'>
-                    <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2 truncate">{category.name}</h3>
-                    <p className='text-xs text-muted-foreground line-clamp-2'>{category.subcategories.join(', ')}</p>
-                  </div>
                   <div className="relative w-full aspect-square">
                       <Image 
                         src={category.imageUrl} 
@@ -157,6 +183,10 @@ export default function HomePage() {
                         className="object-cover"
                         data-ai-hint={category.hint}
                       />
+                  </div>
+                  <div className='p-4'>
+                    <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2 truncate">{category.name}</h3>
+                    <p className='text-xs text-muted-foreground line-clamp-2'>{category.subcategories.join(', ')}</p>
                   </div>
                 </Link>
               ))}
