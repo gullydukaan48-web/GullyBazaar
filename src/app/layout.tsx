@@ -160,7 +160,7 @@ function PublicFooter() {
               </ul>
             </div>
             <div className="grid gap-4">
-              <h3 className="font-bold text-lg">For Delivery Partners</h3>
+              <h3 className="font-bold text-lg">For Saarthi</h3>
               <ul className="grid gap-2 text-muted-foreground">
                 <li><Link href="#" className="hover:text-primary">Partner With Us</Link></li>
                 <li><Link href="#" className="hover:text-primary">Apps For You</Link></li>
