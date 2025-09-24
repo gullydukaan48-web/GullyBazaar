@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import * as React from "react"
@@ -102,10 +103,10 @@ function ReplyDialog({
     const handleGenerateResponse = () => {
         startTransition(async () => {
             try {
-                const prompt = `Customer review: "${review.comment}". Product: "${review.productName}". Generate a ${replyType} and professional response.`;
                 const result = await generateCustomerResponse({
-                    customerInquiry: prompt,
+                    customerInquiry: review.comment,
                     productDetails: `Product: ${review.productName}, Rating: ${review.rating}/5`,
+                    replyType: replyType,
                 });
                 setReplyText(result.response);
             } catch (error) {
