@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "1",
+      "description": "Red Saree",
+      "imageUrl": "https://images.unsplash.com/photo-1726600845164-aa40bd1fd2f6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cmVkJTIwc2FyZWV8ZW58MHx8fHwxNzU4NjE3MDUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "red saree"
+    },
+    {
+      "id": "2",
+      "description": "Blue Kurta",
+      "imageUrl": "https://images.unsplash.com/photo-1657035655415-fd23b2e2d158?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxibHVlJTIwa3VydGF8ZW58MHx8fHwxNzU4Njg2NDkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "blue kurta"
+    },
+    {
+      "id": "3",
+      "description": "Green Lehenga",
+      "imageUrl": "https://images.unsplash.com/photo-1619715613791-89d35b51ff81?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncmVlbiUyMGxlaGVuZ2F8ZW58MHx8fHwxNzU4Njg2NDkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green lehenga"
+    },
+    {
+      "id": "4",
+      "description": "Yellow Sharara",
+      "imageUrl": "https://images.unsplash.com/photo-1624243037263-01bb87a0a0c7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx5ZWxsb3clMjBzaGFyYXJhfGVufDB8fHx8MTc1ODY4NjQ5MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yellow sharara"
+    },
+    {
+      "id": "5",
+      "description": "Black Sherwani",
+      "imageUrl": "https://images.unsplash.com/photo-1754326060590-51667f328e49?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YmxhY2slMjBzaGVyd2FuaXxlbnwwfHx8fDE3NTg2ODY0OTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "black sherwani"
+    },
+    {
+      "id": "6",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1693039537350-3bba6975add7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc1ODU4NDcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "7",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1521146764736-56c929d59c83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc1ODU4NDcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "8",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1517462964-21fdcec3f25b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVyc29uJTIwZmFjZXxlbnwwfHx8fDE3NTg1ODQ3MDl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "9",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1710974481447-fb001ad9ad5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc1ODU4NDcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    },
+    {
+      "id": "10",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1521146764736-56c929d59c83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc1ODU4NDcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person face"
+    }
+  ]
 }

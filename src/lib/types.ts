@@ -1,0 +1,29 @@
+export type Order = {
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  items: {
+    productName: string;
+    quantity: number;
+    price: number;
+  }[];
+  total: number;
+  status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  date: string;
+};
+
+export type Product = {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  mrp: number;
+  category: string;
+  stock: number;
+  images: string[];
+};
+
+export type SalesData = {
+  month: string;
+  totalSales: number;
+};
