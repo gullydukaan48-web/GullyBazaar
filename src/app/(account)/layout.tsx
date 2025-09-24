@@ -32,7 +32,7 @@ export default function AccountLayout({
                 <nav className="grid gap-1">
                     {navItems.map((item) => (
                         <Link
-                            key={item.href}
+                            key={item.label}
                             href={item.href}
                             className={cn(
                             'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
