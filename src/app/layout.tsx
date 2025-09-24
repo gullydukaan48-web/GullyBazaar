@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, User } from 'lucide-react';
+import { headers } from 'next/headers';
 
 export const metadata: Metadata = {
   title: 'GullyDukaan',
@@ -59,7 +60,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const isDashboardRoute = (children as React.ReactElement)?.props?.childProp?.segment?.startsWith('dashboard');
+  const heads = headers();
+  const pathname = heads.get('next-url') || '';
+  const isDashboardRoute = pathname.startsWith('/dashboard');
 
   return (
     <html lang="en" suppressHydrationWarning>
