@@ -40,7 +40,7 @@ const prompt = ai.definePrompt({
   Product Details: {{{productDetails}}}
   Vendor Response Templates: {{{vendorResponseTemplates}}}
 
-  Response:`,,
+  Response:`,
 });
 
 const generateCustomerResponseFlow = ai.defineFlow(
