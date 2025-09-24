@@ -1,5 +1,4 @@
 
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { categories } from '@/lib/data-categories';
@@ -15,19 +14,21 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="w-full py-8 md:py-12 bg-muted/20">
+      <section className="w-full py-12 md:py-24 bg-muted/20">
          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
                     Everything you need, delivered in minutes.
                   </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    From groceries to gadgets, get it all from your local GullyDukaan, faster than ever.
+                  <p className="max-w-[800px] text-muted-foreground md:text-xl">
+                    From groceries to gadgets, get it all from your local Dukaan, faster than ever through GullyDukaan.
+                  </p>
+                  <p className="max-w-[600px] text-primary font-semibold md:text-lg pt-4">
+                    By shopping with us, you're not just getting quick deliveries—you're supporting the local businesses that are the heart of your community. Join us in strengthening our neighborhoods, one order at a time.
                   </p>
                 </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
+                <div className="flex flex-col gap-2 min-[400px]:flex-row pt-4">
                   <Button asChild size="lg">
                     <Link href="#categories">
                       Shop by Category
@@ -35,15 +36,6 @@ export default function HomePage() {
                   </Button>
                 </div>
               </div>
-               <Image
-                alt="Hero"
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last lg:aspect-square"
-                height="550"
-                src="https://picsum.photos/seed/hero-image/1200/800"
-                width="550"
-                data-ai-hint="grocery delivery"
-              />
-            </div>
           </div>
       </section>
 
