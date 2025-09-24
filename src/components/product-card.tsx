@@ -21,7 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
     : 0;
 
   return (
-    <Card className="overflow-hidden flex flex-col group border-2 border-transparent hover:border-primary transition-all duration-300">
+    <Card className="overflow-hidden flex flex-col group border-2 border-transparent hover:border-primary/50 transition-all duration-300 shadow-none hover:shadow-lg rounded-xl">
         <Link href={`/product/${product.id}`} className="block p-4">
             <div className="aspect-square relative overflow-hidden rounded-md">
                 <Image
