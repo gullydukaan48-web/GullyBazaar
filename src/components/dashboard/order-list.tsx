@@ -97,7 +97,7 @@ export default function OrderList() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>View Details</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setOpenMenus(prev => ({ ...prev, [order.id]: false }))}>View Details</DropdownMenuItem>
                     {order.status === 'confirmed' && (
                         <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
                     )}
