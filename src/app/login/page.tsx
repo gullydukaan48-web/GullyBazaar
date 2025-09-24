@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-function EmailLoginForm() {
+function EmailLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'vendor' }) {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const { login } = useAuth();
@@ -28,9 +28,20 @@ function EmailLoginForm() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      login(email, password);
-      toast({ title: "Login Successful", description: "Welcome back!" });
-      router.push('/');
+      // In a real app, you might have different login logic based on userType
+      if (userType === 'vendor') {
+         if (email === 'vendor@example.com' && password === 'password123') {
+            login('customer@example.com', 'password123'); // Still using customer login for prototype
+            toast({ title: "Login Successful", description: "Welcome to your dashboard." });
+            router.push('/dashboard');
+         } else {
+            throw new Error('Invalid vendor credentials.');
+         }
+      } else {
+        login(email, password);
+        toast({ title: "Login Successful", description: "Welcome back!" });
+        router.push('/');
+      }
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -42,6 +53,8 @@ function EmailLoginForm() {
     }
   };
 
+  const defaultEmail = userType === 'vendor' ? 'vendor@example.com' : 'customer@example.com';
+
   return (
     <form onSubmit={handleLogin}>
       <div className="grid gap-4">
@@ -50,7 +63,7 @@ function EmailLoginForm() {
           <Input
             id="email"
             type="email"
-            placeholder="customer@example.com"
+            placeholder={defaultEmail}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -82,18 +95,16 @@ function EmailLoginForm() {
   )
 }
 
-function MobileLoginForm() {
+function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'vendor' }) {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const { loginWithOtp } = useAuth();
+  const { loginWithOtp, login } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
 
   const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you would integrate with an OTP service like Firebase Auth or Twilio.
-    // For now, we just simulate the OTP being sent.
     if (phone.length === 10) {
       setOtpSent(true);
       toast({
@@ -113,9 +124,16 @@ function MobileLoginForm() {
     e.preventDefault();
     if (otp.length === 6) {
         try {
-            loginWithOtp(phone, otp);
-            toast({ title: "Login Successful", description: "Welcome!" });
-            router.push('/');
+            if (userType === 'vendor') {
+                // Mock vendor OTP login
+                login('customer@example.com', 'password123'); // Use default login for prototype
+                toast({ title: "Login Successful", description: "Welcome to your dashboard." });
+                router.push('/dashboard');
+            } else {
+                loginWithOtp(phone, otp);
+                toast({ title: "Login Successful", description: "Welcome!" });
+                router.push('/');
+            }
         } catch (error) {
             if (error instanceof Error) {
                 toast({
@@ -178,7 +196,15 @@ function MobileLoginForm() {
   )
 }
 
-function CustomerLogin() {
+function LoginPortal({ userType }: { userType: 'customer' | 'vendor' }) {
+    const title = userType === 'customer' ? 'Customer Login' : 'Dukaan Login';
+    const description = userType === 'customer' 
+        ? "Enter your mobile number to get started."
+        : "Access your dashboard to manage your store.";
+    const emailDescription = userType === 'customer' 
+        ? "Welcome back! Please enter your details to login."
+        : "Welcome back! Please enter your details to access your dashboard.";
+
     return (
         <Tabs defaultValue="mobile" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
@@ -188,52 +214,31 @@ function CustomerLogin() {
             <TabsContent value="mobile">
                  <Card className="border-t-0 rounded-t-none">
                     <CardHeader>
-                        <CardTitle className="text-2xl">Customer Login</CardTitle>
+                        <CardTitle className="text-2xl">{title}</CardTitle>
                         <CardDescription>
-                            Enter your mobile number to get started.
+                            {description}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <MobileLoginForm />
+                        <MobileLoginForm userType={userType} />
                     </CardContent>
                 </Card>
             </TabsContent>
             <TabsContent value="email">
                  <Card className="border-t-0 rounded-t-none">
                     <CardHeader>
-                        <CardTitle className="text-2xl">Customer Login</CardTitle>
+                        <CardTitle className="text-2xl">{title}</CardTitle>
                         <CardDescription>
-                            Welcome back! Please enter your details to login.
+                           {emailDescription}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <EmailLoginForm />
+                        <EmailLoginForm userType={userType} />
                     </CardContent>
                 </Card>
             </TabsContent>
         </Tabs>
     );
-}
-
-function DukaanLogin() {
-    return (
-        <Card className="border-t-0 rounded-t-none">
-            <CardHeader>
-                <CardTitle className="text-2xl">Dukaan / Vendor Login</CardTitle>
-                <CardDescription>
-                    Access your vendor dashboard to manage your store, products, and orders.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center gap-4 text-center">
-                 <p>Click the button below to proceed to the vendor login page.</p>
-                 <Button asChild size="lg">
-                    <Link href="/dashboard/login">
-                        Go to Vendor Login
-                    </Link>
-                 </Button>
-            </CardContent>
-        </Card>
-    )
 }
 
 export default function LoginPage() {
@@ -242,13 +247,13 @@ export default function LoginPage() {
       <Tabs defaultValue="customer" className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="customer">Customer</TabsTrigger>
-            <TabsTrigger value="dukaan">Dukaan Login</TabsTrigger>
+            <TabsTrigger value="dukaan">Dukaan</TabsTrigger>
         </TabsList>
         <TabsContent value="customer">
-            <CustomerLogin />
+            <LoginPortal userType="customer" />
         </TabsContent>
         <TabsContent value="dukaan">
-            <DukaanLogin />
+            <LoginPortal userType="vendor" />
         </TabsContent>
       </Tabs>
     </div>
