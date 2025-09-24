@@ -2,8 +2,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { products } from '@/lib/data';
-import { ProductCard } from '@/components/product-card';
 
 const categories = [
   { 
@@ -138,7 +136,6 @@ const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replac
 
 
 export default function HomePage() {
-  const featuredProducts = products.slice(0, 4);
   const topCategories = categories.slice(0, 8); // Show top 8 categories
 
   return (
@@ -166,24 +163,6 @@ export default function HomePage() {
             </div>
             <div className="mt-8 text-center">
                 <Button variant="outline">See All Categories</Button>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-16 lg:py-20 bg-muted/20">
-          <div className="container px-4 md:px-6">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-center mb-12">
-              Featured Products
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-             <div className="flex justify-center mt-12">
-                <Button variant="outline" asChild>
-                    <Link href="/products">View All Products</Link>
-                </Button>
             </div>
           </div>
         </section>
