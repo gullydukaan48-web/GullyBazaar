@@ -10,7 +10,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export function ProductCard({ product }: { product: Product }) {
   const firstVariant = product.variants[0];
-  const placeholderImage = PlaceHolderImages.find(p => p.id === product.images[0]);
+  const placeholderImage = product.images.length > 0 ? PlaceHolderImages.find(p => p.id === product.images[0]) : null;
   const imageUrl = placeholderImage?.imageUrl || 'https://placehold.co/300x300';
   const imageHint = placeholderImage?.imageHint || product.title;
 

@@ -1,0 +1,154 @@
+
+'use client';
+
+import { useState } from 'react';
+import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import { products } from '@/lib/data';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Button } from '@/components/ui/button';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Star, Minus, Plus } from 'lucide-react';
+import type { Variant } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+export default function ProductDetailPage({ params }: { params: { id: string } }) {
+  const product = products.find((p) => p.id === params.id);
+
+  const [selectedVariant, setSelectedVariant] = useState<Variant | undefined>(product?.variants[0]);
+  const [quantity, setQuantity] = useState(1);
+
+  if (!product || !selectedVariant) {
+    notFound();
+  }
+
+  const handleVariantChange = (variantId: string) => {
+    const newVariant = product.variants.find(v => v.id === variantId);
+    setSelectedVariant(newVariant);
+  };
+  
+  const uniqueSizes = Array.from(new Set(product.variants.map(v => v.size).filter(Boolean)));
+  const uniqueColors = Array.from(new Set(product.variants.map(v => v.color).filter(Boolean)));
+
+  const handleQuantityChange = (amount: number) => {
+    setQuantity(prev => Math.max(1, Math.min(10, prev + amount)));
+  };
+
+  const placeholderImage = product.images.length > 0 ? PlaceHolderImages.find(p => p.id === product.images[0]) : null;
+  const imageUrl = placeholderImage?.imageUrl || 'https://placehold.co/600x600';
+  const imageHint = placeholderImage?.imageHint || product.title;
+
+  return (
+    <div className="container mx-auto max-w-5xl py-12">
+      <div className="grid md:grid-cols-2 gap-12">
+        <div>
+          <div className="aspect-square relative rounded-lg overflow-hidden border">
+             <Image
+                alt={product.title}
+                className="object-cover"
+                src={imageUrl}
+                fill
+                data-ai-hint={imageHint}
+              />
+          </div>
+          {/* TODO: Add image gallery for multiple images */}
+        </div>
+        <div className="flex flex-col gap-6">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">{product.title}</h1>
+            <p className="text-muted-foreground mt-2">{product.description}</p>
+          </div>
+
+           <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 text-yellow-500">
+                    <Star className="w-5 h-5 fill-current" />
+                    <Star className="w-5 h-5 fill-current" />
+                    <Star className="w-5 h-5 fill-current" />
+                    <Star className="w-5 h-5 fill-current" />
+                    <Star className="w-5 h-5 text-muted-foreground fill-muted" />
+                </div>
+                <span className="text-muted-foreground text-sm">(123 reviews)</span>
+           </div>
+
+          <div>
+            <span className="text-3xl font-bold">₹{selectedVariant.price.toFixed(2)}</span>
+            {selectedVariant.mrp > selectedVariant.price && (
+              <span className="ml-4 text-xl text-muted-foreground line-through">₹{selectedVariant.mrp.toFixed(2)}</span>
+            )}
+          </div>
+          
+          <Separator />
+
+          {uniqueSizes.length > 0 && (
+             <div className="grid gap-4">
+                <Label className="text-lg font-medium">Size</Label>
+                <RadioGroup value={selectedVariant.size} onValueChange={(value) => {
+                  const newVariant = product.variants.find(v => v.size === value && v.color === selectedVariant.color) || product.variants.find(v => v.size === value);
+                  if (newVariant) setSelectedVariant(newVariant);
+                }} className="flex flex-wrap gap-2">
+                  {uniqueSizes.map(size => (
+                    <div key={size}>
+                        <RadioGroupItem value={size!} id={`size-${size}`} className="peer sr-only" />
+                        <Label htmlFor={`size-${size}`} className={cn(
+                            "flex h-10 w-10 items-center justify-center rounded-md border text-sm",
+                            "cursor-pointer peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground"
+                        )}>
+                            {size}
+                        </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+          )}
+
+          {uniqueColors.length > 0 && (
+               <div className="grid gap-4">
+                <Label className="text-lg font-medium">Color</Label>
+                 <RadioGroup value={selectedVariant.color} onValueChange={(value) => {
+                  const newVariant = product.variants.find(v => v.color === value && v.size === selectedVariant.size) || product.variants.find(v => v.color === value);
+                  if (newVariant) setSelectedVariant(newVariant);
+                }} className="flex flex-wrap gap-2">
+                  {uniqueColors.map(color => (
+                    <div key={color}>
+                        <RadioGroupItem value={color!} id={`color-${color}`} className="peer sr-only" />
+                        <Label htmlFor={`color-${color}`} className={cn(
+                            "flex h-10 items-center justify-center rounded-md border px-4 text-sm",
+                            "cursor-pointer peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary peer-data-[state=checked]:text-primary-foreground"
+                        )}>
+                            {color}
+                        </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+          )}
+
+          <div className="flex items-center gap-4">
+            <div className="flex items-center border rounded-md">
+                <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(-1)} disabled={quantity <= 1}>
+                    <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-12 text-center">{quantity}</span>
+                 <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(1)}>
+                    <Plus className="h-4 w-4" />
+                </Button>
+            </div>
+             <Button size="lg" className="flex-1">Add to Cart</Button>
+          </div>
+          
+          <Separator />
+
+          <div className="grid gap-2 text-sm">
+            <h3 className="text-lg font-medium">Product Details</h3>
+            {product.details?.fabric && <p><span className="font-semibold">Fabric:</span> {product.details.fabric}</p>}
+            {product.details?.color && <p><span className="font-semibold">Color:</span> {product.details.color}</p>}
+            {product.details?.countryOfOrigin && <p><span className="font-semibold">Country of Origin:</span> {product.details.countryOfOrigin}</p>}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
