@@ -2,10 +2,12 @@
 
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ProductCard } from '@/components/product-card';
 import { products } from '@/lib/data';
+import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
 
 // NOTE: In a real app, you'd fetch this from a CMS or database.
 const categoriesData = [
@@ -151,10 +153,16 @@ const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replac
 
 export default function CategoryPage({ params }: { params: { slug: string } }) {
   const category = categoriesData.find(c => c.slug === params.slug);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const selectedSubcategory = searchParams.get('subcategory');
 
   if (!category) {
     notFound();
   }
+  
+  // NOTE: This is mock filtering. In a real app, you'd fetch products based on category/subcategory.
+  const displayedProducts = products;
 
   return (
     <div className="container py-12">
@@ -164,20 +172,28 @@ export default function CategoryPage({ params }: { params: { slug: string } }) {
       <div className="grid md:grid-cols-[240px_1fr] gap-12">
         <aside className="w-full">
             <div className="flex flex-col gap-2">
-                {category.subcategories.map((subcategory) => (
-                    <Link 
-                        key={subcategory} 
-                        href={`/products?category=${category.slug}&subcategory=${slugify(subcategory)}`} 
-                        className="block rounded-lg p-3 text-card-foreground transition-all duration-200 hover:bg-muted font-medium"
-                    >
-                        {subcategory}
-                    </Link>
-                ))}
+                {category.subcategories.map((subcategory) => {
+                    const subcategorySlug = slugify(subcategory);
+                    const isActive = selectedSubcategory === subcategorySlug;
+                    return (
+                        <Link 
+                            key={subcategory} 
+                            href={`${pathname}?subcategory=${subcategorySlug}`} 
+                            className={cn(
+                                "block rounded-lg p-3 text-card-foreground transition-all duration-200 hover:bg-muted font-medium",
+                                isActive && "bg-primary/10 text-primary"
+                            )}
+                            scroll={false} // Prevents scrolling to top on navigation
+                        >
+                            {subcategory}
+                        </Link>
+                    )
+                })}
             </div>
         </aside>
         <main>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {products.map((product) => (
+                {displayedProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                 ))}
             </div>
