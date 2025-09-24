@@ -2,7 +2,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,11 +18,12 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { IndianRupee, CreditCard, Landmark, CircleDotDashed } from 'lucide-react';
+import { IndianRupee, CreditCard, Landmark, CircleDotDashed, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { CustomerOrder } from '@/lib/types';
+import type { CustomerOrder, Address } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const shippingSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -39,9 +40,11 @@ type ShippingFormData = z.infer<typeof shippingSchema>;
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
-  const { user, addAddress, addOrder } = useAuth();
+  const { user, addAddress, removeAddress, addOrder } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const [selectedAddress, setSelectedAddress] = useState<number | 'new'>('new');
+
 
   const form = useForm<ShippingFormData>({
     resolver: zodResolver(shippingSchema),
@@ -60,19 +63,52 @@ export default function CheckoutPage() {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryFee = 50;
   const total = subtotal + deliveryFee;
+
+  const handleAddressSelect = (index: number | 'new') => {
+      setSelectedAddress(index);
+      if (index !== 'new' && user?.addresses) {
+          const address = user.addresses[index];
+          form.setValue('name', address.name);
+          form.setValue('address', address.address);
+          form.setValue('city', address.city);
+          form.setValue('pincode', address.pincode);
+          form.setValue('phone', address.phone);
+      } else {
+          form.reset({
+            name: user?.name || '',
+            phone: '', address: '', city: '', pincode: '',
+            paymentMethod: 'cod', saveAddress: false, sameAsShipping: true,
+          });
+      }
+  }
+
+  const handleDeleteAddress = (e: React.MouseEvent, index: number) => {
+    e.stopPropagation();
+    removeAddress(index);
+    if (selectedAddress === index) {
+        handleAddressSelect('new');
+    }
+  }
   
   const onSubmit = (data: ShippingFormData) => {
     console.log("Order placed:", data);
     
     if (user) {
         if (data.saveAddress) {
-            addAddress({
+            const newAddress: Address = {
                 name: data.name,
                 address: data.address,
                 city: data.city,
                 pincode: data.pincode,
                 phone: data.phone,
-            });
+            };
+            // Prevent duplicate addresses
+            const addressExists = user.addresses?.some(addr => 
+                addr.address === newAddress.address && addr.pincode === newAddress.pincode
+            );
+            if (!addressExists) {
+                addAddress(newAddress);
+            }
         }
         
         const newOrder: CustomerOrder = {
@@ -124,41 +160,52 @@ export default function CheckoutPage() {
                 <CardTitle>Shipping Information</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Full Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Your Name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Street Address</FormLabel>
-                      <FormControl>
-                        <Input placeholder="123 Fashion Street" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid md:grid-cols-2 gap-4">
-                   <FormField
+                {user && user.addresses && user.addresses.length > 0 && (
+                  <div className="grid gap-4">
+                    <Label className="font-semibold">Select a saved address</Label>
+                    <RadioGroup value={String(selectedAddress)} onValueChange={(val) => handleAddressSelect(val === 'new' ? 'new' : Number(val))} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {user.addresses.map((addr, index) => (
+                           <Label key={index} htmlFor={`address-${index}`} className={cn("flex flex-col p-4 border rounded-lg cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary", selectedAddress === index && "bg-primary/10 border-primary")}>
+                                <div className="flex justify-between items-start">
+                                    <div className="grid gap-1 flex-1">
+                                        <div className="flex items-center gap-2">
+                                            <FormControl>
+                                                <RadioGroupItem value={String(index)} id={`address-${index}`} />
+                                            </FormControl>
+                                            <p className="font-semibold">{addr.name}</p>
+                                        </div>
+                                        <div className="text-sm text-muted-foreground pl-6">
+                                            <p>{addr.address}</p>
+                                            <p>{addr.city}, {addr.pincode}</p>
+                                            <p>Phone: {addr.phone}</p>
+                                        </div>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive -mr-2" onClick={(e) => handleDeleteAddress(e, index)}>
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </Label>
+                        ))}
+                         <Label htmlFor="address-new" className={cn("flex items-center gap-4 p-4 border rounded-lg cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary", selectedAddress === 'new' && "bg-primary/10 border-primary")}>
+                            <FormControl>
+                                <RadioGroupItem value="new" id="address-new" />
+                            </FormControl>
+                             <p className="font-semibold">Use a new address</p>
+                         </Label>
+                    </RadioGroup>
+                     <Separator />
+                  </div>
+                )}
+               
+                <div className={cn("grid gap-4", selectedAddress !== 'new' && 'hidden')}>
+                    <FormField
                     control={form.control}
-                    name="city"
+                    name="name"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>City</FormLabel>
+                        <FormLabel>Full Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="Bangalore" {...field} />
+                            <Input placeholder="Your Name" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -166,31 +213,59 @@ export default function CheckoutPage() {
                     />
                     <FormField
                     control={form.control}
-                    name="pincode"
+                    name="address"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Pincode</FormLabel>
+                        <FormLabel>Street Address</FormLabel>
                         <FormControl>
-                            <Input placeholder="560001" {...field} />
+                            <Input placeholder="123 Fashion Street" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="city"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>City</FormLabel>
+                            <FormControl>
+                                <Input placeholder="Bangalore" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                        <FormField
+                        control={form.control}
+                        name="pincode"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Pincode</FormLabel>
+                            <FormControl>
+                                <Input placeholder="560001" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    </div>
+                    <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                            <Input placeholder="10-digit mobile number" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                     />
                 </div>
-                 <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="10-digit mobile number" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 <FormField
                     control={form.control}
                     name="sameAsShipping"
@@ -210,25 +285,27 @@ export default function CheckoutPage() {
                         </FormItem>
                     )}
                 />
-                <FormField
-                    control={form.control}
-                    name="saveAddress"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                            <FormControl>
-                                <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                            <div className="space-y-1 leading-none">
-                                <FormLabel>
-                                Save this information for next time
-                                </FormLabel>
-                            </div>
-                        </FormItem>
-                    )}
-                />
+                 {selectedAddress === 'new' && (
+                    <FormField
+                        control={form.control}
+                        name="saveAddress"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                    <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>
+                                    Save this information for next time
+                                    </FormLabel>
+                                </div>
+                            </FormItem>
+                        )}
+                    />
+                 )}
               </CardContent>
             </Card>
 

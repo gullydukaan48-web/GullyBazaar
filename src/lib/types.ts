@@ -1,4 +1,5 @@
 
+
 export type Order = {
   id: string;
   customerName: string;
@@ -108,17 +109,19 @@ export type CartItem = {
     stock: number;
 }
 
+export type Address = {
+    name: string;
+    address: string;
+    city: string;
+    pincode: string;
+    phone: string;
+}
+
 export type CustomerOrder = {
     id: string;
     date: string;
     status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled';
     items: CartItem[];
     total: number;
-    shippingAddress: {
-        name: string;
-        address: string;
-        city: string;
-        pincode: string;
-        phone: string;
-    }
+    shippingAddress: Address;
 }

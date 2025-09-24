@@ -8,7 +8,7 @@ import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function SavedAddressesPage() {
-  const { user } = useAuth();
+  const { user, removeAddress } = useAuth();
   const addresses = user?.addresses || [];
 
   return (
@@ -32,7 +32,7 @@ export default function SavedAddressesPage() {
                     <Button variant="ghost" size="icon" className="h-8 w-8">
                         <Edit className="h-4 w-4" />
                     </Button>
-                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => removeAddress(index)}>
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 </div>
@@ -49,9 +49,7 @@ export default function SavedAddressesPage() {
       ) : (
         <div className="text-center py-12 border-2 border-dashed rounded-lg">
           <p className="text-muted-foreground">You don't have any saved addresses yet.</p>
-          <Button variant="link" asChild>
-            <Link href="/checkout">Add one during your next checkout</Link>
-          </Button>
+           <p className="text-sm mt-2 text-muted-foreground">Add an address during your next checkout and save it for future orders.</p>
         </div>
       )}
     </div>

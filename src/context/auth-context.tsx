@@ -2,15 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { CustomerOrder } from '@/lib/types';
-
-interface Address {
-    name: string;
-    address: string;
-    city: string;
-    pincode: string;
-    phone: string;
-}
+import type { CustomerOrder, Address } from '@/lib/types';
 
 interface User {
   id: string;
@@ -25,6 +17,7 @@ interface AuthContextType {
   login: (email: string, password: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
+  removeAddress: (index: number) => void;
   addOrder: (order: CustomerOrder) => void;
 }
 
@@ -101,6 +94,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
   }
 
+  const removeAddress = (indexToRemove: number) => {
+    if (user && user.addresses) {
+        const updatedUser = {
+            ...user,
+            addresses: user.addresses.filter((_, index) => index !== indexToRemove)
+        };
+        updateUserInStorage(updatedUser);
+    }
+  };
+
   const addOrder = (order: CustomerOrder) => {
     if (user) {
         const updatedUser = {
@@ -113,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, addAddress, addOrder }}>
+    <AuthContext.Provider value={{ user, login, logout, addAddress, removeAddress, addOrder }}>
       {children}
     </AuthContext.Provider>
   );
