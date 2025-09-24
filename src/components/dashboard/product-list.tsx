@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { products as initialProducts } from "@/lib/data"
-import type { Product } from "@/lib/types"
+import type { Product, ProductDetails } from "@/lib/types"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
   Dialog,
@@ -36,12 +36,25 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
+import { ScrollArea } from "../ui/scroll-area"
 
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
   const [price, setPrice] = React.useState(product?.price || 0)
   const [stock, setStock] = React.useState(product?.stock || 0)
+  const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
+
+  const handleDetailChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setDetails(prev => ({ ...prev, [name]: value }));
+  }
+  
+  const handleSelectChange = (name: keyof ProductDetails, value: string) => {
+    setDetails(prev => ({ ...prev, [name]: value }));
+  }
 
   const handleSubmit = () => {
     const newProductData: Product = {
@@ -53,6 +66,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
       category: product?.category || "Uncategorized",
       stock,
       images: product?.images || [`${Math.floor(Math.random() * 5) + 1}`],
+      details,
     }
     onSave(newProductData);
   }
@@ -65,32 +79,124 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
           {product ? "Update the details of your product." : "Add a new product to your catalog."}
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-4 py-4">
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="title" className="text-right">
-            Title
-          </Label>
-          <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
+      <ScrollArea className="max-h-[70vh] pr-4">
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="title" className="text-right">
+              Title
+            </Label>
+            <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="description" className="text-right">
+              Description
+            </Label>
+            <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="price" className="text-right">
+              Price
+            </Label>
+            <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="stock" className="text-right">
+              Stock
+            </Label>
+            <Input id="stock" type="number" value={stock} onChange={(e) => setStock(Number(e.target.value))} className="col-span-3" />
+          </div>
+          
+          <Accordion type="multiple" className="w-full">
+            <AccordionItem value="attributes">
+              <AccordionTrigger>Product Attributes</AccordionTrigger>
+              <AccordionContent>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="gender" className="text-right">Gender</Label>
+                    <Select name="gender" value={details.gender} onValueChange={(v) => handleSelectChange('gender', v)}>
+                      <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Men">Men</SelectItem>
+                        <SelectItem value="Women">Women</SelectItem>
+                        <SelectItem value="Unisex">Unisex</SelectItem>
+                        <SelectItem value="Kids">Kids</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="type" className="text-right">Type</Label>
+                    <Input id="type" name="type" value={details.type || ''} onChange={handleDetailChange} className="col-span-3" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="color" className="text-right">Colour</Label>
+                    <Input id="color" name="color" value={details.color || ''} onChange={handleDetailChange} className="col-span-3" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="colorFamily" className="text-right">Colour Family</Label>
+                    <Input id="colorFamily" name="colorFamily" value={details.colorFamily || ''} onChange={handleDetailChange} className="col-span-3" />
+                  </div>
+                   <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="size" className="text-right">Size</Label>
+                    <Input id="size" name="size" value={details.size || ''} onChange={handleDetailChange} className="col-span-3" />
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="fabric">
+              <AccordionTrigger>Fabric & Wash Care</AccordionTrigger>
+              <AccordionContent>
+                 <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="fabric" className="text-right">Fabric</Label>
+                      <Input id="fabric" name="fabric" value={details.fabric || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="fabricComposition" className="text-right">Fabric Composition</Label>
+                      <Input id="fabricComposition" name="fabricComposition" value={details.fabricComposition || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="design" className="text-right">Design</Label>
+                      <Input id="design" name="design" value={details.design || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="washCare" className="text-right">Wash Care</Label>
+                      <Input id="washCare" name="washCare" value={details.washCare || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                 </div>
+              </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="legal">
+              <AccordionTrigger>Legal & Logistics</AccordionTrigger>
+              <AccordionContent>
+                 <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="returnPolicy" className="text-right">Return Policy</Label>
+                      <Input id="returnPolicy" name="returnPolicy" value={details.returnPolicy || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="unit" className="text-right">Unit</Label>
+                      <Input id="unit" name="unit" value={details.unit || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                     <div className="grid grid-cols-4 items-start gap-4">
+                      <Label htmlFor="manufacturer" className="text-right">Manufacturer</Label>
+                      <Textarea id="manufacturer" name="manufacturer" value={details.manufacturer || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                     <div className="grid grid-cols-4 items-start gap-4">
+                      <Label htmlFor="marketer" className="text-right">Marketer</Label>
+                      <Textarea id="marketer" name="marketer" value={details.marketer || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="countryOfOrigin" className="text-right">Country of Origin</Label>
+                      <Input id="countryOfOrigin" name="countryOfOrigin" value={details.countryOfOrigin || ''} onChange={handleDetailChange} className="col-span-3" />
+                    </div>
+                 </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="description" className="text-right">
-            Description
-          </Label>
-          <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
-        </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="price" className="text-right">
-            Price
-          </Label>
-          <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3" />
-        </div>
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="stock" className="text-right">
-            Stock
-          </Label>
-          <Input id="stock" type="number" value={stock} onChange={(e) => setStock(Number(e.target.value))} className="col-span-3" />
-        </div>
-      </div>
+      </ScrollArea>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
         <Button onClick={handleSubmit}>Save Product</Button>
@@ -192,7 +298,7 @@ export default function ProductList() {
           })}
         </div>
       </div>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-lg">
         <ProductForm product={editingProduct} onSave={handleSaveProduct} onCancel={handleCancel} />
       </DialogContent>
     </Dialog>

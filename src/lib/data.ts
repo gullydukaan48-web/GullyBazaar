@@ -73,6 +73,12 @@ export const products: Product[] = [
     category: 'Sarees',
     stock: 10,
     images: ['1'],
+    details: {
+      gender: 'Women',
+      fabric: 'Silk',
+      color: 'Red',
+      countryOfOrigin: 'India'
+    }
   },
   {
     id: 'prod_002',
@@ -83,6 +89,12 @@ export const products: Product[] = [
     category: 'Kurtas',
     stock: 25,
     images: ['2'],
+    details: {
+      gender: 'Men',
+      fabric: 'Cotton',
+      color: 'Blue',
+      countryOfOrigin: 'India'
+    }
   },
   {
     id: 'prod_003',
@@ -93,6 +105,12 @@ export const products: Product[] = [
     category: 'Lehengas',
     stock: 5,
     images: ['3'],
+    details: {
+      gender: 'Women',
+      fabric: 'Georgette',
+      color: 'Green',
+      countryOfOrigin: 'India'
+    }
   },
   {
     id: 'prod_004',
@@ -103,6 +121,12 @@ export const products: Product[] = [
     category: 'Shararas',
     stock: 15,
     images: ['4'],
+    details: {
+      gender: 'Women',
+      fabric: 'Crepe',
+      color: 'Yellow',
+      countryOfOrigin: 'India'
+    }
   },
   {
     id: 'prod_005',
@@ -113,6 +137,12 @@ export const products: Product[] = [
     category: 'Sherwanis',
     stock: 8,
     images: ['5'],
+    details: {
+      gender: 'Men',
+      fabric: 'Velvet',
+      color: 'Black',
+      countryOfOrigin: 'India'
+    }
   },
 ];
 

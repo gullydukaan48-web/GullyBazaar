@@ -21,6 +21,25 @@ export type Product = {
   category: string;
   stock: number;
   images: string[];
+  details?: ProductDetails;
+};
+
+export type ProductDetails = {
+    keyFeatures?: string[];
+    gender?: 'Men' | 'Women' | 'Unisex' | 'Kids';
+    type?: string;
+    colorFamily?: string;
+    size?: string;
+    fabric?: string;
+    fabricComposition?: string;
+    color?: string;
+    design?: string;
+    washCare?: string;
+    returnPolicy?: string;
+    unit?: string;
+    manufacturer?: string;
+    marketer?: string;
+    countryOfOrigin?: string;
 };
 
 export type SalesData = {
