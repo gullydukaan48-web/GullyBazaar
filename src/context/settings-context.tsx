@@ -57,22 +57,22 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettingsState] = useState<Settings>(initialSettings);
   
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const savedSettings = localStorage.getItem('app-settings');
-        if (savedSettings) {
-          setSettingsState(JSON.parse(savedSettings));
-        }
-      } catch (error) {
-        console.error("Failed to parse settings from localStorage", error);
+    try {
+      const savedSettings = localStorage.getItem('app-settings');
+      if (savedSettings) {
+        setSettingsState(JSON.parse(savedSettings));
       }
+    } catch (error) {
+      console.error("Failed to parse settings from localStorage", error);
     }
   }, []);
 
   const setSettings = (newSettings: Settings) => {
     setSettingsState(newSettings);
-    if (typeof window !== 'undefined') {
+    try {
         localStorage.setItem('app-settings', JSON.stringify(newSettings));
+    } catch (error) {
+        console.error("Failed to save settings to localStorage", error);
     }
   };
 
