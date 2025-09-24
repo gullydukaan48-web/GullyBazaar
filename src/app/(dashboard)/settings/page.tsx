@@ -145,7 +145,7 @@ export default function SettingsPage() {
                 </div>
             </div>
           </CardContent>
-        </card>
+        </Card>
         
         <Card>
           <CardHeader>
