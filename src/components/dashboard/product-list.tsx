@@ -341,6 +341,8 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   
+  const hasImages = product.images && product.images.length > 0;
+  
   const plugin = React.useRef(
     Autoplay({ delay: 2000, stopOnInteraction: false, stopOnMouseEnter: true })
   )
@@ -377,8 +379,7 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
 
   const discount = baseVariant.mrp > finalPrice ? Math.round(((baseVariant.mrp - finalPrice) / baseVariant.mrp) * 100) : 0;
   
-  const hasImages = product.images && product.images.length > 0;
-  const imageCount = product.images.length;
+  const imageCount = hasImages ? product.images.length : 0;
 
   return (
     <Card className="overflow-hidden">
@@ -588,5 +589,7 @@ export default function ProductList() {
     </>
   )
 }
+
+    
 
     
