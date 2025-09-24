@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -134,6 +135,10 @@ export default function PromotionList() {
         setDeleteConfirmationOpen(false);
         setPromotionToDelete(null);
     };
+
+    const handleStatusChange = (promoId: string, status: Promotion['status']) => {
+        setPromotions(promotions.map(p => p.id === promoId ? { ...p, status } : p));
+    };
     
     return (
         <Dialog open={isDialogOpen} onOpenChange={(isOpen) => {
@@ -189,8 +194,12 @@ export default function PromotionList() {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
-                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                         <DropdownMenuItem onClick={() => handleEdit(promo)}>Edit</DropdownMenuItem>
+                                        {promo.status === 'active' ? (
+                                            <DropdownMenuItem onClick={() => handleStatusChange(promo.id, 'inactive')}>Deactivate</DropdownMenuItem>
+                                        ) : (
+                                            <DropdownMenuItem onClick={() => handleStatusChange(promo.id, 'active')}>Activate</DropdownMenuItem>
+                                        )}
                                         <DropdownMenuItem onClick={() => handleDeleteRequest(promo)} className="text-destructive">Delete</DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
