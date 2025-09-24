@@ -19,7 +19,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { products as initialProducts } from "@/lib/data"
@@ -298,7 +297,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   )
 }
 
-function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: Product) => void }) {
+function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: (product: Product) => void, onDelete: (productId: string) => void }) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   const [count, setCount] = React.useState(0)
@@ -401,9 +400,8 @@ function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: 
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onEdit(product)}>Edit</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDelete(product.id)} className="text-destructive">Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </CardFooter>
@@ -434,6 +432,10 @@ export default function ProductList() {
     }
     handleCancel()
   }
+
+  const handleDeleteProduct = (productId: string) => {
+    setProducts(products.filter(p => p.id !== productId))
+  }
   
   const handleCancel = () => {
     setIsDialogOpen(false)
@@ -459,7 +461,7 @@ export default function ProductList() {
         </div>
         <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} onEdit={handleEdit} />
+            <ProductCard key={product.id} product={product} onEdit={handleEdit} onDelete={handleDeleteProduct} />
           ))}
         </div>
       </div>
