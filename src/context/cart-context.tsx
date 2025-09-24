@@ -3,6 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { CartItem, Product, Variant } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 interface CartContextType {
   cart: CartItem[];
@@ -16,6 +17,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
     // Load cart from localStorage on initial render
@@ -42,16 +44,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart(prevCart => {
       const cartItemId = `${product.id}_${variant.id}`;
       const existingItem = prevCart.find(item => item.id === cartItemId);
-      
+      const stock = variant.stock;
+
       if (existingItem) {
         // If item already exists, update its quantity
+        const newQuantity = existingItem.quantity + quantity;
+        if (newQuantity > stock) {
+          toast({
+            title: "Not enough stock",
+            description: `Only ${stock} items available. You already have ${existingItem.quantity} in your cart.`,
+            variant: "destructive",
+          });
+          return prevCart;
+        }
         return prevCart.map(item =>
           item.id === cartItemId
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: newQuantity }
             : item
         );
       } else {
         // If item doesn't exist, add it to the cart
+        if (quantity > stock) {
+           toast({
+            title: "Not enough stock",
+            description: `Only ${stock} items available.`,
+            variant: "destructive",
+          });
+          return prevCart;
+        }
         const newItem: CartItem = {
           id: cartItemId,
           productId: product.id,
@@ -64,6 +84,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           image: product.images[0] || '', // Use the first image
           imageHint: product.title, // Add a hint for AI
           quantity: quantity,
+          stock: variant.stock,
         };
         return [...prevCart, newItem];
       }
@@ -80,10 +101,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeFromCart(itemId);
       return;
     }
+
     setCart(prevCart =>
-      prevCart.map(item =>
-        item.id === itemId ? { ...item, quantity: quantity } : item
-      )
+      prevCart.map(item => {
+        if (item.id === itemId) {
+          if (quantity > item.stock) {
+            toast({
+              title: "Not enough stock",
+              description: `Only ${item.stock} items available.`,
+              variant: "destructive"
+            });
+            return { ...item, quantity: item.stock };
+          }
+          return { ...item, quantity: quantity };
+        }
+        return item;
+      })
     );
   };
 

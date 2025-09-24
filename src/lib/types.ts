@@ -104,4 +104,5 @@ export type CartItem = {
     image: string;
     imageHint: string;
     quantity: number;
+    stock: number;
 }

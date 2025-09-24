@@ -29,10 +29,22 @@ export function ProductCard({ product }: { product: Product }) {
     
   const cartItemId = `${product.id}_${firstVariant.id}`;
   const itemInCart = cart.find(item => item.id === cartItemId);
+  const stock = firstVariant.stock;
+  const cartQuantity = itemInCart?.quantity || 0;
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault(); // prevent navigation
     e.stopPropagation(); // prevent card click
+
+    if (stock <= cartQuantity) {
+      toast({
+        title: "Not enough stock",
+        description: `Only ${stock} items available.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     addVariantToCart(product, firstVariant, 1);
     toast({
       title: "Added to Cart",
@@ -44,6 +56,14 @@ export function ProductCard({ product }: { product: Product }) {
     e.preventDefault();
     e.stopPropagation();
     if (itemInCart) {
+        if (stock <= cartQuantity) {
+          toast({
+            title: "Not enough stock",
+            description: `Only ${stock} items available.`,
+            variant: "destructive",
+          });
+          return;
+        }
       updateQuantity(itemInCart.id, itemInCart.quantity + 1);
     }
   };
@@ -60,6 +80,8 @@ export function ProductCard({ product }: { product: Product }) {
     }
   };
 
+  const isOutOfStock = stock === 0;
+
   return (
     <Card className="overflow-hidden flex flex-col group border-2 border-transparent hover:border-primary/50 transition-all duration-300 shadow-none hover:shadow-lg rounded-xl">
         <Link href={`/product/${product.id}`} className="block p-4">
@@ -73,6 +95,9 @@ export function ProductCard({ product }: { product: Product }) {
                 />
                  {discount > 0 && (
                     <Badge variant="destructive" className="absolute top-2 left-2">{discount}% OFF</Badge>
+                )}
+                 {isOutOfStock && (
+                    <Badge variant="secondary" className="absolute top-2 right-2">OUT OF STOCK</Badge>
                 )}
             </div>
         </Link>
@@ -93,13 +118,15 @@ export function ProductCard({ product }: { product: Product }) {
                 <span className="text-xs text-muted-foreground line-through">₹{firstVariant.mrp.toFixed(2)}</span>
             )}
         </div>
-        {itemInCart ? (
+        {isOutOfStock ? (
+            <Button variant="outline" disabled className="font-bold">OUT OF STOCK</Button>
+        ) : itemInCart ? (
            <div className="flex items-center border border-primary bg-primary/10 rounded-md">
                 <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-transparent" onClick={handleDecreaseQuantity}>
                     <Minus className="h-4 w-4" />
                 </Button>
                 <span className="w-8 text-center text-sm font-bold text-primary">{itemInCart.quantity}</span>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-transparent" onClick={handleIncreaseQuantity}>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-transparent" onClick={handleIncreaseQuantity} disabled={cartQuantity >= stock}>
                     <Plus className="h-4 w-4" />
                 </Button>
             </div>

@@ -19,7 +19,7 @@ import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
-  const { addVariantToCart } = useCart();
+  const { cart, addVariantToCart, updateQuantity } = useCart();
   const { toast } = useToast();
   const product = products.find((p) => p.id === params.id);
 
@@ -41,21 +41,45 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     // You might want to handle this case differently.
     notFound();
   }
+  
+  const cartItemId = `${product.id}_${selectedVariant.id}`;
+  const itemInCart = cart.find(item => item.id === cartItemId);
+  const stock = selectedVariant.stock;
+  const cartQuantity = itemInCart?.quantity || 0;
 
   const handleVariantChange = (variantId: string) => {
     const newVariant = product.variants.find(v => v.id === variantId);
     setSelectedVariant(newVariant);
+    setQuantity(1); // Reset quantity when variant changes
   };
   
   const uniqueSizes = Array.from(new Set(product.variants.map(v => v.size).filter(Boolean)));
   const uniqueColors = Array.from(new Set(product.variants.map(v => v.color).filter(Boolean)));
 
   const handleQuantityChange = (amount: number) => {
-    setQuantity(prev => Math.max(1, Math.min(10, prev + amount)));
+    const newQuantity = quantity + amount;
+    if (newQuantity > stock) {
+        toast({
+            title: "Not enough stock",
+            description: `Only ${stock} items available.`,
+            variant: "destructive"
+        });
+        setQuantity(stock);
+    } else {
+        setQuantity(prev => Math.max(1, prev + amount));
+    }
   };
   
   const handleAddToCart = () => {
     if (product && selectedVariant) {
+        if (stock < 1) {
+             toast({
+                title: "Out of Stock",
+                description: "This item is currently out of stock.",
+                variant: "destructive",
+            });
+            return;
+        }
       addVariantToCart(product, selectedVariant, quantity);
       toast({
         title: "Added to Cart",
@@ -115,7 +139,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 <Label className="text-lg font-medium">Size</Label>
                 <RadioGroup value={selectedVariant.size} onValueChange={(value) => {
                   const newVariant = product.variants.find(v => v.size === value && v.color === selectedVariant.color) || product.variants.find(v => v.size === value);
-                  if (newVariant) setSelectedVariant(newVariant);
+                  if (newVariant) handleVariantChange(newVariant.id);
                 }} className="flex flex-wrap gap-2">
                   {uniqueSizes.map(size => (
                     <div key={size}>
@@ -137,7 +161,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 <Label className="text-lg font-medium">Color</Label>
                  <RadioGroup value={selectedVariant.color} onValueChange={(value) => {
                   const newVariant = product.variants.find(v => v.color === value && v.size === selectedVariant.size) || product.variants.find(v => v.color === value);
-                  if (newVariant) setSelectedVariant(newVariant);
+                  if (newVariant) handleVariantChange(newVariant.id);
                 }} className="flex flex-wrap gap-2">
                   {uniqueColors.map(color => (
                     <div key={color}>
@@ -160,12 +184,17 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                     <Minus className="h-4 w-4" />
                 </Button>
                 <span className="w-12 text-center">{quantity}</span>
-                 <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(1)}>
+                 <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(1)} disabled={quantity >= stock}>
                     <Plus className="h-4 w-4" />
                 </Button>
             </div>
-             <Button size="lg" className="flex-1" onClick={handleAddToCart}>Add to Cart</Button>
+             <Button size="lg" className="flex-1" onClick={handleAddToCart} disabled={stock === 0 || cartQuantity >= stock}>
+                {stock === 0 ? "Out of Stock" : "Add to Cart"}
+             </Button>
           </div>
+          {stock > 0 && stock < 5 && (
+            <p className="text-sm text-destructive font-medium">Only {stock} left in stock!</p>
+          )}
           
           <Separator />
 
