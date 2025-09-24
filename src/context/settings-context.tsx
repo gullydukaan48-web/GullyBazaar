@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -53,13 +54,22 @@ const initialSettings: Settings = {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettingsState] = useState<Settings>(() => {
+  const [settings, setSettingsState] = useState<Settings>(initialSettings);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
     if (typeof window !== 'undefined') {
+      try {
         const savedSettings = localStorage.getItem('app-settings');
-        return savedSettings ? JSON.parse(savedSettings) : initialSettings;
+        if (savedSettings) {
+          setSettingsState(JSON.parse(savedSettings));
+        }
+      } catch (error) {
+        console.error("Failed to parse settings from localStorage", error);
+      }
     }
-    return initialSettings;
-  });
+    setIsLoaded(true);
+  }, []);
 
   const setSettings = (newSettings: Settings) => {
     setSettingsState(newSettings);
@@ -68,17 +78,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedSettings = localStorage.getItem('app-settings');
-      if (savedSettings) {
-        setSettingsState(JSON.parse(savedSettings));
-      }
-    }
-  }, []);
+  const contextValue = {
+    settings,
+    setSettings,
+  }
+
+  // To prevent hydration mismatch, we don't render children until settings are loaded on the client
+  if (!isLoaded) {
+    return null; 
+  }
 
   return (
-    <SettingsContext.Provider value={{ settings, setSettings }}>
+    <SettingsContext.Provider value={contextValue}>
       {children}
     </SettingsContext.Provider>
   );
