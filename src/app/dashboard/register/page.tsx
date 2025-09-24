@@ -37,7 +37,8 @@ export default function VendorRegisterPage() {
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
     
-    setSettings({
+    // Create and save the settings object first
+    const newSettings = {
       ...{
         storeTagline: "",
         storeDescription: "",
@@ -57,10 +58,12 @@ export default function VendorRegisterPage() {
       storeName,
       ownerEmail: email,
       ownerPhone: phone,
-    });
+    };
+    setSettings(newSettings);
 
     try {
-      // Use the login function to set the user state
+      // Now, use the login function to create the user state and store it.
+      // This ensures both the settings and the user object are created.
       login(email, password, 'vendor', { name: ownerName });
       
       toast({ 

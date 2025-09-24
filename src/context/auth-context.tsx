@@ -79,7 +79,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (email: string, password: string, type: 'customer' | 'vendor' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
     if (type === 'vendor') {
+        const storedUser = localStorage.getItem('gullydukaan-user');
         const storedSettings = localStorage.getItem('app-settings');
+
         // Handle registration flow (details are passed)
         if (details?.name) {
             const vendorUser: User = {
@@ -95,11 +97,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // Handle login flow (no details passed)
+        // First, try to log in with an existing user object
+        if (storedUser) {
+            const parsedUser: User = JSON.parse(storedUser);
+            if (parsedUser.type === 'vendor' && parsedUser.email === email) {
+                // In a real app, you'd verify the password hash here
+                updateUserInStorage(parsedUser);
+                return;
+            }
+        }
+        
+        // If no user object, fall back to settings (e.g., for first login after registration on another device)
         if (storedSettings) {
             const vendorSettings: Settings = JSON.parse(storedSettings);
             if (vendorSettings.ownerEmail === email) {
                 // In a real app, you'd verify the password here.
-                // For this mock, we just check if the email matches.
                 const vendorUser: User = {
                     id: `ven_${vendorSettings.ownerEmail}`,
                     name: vendorSettings.ownerName,
@@ -110,9 +122,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 return;
             }
         }
+
+        // If neither method works, throw an error.
         throw new Error('Invalid vendor credentials.');
     }
 
+    // Customer login
     if (email === 'customer@example.com' && password === 'password123') {
       const storedUser = localStorage.getItem('gullydukaan-user');
       // Check if the stored user is a customer before logging in
