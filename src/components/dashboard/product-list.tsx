@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { MoreHorizontal, PlusCircle } from "lucide-react"
+import { MoreHorizontal, PlusCircle, Upload, Video, X } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -46,6 +46,29 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   const [price, setPrice] = React.useState(product?.price || 0)
   const [stock, setStock] = React.useState(product?.stock || 0)
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
+  const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
+  const [videos, setVideos] = React.useState<(string | File)[]>(product?.videos || [])
+
+  const handleMediaChange = (e: React.ChangeEvent<HTMLInputElement>, mediaType: 'image' | 'video') => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      if (mediaType === 'image') {
+        const remainingSlots = 5 - images.length;
+        setImages(prev => [...prev, ...files.slice(0, remainingSlots)]);
+      } else {
+        const remainingSlots = 5 - videos.length;
+        setVideos(prev => [...prev, ...files.slice(0, remainingSlots)]);
+      }
+    }
+  }
+
+  const removeMedia = (index: number, mediaType: 'image' | 'video') => {
+    if (mediaType === 'image') {
+      setImages(prev => prev.filter((_, i) => i !== index));
+    } else {
+      setVideos(prev => prev.filter((_, i) => i !== index));
+    }
+  };
 
   const handleDetailChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -65,7 +88,8 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
       mrp: price * 1.5, // Mock MRP
       category: product?.category || "Uncategorized",
       stock,
-      images: product?.images || [`${Math.floor(Math.random() * 5) + 1}`],
+      images: images.map(img => typeof img === 'string' ? img : URL.createObjectURL(img)),
+      videos: videos.map(vid => typeof vid === 'string' ? vid : URL.createObjectURL(vid)),
       details,
     }
     onSave(newProductData);
@@ -106,7 +130,54 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
             <Input id="stock" type="number" value={stock} onChange={(e) => setStock(Number(e.target.value))} className="col-span-3" />
           </div>
           
-          <Accordion type="multiple" className="w-full">
+          <Accordion type="multiple" className="w-full" defaultValue={['media']}>
+            <AccordionItem value="media">
+                <AccordionTrigger>Product Media</AccordionTrigger>
+                <AccordionContent>
+                   <div className="grid gap-6 py-4">
+                        <div className="grid gap-3">
+                            <Label htmlFor="images">Images (up to 5)</Label>
+                             <div className="flex items-center gap-2">
+                                <Input id="images" type="file" accept="image/*" multiple onChange={(e) => handleMediaChange(e, 'image')} className="hidden" />
+                                <Label htmlFor="images" className="cursor-pointer flex items-center gap-2 border rounded-md px-3 py-2 text-sm hover:bg-muted">
+                                    <Upload className="h-4 w-4" />
+                                    <span>{images.length > 0 ? `Replace Images` : `Add Images`}</span>
+                                </Label>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                                {images.map((img, index) => (
+                                    <div key={index} className="relative group">
+                                        <Image src={typeof img === 'string' ? (PlaceHolderImages.find(p => p.id === img)?.imageUrl || img) : URL.createObjectURL(img)} alt={`Product image ${index + 1}`} width={100} height={100} className="rounded-md object-cover w-full aspect-square" />
+                                        <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => removeMedia(index, 'image')}>
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="grid gap-3">
+                            <Label htmlFor="videos">Videos (up to 5)</Label>
+                            <div className="flex items-center gap-2">
+                                <Input id="videos" type="file" accept="video/*" multiple onChange={(e) => handleMediaChange(e, 'video')} className="hidden" />
+                                <Label htmlFor="videos" className="cursor-pointer flex items-center gap-2 border rounded-md px-3 py-2 text-sm hover:bg-muted">
+                                    <Video className="h-4 w-4" />
+                                    <span>{videos.length > 0 ? `Replace Videos` : `Add Videos`}</span>
+                                </Label>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                                {videos.map((vid, index) => (
+                                    <div key={index} className="relative group">
+                                        <video src={typeof vid === 'string' ? vid : URL.createObjectURL(vid)} className="rounded-md object-cover w-full aspect-square bg-muted" />
+                                        <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => removeMedia(index, 'video')}>
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                   </div>
+                </AccordionContent>
+            </AccordionItem>
             <AccordionItem value="attributes">
               <AccordionTrigger>Product Attributes</AccordionTrigger>
               <AccordionContent>
@@ -256,7 +327,9 @@ export default function ProductList() {
         </div>
         <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product) => {
-            const image = PlaceHolderImages.find(p => p.id === product.images[0]);
+            const imageId = product.images[0];
+            const image = imageId.startsWith('blob:') ? { imageUrl: imageId, imageHint: product.title } : PlaceHolderImages.find(p => p.id === imageId);
+            
             return (
               <Card key={product.id} className="overflow-hidden">
                 <CardHeader className="p-0 border-b">

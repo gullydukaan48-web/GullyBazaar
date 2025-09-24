@@ -21,6 +21,7 @@ export type Product = {
   category: string;
   stock: number;
   images: string[];
+  videos?: string[];
   details?: ProductDetails;
 };
 

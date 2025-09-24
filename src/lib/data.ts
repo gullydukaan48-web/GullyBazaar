@@ -73,6 +73,7 @@ export const products: Product[] = [
     category: 'Sarees',
     stock: 10,
     images: ['1'],
+    videos: [],
     details: {
       gender: 'Women',
       fabric: 'Silk',
@@ -89,6 +90,7 @@ export const products: Product[] = [
     category: 'Kurtas',
     stock: 25,
     images: ['2'],
+    videos: [],
     details: {
       gender: 'Men',
       fabric: 'Cotton',
@@ -105,6 +107,7 @@ export const products: Product[] = [
     category: 'Lehengas',
     stock: 5,
     images: ['3'],
+    videos: [],
     details: {
       gender: 'Women',
       fabric: 'Georgette',
@@ -121,6 +124,7 @@ export const products: Product[] = [
     category: 'Shararas',
     stock: 15,
     images: ['4'],
+    videos: [],
     details: {
       gender: 'Women',
       fabric: 'Crepe',
@@ -137,6 +141,7 @@ export const products: Product[] = [
     category: 'Sherwanis',
     stock: 8,
     images: ['5'],
+    videos: [],
     details: {
       gender: 'Men',
       fabric: 'Velvet',
