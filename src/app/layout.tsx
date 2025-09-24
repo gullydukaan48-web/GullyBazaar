@@ -16,6 +16,8 @@ import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCa
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import SearchBar from '@/components/search-bar';
+import { CartProvider, useCart } from '@/context/cart-context';
+import { Badge } from '@/components/ui/badge';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -104,6 +106,25 @@ function AuthArea() {
   );
 }
 
+function CartButton() {
+    const { cart } = useCart();
+    const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    return (
+        <Button variant="default" className="flex items-center gap-2 h-12 relative" asChild>
+            <Link href="/cart">
+                <ShoppingCart className="h-5 w-5" />
+                <span className='hidden md:inline'>My Cart</span>
+                {itemCount > 0 && (
+                    <Badge variant="destructive" className="absolute -top-2 -right-2 rounded-full px-2">
+                        {itemCount}
+                    </Badge>
+                )}
+            </Link>
+        </Button>
+    )
+}
+
 function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -134,12 +155,7 @@ function PublicHeader() {
                 <AuthArea />
                 
                 {/* 5. Cart */}
-                <Button variant="default" className="flex items-center gap-2 h-12" asChild>
-                     <Link href="/cart">
-                        <ShoppingCart className="h-5 w-5" />
-                        <span className='hidden md:inline'>My Cart</span>
-                    </Link>
-                </Button>
+                <CartButton />
             </div>
         </div>
     </header>
@@ -195,12 +211,14 @@ export default function RootLayout({
       <body className={cn("min-h-screen bg-background font-sans antialiased", inter.variable)}>
         <AuthProvider>
           <SettingsProvider>
-            <div className="relative flex min-h-screen flex-col">
-              <PublicHeader />
-              <main className="flex-1">{children}</main>
-              <PublicFooter />
-            </div>
-            <Toaster />
+            <CartProvider>
+              <div className="relative flex min-h-screen flex-col">
+                <PublicHeader />
+                <main className="flex-1">{children}</main>
+                <PublicFooter />
+              </div>
+              <Toaster />
+            </CartProvider>
           </SettingsProvider>
         </AuthProvider>
       </body>

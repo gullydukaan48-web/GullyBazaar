@@ -15,14 +15,30 @@ import { Separator } from '@/components/ui/separator';
 import { Star, Minus, Plus } from 'lucide-react';
 import type { Variant } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useCart } from '@/context/cart-context';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
+  const { addVariantToCart } = useCart();
+  const { toast } = useToast();
   const product = products.find((p) => p.id === params.id);
 
   const [selectedVariant, setSelectedVariant] = useState<Variant | undefined>(product?.variants[0]);
   const [quantity, setQuantity] = useState(1);
 
+  if (!product) {
+    notFound();
+  }
+  
+  // Set default variant if none is selected
+  if (!selectedVariant && product.variants.length > 0) {
+    setSelectedVariant(product.variants[0]);
+  }
+
+
   if (!product || !selectedVariant) {
+    // This can happen if a product has no variants.
+    // You might want to handle this case differently.
     notFound();
   }
 
@@ -37,6 +53,16 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const handleQuantityChange = (amount: number) => {
     setQuantity(prev => Math.max(1, Math.min(10, prev + amount)));
   };
+  
+  const handleAddToCart = () => {
+    if (product && selectedVariant) {
+      addVariantToCart(product, selectedVariant, quantity);
+      toast({
+        title: "Added to Cart",
+        description: `${quantity} x ${product.title} (${selectedVariant.size || ''} ${selectedVariant.color || ''}) has been added to your cart.`,
+      });
+    }
+  }
 
   const placeholderImage = product.images.length > 0 ? PlaceHolderImages.find(p => p.id === product.images[0]) : null;
   const imageUrl = placeholderImage?.imageUrl || 'https://placehold.co/600x600';
@@ -138,7 +164,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                     <Plus className="h-4 w-4" />
                 </Button>
             </div>
-             <Button size="lg" className="flex-1">Add to Cart</Button>
+             <Button size="lg" className="flex-1" onClick={handleAddToCart}>Add to Cart</Button>
           </div>
           
           <Separator />

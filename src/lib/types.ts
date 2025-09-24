@@ -91,3 +91,17 @@ export type Payout = {
   status: 'completed' | 'pending' | 'failed';
   method: string;
 };
+
+export type CartItem = {
+    id: string; // Combination of productId and variantId
+    productId: string;
+    variantId: string;
+    title: string;
+    size?: string;
+    color?: string;
+    price: number;
+    mrp: number;
+    image: string;
+    imageHint: string;
+    quantity: number;
+}
