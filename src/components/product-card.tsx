@@ -8,12 +8,12 @@ import { Button } from '@/components/ui/button';
 import type { Product } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from './ui/badge';
-import { Clock } from 'lucide-react';
+import { Clock, Minus, Plus } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
 
 export function ProductCard({ product }: { product: Product }) {
-  const { addVariantToCart } = useCart();
+  const { cart, addVariantToCart, updateQuantity, removeFromCart } = useCart();
   const { toast } = useToast();
   
   const firstVariant = product.variants[0];
@@ -27,6 +27,9 @@ export function ProductCard({ product }: { product: Product }) {
     ? Math.round(((firstVariant.mrp - firstVariant.price) / firstVariant.mrp) * 100) 
     : 0;
     
+  const cartItemId = `${product.id}_${firstVariant.id}`;
+  const itemInCart = cart.find(item => item.id === cartItemId);
+
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault(); // prevent navigation
     e.stopPropagation(); // prevent card click
@@ -35,6 +38,26 @@ export function ProductCard({ product }: { product: Product }) {
       title: "Added to Cart",
       description: `1 x ${product.title} has been added to your cart.`,
     });
+  };
+
+  const handleIncreaseQuantity = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (itemInCart) {
+      updateQuantity(itemInCart.id, itemInCart.quantity + 1);
+    }
+  };
+
+  const handleDecreaseQuantity = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (itemInCart) {
+      if (itemInCart.quantity > 1) {
+        updateQuantity(itemInCart.id, itemInCart.quantity - 1);
+      } else {
+        removeFromCart(itemInCart.id);
+      }
+    }
   };
 
   return (
@@ -70,7 +93,19 @@ export function ProductCard({ product }: { product: Product }) {
                 <span className="text-xs text-muted-foreground line-through">₹{firstVariant.mrp.toFixed(2)}</span>
             )}
         </div>
-        <Button variant="outline" className="border-primary text-primary hover:bg-primary/10 hover:text-primary font-bold" onClick={handleAddToCart}>ADD</Button>
+        {itemInCart ? (
+           <div className="flex items-center border border-primary bg-primary/10 rounded-md">
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-transparent" onClick={handleDecreaseQuantity}>
+                    <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-8 text-center text-sm font-bold text-primary">{itemInCart.quantity}</span>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-transparent" onClick={handleIncreaseQuantity}>
+                    <Plus className="h-4 w-4" />
+                </Button>
+            </div>
+        ) : (
+            <Button variant="outline" className="border-primary text-primary hover:bg-primary/10 hover:text-primary font-bold" onClick={handleAddToCart}>ADD</Button>
+        )}
       </CardFooter>
     </Card>
   );
