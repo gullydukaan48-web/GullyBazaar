@@ -149,12 +149,6 @@ const categories = [
     subcategories: ['Action Figures', 'Board Games', 'Puzzles'],
   },
   {
-    name: 'Print Store',
-    imageUrl: 'https://picsum.photos/seed/print/200/200',
-    hint: 'printing service',
-    subcategories: ['Business Cards', 'Flyers', 'Banners'],
-  },
-  {
     name: 'E-Gift Cards',
     imageUrl: 'https://picsum.photos/seed/giftcard/200/200',
     hint: 'gift card',
