@@ -335,7 +335,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   )
 }
 
-function ProductCard({ product, promotions, onEdit, onDelete }: { product: Product, promotions: Promotion[], onEdit: (product: Product) => void, onDelete: (product: Product) => void }) {
+function ProductCard({ product, promotions, onEdit, onDelete, onStockToggle }: { product: Product, promotions: Promotion[], onEdit: (product: Product) => void, onDelete: (product: Product) => void, onStockToggle: (product: Product) => void }) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   
@@ -354,6 +354,8 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
       setCurrent(api.selectedScrollSnap() + 1)
     })
   }, [api])
+
+  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
 
   const baseVariant = product.variants[0] || { price: 0, mrp: 0, stock: 0 };
   const activePromotions = promotions.filter(p => p.status === 'active');
@@ -375,8 +377,6 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
   
   const hasImages = product.images && product.images.length > 0;
   const imageCount = product.images.length;
-  
-  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
 
   return (
     <Card className="overflow-hidden">
@@ -467,6 +467,9 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => onEdit(product)}>Edit</DropdownMenuItem>
+             <DropdownMenuItem onSelect={() => onStockToggle(product)}>
+                {totalStock > 0 ? 'Mark as Out of Stock' : 'Mark as In Stock'}
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => onDelete(product)} className="text-destructive">Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -520,6 +523,31 @@ export default function ProductList() {
     setEditingProduct(null)
   }
 
+  const handleStockToggle = (productToToggle: Product) => {
+    const totalStock = productToToggle.variants.reduce((sum, v) => sum + v.stock, 0);
+    const isOutOfStock = totalStock === 0;
+
+    const updatedProducts = products.map(p => {
+      if (p.id === productToToggle.id) {
+        if (isOutOfStock) {
+          // If it's out of stock, set the first variant's stock to 1 (or a default value)
+          const newVariants = [...p.variants];
+          if (newVariants.length > 0) {
+            newVariants[0].stock = 1; 
+          }
+          return { ...p, variants: newVariants };
+        } else {
+          // If it's in stock, set all variants' stock to 0
+          const newVariants = p.variants.map(v => ({ ...v, stock: 0 }));
+          return { ...p, variants: newVariants };
+        }
+      }
+      return p;
+    });
+
+    setProducts(updatedProducts);
+  };
+
   return (
     <>
       <Dialog open={isDialogOpen} onOpenChange={(isOpen) => {
@@ -545,7 +573,7 @@ export default function ProductList() {
           </div>
           <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} promotions={promotions} onEdit={handleEdit} onDelete={handleDeleteRequest} />
+              <ProductCard key={product.id} product={product} promotions={promotions} onEdit={handleEdit} onDelete={handleDeleteRequest} onStockToggle={handleStockToggle} />
             ))}
           </div>
         </div>
