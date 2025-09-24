@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -13,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { Star, Minus, Plus } from 'lucide-react';
 import type { Variant } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import RootLayout from '@/app/layout';
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const product = products.find((p) => p.id === params.id);
