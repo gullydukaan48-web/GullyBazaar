@@ -310,7 +310,6 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
 function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: (product: Product) => void, onDelete: (product: Product) => void }) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
-  const [count, setCount] = React.useState(0)
   
   const plugin = React.useRef(
     Autoplay({ delay: 2000, stopOnInteraction: false, stopOnMouseEnter: true })
@@ -320,8 +319,7 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
     if (!api) {
       return
     }
-
-    setCount(api.scrollSnapList().length)
+    
     setCurrent(api.selectedScrollSnap() + 1)
 
     api.on("select", () => {
@@ -331,6 +329,7 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
   
   const discount = product.mrp > product.price ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0;
   const hasImages = product.images && product.images.length > 0;
+  const imageCount = product.images.length;
 
   return (
     <Card className="overflow-hidden">
@@ -370,9 +369,9 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
             <span className="text-muted-foreground">No Image</span>
           </div>
         )}
-        {hasImages && count > 1 && (
+        {hasImages && imageCount > 1 && (
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2">
-            {Array.from({ length: count }).map((_, i) => (
+            {Array.from({ length: imageCount }).map((_, i) => (
               <Button
                 key={i}
                 size="icon"
