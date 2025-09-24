@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
     if (type === 'dukaan') {
-        // Handle registration flow
+        // Handle registration flow first, as it also uses the login function
         if (details?.name) {
             const dukaanUser: User = {
                 id: `duk_${Date.now()}`,
@@ -98,25 +98,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (storedSettingsJSON) {
             try {
                 const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
+                // Check if the provided email matches the one in settings
                 if (dukaanSettings.ownerEmail === email) {
-                    // In a real app, you'd verify the password hash here.
+                    // In a real app, you'd also verify the password hash here.
+                    
+                    // Create a user object based on the settings, as this might be a new device
+                    // without a 'gullydukaan-user' object yet.
                     const dukaanUser: User = {
                         id: `duk_${dukaanSettings.ownerEmail}`,
                         name: dukaanSettings.ownerName,
                         email: dukaanSettings.ownerEmail,
                         type: 'dukaan',
-                        addresses: [],
-                        orders: [],
+                        addresses: [], // Dukaan users don't have shipping addresses in this context
+                        orders: [], // Dukaan users don't have customer orders in this context
                     };
+                    
+                    // This will create the session and log the user in.
                     updateUserInStorage(dukaanUser);
                     return; // Successful login
                 }
             } catch(e) {
                 console.error("Error parsing settings from storage", e);
+                // Fall through to throw error
             }
         }
         
-        // If we reach here, it means the email didn't match the one in settings.
+        // If we reach here, it means no settings were found or the email didn't match.
         throw new Error('Invalid Dukaan credentials.');
 
     }
