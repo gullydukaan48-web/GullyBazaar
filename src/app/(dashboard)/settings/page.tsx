@@ -1,0 +1,136 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+
+export default function SettingsPage() {
+  return (
+    <div className="mx-auto grid w-full max-w-4xl gap-6">
+      <div className="flex flex-col items-start gap-2 mb-4">
+        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <p className="text-muted-foreground">
+          Manage your store settings and business information.
+        </p>
+      </div>
+
+      <div className="grid gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Business Information</CardTitle>
+            <CardDescription>
+              Update your store's public details.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="store-name">Store Name</Label>
+                    <Input id="store-name" defaultValue="Ria Boutique" />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="store-tagline">Store Tagline</Label>
+                    <Input id="store-tagline" defaultValue="Exquisite ethnic wear for every occasion" />
+                </div>
+            </div>
+             <div className="grid gap-2">
+              <Label htmlFor="store-description">Store Description</Label>
+              <Textarea
+                id="store-description"
+                defaultValue="Ria Boutique offers a curated collection of high-quality sarees, lehengas, and kurtas. We believe in celebrating Indian craftsmanship and bringing you the latest trends in ethnic fashion."
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="store-address">Full Address</Label>
+              <Textarea
+                id="store-address"
+                defaultValue="123, Fashion Street, Commercial Road, Bangalore, Karnataka 560001, India"
+              />
+            </div>
+            
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Store Settings</CardTitle>
+            <CardDescription>
+              Manage your store's operational settings.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6">
+             <div className="flex items-center justify-between space-x-2">
+              <Label htmlFor="accept-orders" className="flex flex-col space-y-1">
+                <span>Accepting Online Orders</span>
+                <span className="font-normal leading-snug text-muted-foreground">
+                    Disable this to temporarily stop receiving new orders.
+                </span>
+              </Label>
+              <Switch id="accept-orders" defaultChecked />
+            </div>
+             <div className="flex items-center justify-between space-x-2">
+              <Label htmlFor="cod-payments" className="flex flex-col space-y-1">
+                <span>Cash on Delivery (COD)</span>
+                 <span className="font-normal leading-snug text-muted-foreground">
+                    Allow customers to pay on delivery.
+                </span>
+              </Label>
+              <Switch id="cod-payments" defaultChecked />
+            </div>
+             <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="delivery-radius">Delivery Radius (in km)</Label>
+                    <Input id="delivery-radius" type="number" defaultValue="10" />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="delivery-fee">Delivery Fee (₹)</Label>
+                    <Input id="delivery-fee" type="number" defaultValue="50" />
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Owner Details</CardTitle>
+            <CardDescription>
+              Manage your personal and contact information.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+             <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="owner-name">Owner Name</Label>
+                    <Input id="owner-name" defaultValue="Ria Sharma" />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="owner-email">Contact Email</Label>
+                    <Input id="owner-email" type="email" defaultValue="ria.sharma@example.com" />
+                </div>
+            </div>
+             <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="owner-phone">Contact Phone</Label>
+                    <Input id="owner-phone" type="tel" defaultValue="+91 98765 43210" />
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex justify-end gap-2">
+            <Button variant="outline">Cancel</Button>
+            <Button>Save Changes</Button>
+        </div>
+      </div>
+    </div>
+  );
+}

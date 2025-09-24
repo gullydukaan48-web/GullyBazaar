@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Star,
   Tag,
+  Settings
 } from 'lucide-react';
 import Image from 'next/image';
 
@@ -34,6 +35,7 @@ const navItems = [
   { href: '/promotions', icon: Tag, label: 'Promotions' },
   { href: '/reviews', icon: Star, label: 'Reviews' },
   { href: '/support', icon: MessageSquare, label: 'Support' },
+  { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
 export default function DashboardLayout({
@@ -131,8 +133,12 @@ export default function DashboardLayout({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Ria Boutique</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/settings">Settings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/support">Support</Link>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Logout</DropdownMenuItem>
             </DropdownMenuContent>
