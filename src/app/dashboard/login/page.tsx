@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function DukaanLoginPage() {
-  const [email, setEmail] = React.useState('vendor@example.com');
+  const [email, setEmail] = React.useState('dukaan@example.com');
   const [password, setPassword] = React.useState('password123');
   const [showPassword, setShowPassword] = React.useState(false);
   const { toast } = useToast();
@@ -85,7 +85,7 @@ export default function DukaanLoginPage() {
                     className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
                     onClick={() => setShowPassword(prev => !prev)}
                 >
-                    {showPassword ? <EyeOff /> : <Eye />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
               <Button type="submit" className="w-full">
@@ -104,5 +104,3 @@ export default function DukaanLoginPage() {
     </div>
   )
 }
-
-    

@@ -79,8 +79,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
     if (type === 'dukaan') {
-        const storedSettingsJSON = localStorage.getItem('app-settings');
-
         // Handle registration flow (details are passed)
         if (details?.name) {
             const dukaanUser: User = {
@@ -96,6 +94,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // Handle login flow (no details passed)
+        // First, check if a user object matches
+        const storedUserJSON = localStorage.getItem('gullydukaan-user');
+         if (storedUserJSON) {
+            const parsedUser: User = JSON.parse(storedUserJSON);
+            if (parsedUser.type === 'dukaan' && parsedUser.email === email) {
+                // In a real app, you'd verify the password hash here
+                updateUserInStorage(parsedUser);
+                return;
+            }
+        }
+        
+        // Fallback to check settings if user object is somehow missing/mismatched
+        const storedSettingsJSON = localStorage.getItem('app-settings');
         if (storedSettingsJSON) {
             const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
             if (dukaanSettings.ownerEmail === email) {
@@ -107,17 +118,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     type: 'dukaan'
                 };
                 updateUserInStorage(dukaanUser);
-                return;
-            }
-        }
-        
-        // Fallback for user object if settings are somehow missing
-        const storedUserJSON = localStorage.getItem('gullydukaan-user');
-         if (storedUserJSON) {
-            const parsedUser: User = JSON.parse(storedUserJSON);
-            if (parsedUser.type === 'dukaan' && parsedUser.email === email) {
-                // In a real app, you'd verify the password hash here
-                updateUserInStorage(parsedUser);
                 return;
             }
         }
@@ -245,5 +245,3 @@ export function useAuth() {
   }
   return context;
 }
-
-    

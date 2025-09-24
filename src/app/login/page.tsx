@@ -133,7 +133,7 @@ function MobileLoginForm({ userType = 'customer' }: { userType?: 'customer' | 'd
         try {
             if (userType === 'dukaan') {
                 // Mock dukaan OTP login
-                login('vendor@example.com', 'password123', 'dukaan', { name: 'Dukaan Owner' });
+                login('dukaan@example.com', 'password123', 'dukaan', { name: 'Dukaan Owner' });
                 toast({ title: "Login Successful", description: "Welcome to your dashboard." });
                 router.push('/dashboard');
             } else {
@@ -282,5 +282,3 @@ export default function LoginPage() {
     </div>
   )
 }
-
-    
