@@ -1,0 +1,99 @@
+
+'use client';
+
+import React from 'react';
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
+import { useAuth } from '@/context/auth-context';
+
+export default function VendorLoginPage() {
+  const [email, setEmail] = React.useState('vendor@example.com');
+  const [password, setPassword] = React.useState('password123');
+  const { toast } = useToast();
+  const router = useRouter();
+  const { login } = useAuth();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Mock login logic for vendor
+    if (email === 'vendor@example.com' && password === 'password123') {
+      // In a real app you might have a separate vendor login, 
+      // but for now we can reuse the customer one or have a specific flag.
+      // For simplicity, we'll just log them in and redirect.
+      try {
+        login('customer@example.com', 'password123'); // Using a default customer login for demo
+        toast({ title: "Login Successful", description: "Welcome to your dashboard." });
+        router.push('/dashboard');
+      } catch (error) {
+         if (error instanceof Error) {
+            toast({
+              title: "Login Failed",
+              description: error.message,
+              variant: "destructive",
+            });
+          }
+      }
+    } else {
+      toast({
+        title: "Login Failed",
+        description: "Invalid vendor credentials.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-muted/40">
+      <Card className="w-full max-w-sm">
+        <CardHeader className="text-center">
+            <GullyDukaanLogo className="h-20 w-auto mx-auto mb-4" />
+          <CardTitle className="text-2xl">Vendor Login</CardTitle>
+          <CardDescription>
+            Enter your credentials to access your dashboard.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleLogin}>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="vendor@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Login
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

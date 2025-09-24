@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ShoppingCart, Tag, IndianRupee } from "lucide-react"
 import SalesChart from "@/components/dashboard/sales-chart";
