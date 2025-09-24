@@ -39,6 +39,11 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const { logout } = useAuth();
+  
+  // If we are on the login page, we don't want to show the dashboard layout
+  if (pathname === '/dashboard/login') {
+    return <>{children}</>;
+  }
 
   return (
     <div className="container py-12">
