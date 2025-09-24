@@ -11,29 +11,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Package } from 'lucide-react';
+import React from 'react';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import Invoice from '@/components/invoice';
+import type { CustomerOrder } from '@/lib/types';
+import { useSettings } from '@/context/settings-context';
 
-export default function OrdersPage() {
-  const { user } = useAuth();
-  const orders = user?.orders || [];
 
-  if (orders.length === 0) {
+function OrderCard({ order, settings }: { order: CustomerOrder, settings: any }) {
     return (
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
-          <Package className="mx-auto h-16 w-16 text-muted-foreground" />
-          <h2 className="mt-4 text-xl font-semibold">No Orders Yet</h2>
-          <p className="mt-2 text-muted-foreground">You haven't placed any orders with us yet.</p>
-          <Button variant="link" asChild className="mt-4">
-            <Link href="/">Start Shopping</Link>
-          </Button>
-        </div>
-    )
-  }
-
-  return (
-    <div className="grid gap-6">
-       <h1 className="text-2xl font-bold">My Orders</h1>
-      {orders.map((order) => (
-        <Card key={order.id}>
+        <Card>
           <CardHeader>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div>
@@ -87,9 +74,42 @@ export default function OrdersPage() {
           </CardContent>
            <CardFooter className="flex justify-end gap-2">
                 <Button variant="outline">Track Order</Button>
-                <Button>View Invoice</Button>
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button>View Invoice</Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl p-0">
+                        <Invoice order={order} settings={settings} />
+                    </DialogContent>
+                </Dialog>
            </CardFooter>
         </Card>
+    )
+}
+
+export default function OrdersPage() {
+  const { user } = useAuth();
+  const { settings } = useSettings();
+  const orders = user?.orders || [];
+
+  if (orders.length === 0) {
+    return (
+        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+          <Package className="mx-auto h-16 w-16 text-muted-foreground" />
+          <h2 className="mt-4 text-xl font-semibold">No Orders Yet</h2>
+          <p className="mt-2 text-muted-foreground">You haven't placed any orders with us yet.</p>
+          <Button variant="link" asChild className="mt-4">
+            <Link href="/">Start Shopping</Link>
+          </Button>
+        </div>
+    )
+  }
+
+  return (
+    <div className="grid gap-6">
+       <h1 className="text-2xl font-bold">My Orders</h1>
+      {orders.map((order) => (
+        <OrderCard key={order.id} order={order} settings={settings} />
       ))}
     </div>
   );
