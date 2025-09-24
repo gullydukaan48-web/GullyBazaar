@@ -88,6 +88,7 @@ export default function SettingsPage() {
       title: "Settings Saved",
       description: "Your changes have been successfully saved.",
     });
+    window.scrollTo(0, 0);
   };
   
   const handleCancel = () => {
