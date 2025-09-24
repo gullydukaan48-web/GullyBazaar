@@ -3,6 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 import { MoreHorizontal, PlusCircle, Upload, Video, X } from "lucide-react"
+import Autoplay from "embla-carousel-autoplay"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -39,6 +40,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { ScrollArea } from "../ui/scroll-area"
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
+import { cn } from "@/lib/utils"
 
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
@@ -279,6 +282,112 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   )
 }
 
+function ProductCard({ product, onEdit }: { product: Product, onEdit: (product: Product) => void }) {
+  const [api, setApi] = React.useState<CarouselApi>()
+  const [current, setCurrent] = React.useState(0)
+  const [count, setCount] = React.useState(0)
+  
+  const plugin = React.useRef(
+    Autoplay({ delay: 2000, stopOnInteraction: true })
+  )
+
+  React.useEffect(() => {
+    if (!api) {
+      return
+    }
+
+    setCount(api.scrollSnapList().length)
+    setCurrent(api.selectedScrollSnap() + 1)
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap() + 1)
+    })
+  }, [api])
+
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader className="p-0 border-b relative">
+        <Carousel
+          setApi={setApi}
+          plugins={[plugin.current]}
+          onMouseEnter={plugin.current.stop}
+          onMouseLeave={plugin.current.reset}
+        >
+          <CarouselContent>
+            {product.images.length > 0 ? (
+              product.images.map((imageId, index) => {
+                const image = imageId.startsWith('blob:') ? { imageUrl: imageId, imageHint: product.title } : PlaceHolderImages.find(p => p.id === imageId);
+                return (
+                  <CarouselItem key={index}>
+                    {image && (
+                      <Image
+                        alt={product.title}
+                        className="aspect-square w-full object-cover"
+                        height="300"
+                        src={image.imageUrl}
+                        width="300"
+                        data-ai-hint={image.imageHint}
+                      />
+                    )}
+                  </CarouselItem>
+                )
+              })
+            ) : (
+              <CarouselItem>
+                <div className="aspect-square w-full bg-muted flex items-center justify-center">
+                  <span className="text-muted-foreground">No Image</span>
+                </div>
+              </CarouselItem>
+            )}
+          </CarouselContent>
+        </Carousel>
+        {count > 1 && (
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2">
+            {Array.from({ length: count }).map((_, i) => (
+              <Button
+                key={i}
+                size="icon"
+                variant="ghost"
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full p-0 bg-white/50",
+                  "hover:bg-white",
+                  i + 1 === current && "bg-white"
+                )}
+                onClick={() => api?.scrollTo(i)}
+              />
+            ))}
+          </div>
+        )}
+      </CardHeader>
+      <CardContent className="p-4 grid gap-1">
+        <CardTitle className="text-base">{product.title}</CardTitle>
+        <div className="flex justify-between items-baseline">
+          <span className="text-lg font-bold">₹{product.price.toFixed(2)}</span>
+          <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
+        </div>
+      </CardContent>
+      <CardFooter className="flex justify-between items-center p-4 pt-0">
+        <Badge variant={product.stock > 0 ? "outline" : "destructive"}>
+          {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+        </Badge>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button aria-haspopup="true" size="icon" variant="ghost">
+              <MoreHorizontal className="h-4 w-4" />
+              <span className="sr-only">Toggle menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => onEdit(product)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </CardFooter>
+    </Card>
+  )
+}
+
 export default function ProductList() {
   const [products, setProducts] = React.useState<Product[]>(initialProducts)
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
@@ -326,52 +435,9 @@ export default function ProductList() {
           </DialogTrigger>
         </div>
         <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => {
-            const imageId = product.images[0];
-            const image = imageId.startsWith('blob:') ? { imageUrl: imageId, imageHint: product.title } : PlaceHolderImages.find(p => p.id === imageId);
-            
-            return (
-              <Card key={product.id} className="overflow-hidden">
-                <CardHeader className="p-0 border-b">
-                  {image && (
-                    <Image
-                      alt={product.title}
-                      className="aspect-square w-full object-cover"
-                      height="300"
-                      src={image.imageUrl}
-                      width="300"
-                      data-ai-hint={image.imageHint}
-                    />
-                  )}
-                </CardHeader>
-                <CardContent className="p-4 grid gap-1">
-                  <CardTitle className="text-base">{product.title}</CardTitle>
-                  <div className="flex justify-between items-baseline">
-                    <span className="text-lg font-bold">₹{product.price.toFixed(2)}</span>
-                    <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
-                  </div>
-                </CardContent>
-                <CardFooter className="flex justify-between items-center p-4 pt-0">
-                  <Badge variant={product.stock > 0 ? "outline" : "destructive"}>
-                    {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
-                  </Badge>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => handleEdit(product)}>Edit</DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </CardFooter>
-              </Card>
-            )
-          })}
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} onEdit={handleEdit} />
+          ))}
         </div>
       </div>
       <DialogContent className="sm:max-w-lg">
