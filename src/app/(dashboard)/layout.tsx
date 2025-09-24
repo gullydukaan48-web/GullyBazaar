@@ -12,6 +12,7 @@ import {
   Tag,
   Settings,
   User as UserIcon,
+  CircleDollarSign,
 } from 'lucide-react';
 import Image from 'next/image';
 import { SettingsProvider, useSettings } from '@/context/settings-context';
@@ -38,6 +39,7 @@ const navItems = [
   { href: '/orders', icon: ShoppingCart, label: 'Orders' },
   { href: '/products', icon: Package, label: 'Products' },
   { href: '/promotions', icon: Tag, label: 'Promotions' },
+  { href: '/payouts', icon: CircleDollarSign, label: 'Payouts' },
   { href: '/reviews', icon: Star, label: 'Reviews' },
   { href: '/support', icon: MessageSquare, label: 'Support' },
   { href: '/profile', icon: UserIcon, label: 'Profile' },

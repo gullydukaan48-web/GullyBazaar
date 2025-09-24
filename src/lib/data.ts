@@ -1,4 +1,4 @@
-import { type Order, type Product, type SalesData, type Promotion, type Review } from '@/lib/types';
+import { type Order, type Product, type SalesData, type Promotion, type Review, type Payout } from '@/lib/types';
 
 export const salesData: SalesData[] = [
   { month: 'Jan', totalSales: Math.floor(Math.random() * 5000) + 1000 },
@@ -167,3 +167,11 @@ export const reviews: Review[] = [
     { id: 'REV004', customerName: 'Aditya Rao', rating: 5, comment: 'Perfect fit and great fabric. Highly recommended!', date: '2023-11-02', productName: 'Groom Sherwani - Black', orderId: 'ORD005', refundStatus: 'none', replies: [] },
     { id: 'REV005', customerName: 'Anika Desai', rating: 1, comment: 'The sharara arrived damaged. Very disappointed.', date: '2023-11-03', productName: 'Party Sharara - Yellow', orderId: 'ORD004', refundStatus: 'offered', refundAmount: 500, replies: [] },
 ];
+
+export const payouts: Payout[] = [
+  { id: 'PAY001', date: '2023-11-01', amount: 12500, status: 'completed', method: 'Bank Transfer' },
+  { id: 'PAY002', date: '2023-10-25', amount: 9800, status: 'completed', method: 'Bank Transfer' },
+  { id: 'PAY003', date: '2023-10-18', amount: 15200, status: 'completed', method: 'Bank Transfer' },
+  { id: 'PAY004', date: '2023-10-11', amount: 8900, status: 'failed', method: 'Bank Transfer' },
+  { id: 'PAY005', date: '2023-10-04', amount: 11200, status: 'completed', method: 'Bank Transfer' },
+]

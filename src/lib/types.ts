@@ -83,3 +83,11 @@ export type Review = {
   refundAmount?: number;
   replies: ReviewReply[];
 };
+
+export type Payout = {
+  id: string;
+  date: string;
+  amount: number;
+  status: 'completed' | 'pending' | 'failed';
+  method: string;
+};
