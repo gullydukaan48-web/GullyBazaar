@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -24,7 +25,6 @@ import { cn } from "@/lib/utils"
 
 export default function OrderList() {
   const [orders, setOrders] = React.useState<Order[]>(initialOrders);
-  const [openMenus, setOpenMenus] = React.useState<Record<string, boolean>>({});
 
   const handleStatusChange = (orderId: string, newStatus: Order["status"]) => {
     setOrders(currentOrders => 
@@ -32,7 +32,6 @@ export default function OrderList() {
             order.id === orderId ? { ...order, status: newStatus } : order
         )
     );
-    setOpenMenus(prev => ({ ...prev, [orderId]: false }));
   };
 
   const getStatusBadgeVariant = (status: Order["status"]): "default" | "destructive" | "secondary" | "outline" => {
@@ -43,15 +42,12 @@ export default function OrderList() {
         return 'destructive';
       case 'out_for_delivery':
       case 'confirmed':
+      case 'prepared':
         return 'secondary';
       default:
         return 'outline';
     }
   };
-
-  const handleMenuOpenChange = (orderId: string, open: boolean) => {
-    setOpenMenus(prev => ({ ...prev, [orderId]: open }));
-  }
 
   return (
     <Table>
@@ -77,7 +73,7 @@ export default function OrderList() {
               {new Date(order.date).toLocaleDateString()}
             </TableCell>
             <TableCell>
-              <Badge variant={getStatusBadgeVariant(order.status)} className="capitalize">
+              <Badge variant={getStatusBadgeVariant(order.status)} className={cn('capitalize', order.status === 'delivered' ? 'bg-green-500/80 hover:bg-green-600/80' : '')}>
                 {order.status.replace(/_/g, ' ')}
               </Badge>
             </TableCell>
@@ -89,7 +85,7 @@ export default function OrderList() {
                     <Button size="sm" onClick={() => handleStatusChange(order.id, 'confirmed')}>Accept</Button>
                 </div>
               ) : (
-                <DropdownMenu open={openMenus[order.id]} onOpenChange={(open) => handleMenuOpenChange(order.id, open)}>
+                <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon">
                       <MoreHorizontal className="h-4 w-4" />
@@ -97,7 +93,7 @@ export default function OrderList() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setOpenMenus(prev => ({ ...prev, [order.id]: false }))}>View Details</DropdownMenuItem>
+                    <DropdownMenuItem>View Details</DropdownMenuItem>
                     {order.status === 'confirmed' && (
                         <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
                     )}
