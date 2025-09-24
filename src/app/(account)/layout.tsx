@@ -14,7 +14,7 @@ const navItems = [
   { href: '/account/addresses', icon: Map, label: 'Saved Addresses' },
   { href: '#', icon: CreditCard, label: 'E-Gift Cards' },
   { href: '/account/faq', icon: HelpCircle, label: 'FAQ\'s' },
-  { href: '#', icon: Shield, label: 'Account Privacy' },
+  { href: '/account/privacy', icon: Shield, label: 'Account Privacy' },
 ];
 
 export default function AccountLayout({

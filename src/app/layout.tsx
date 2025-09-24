@@ -84,13 +84,13 @@ function AuthArea() {
             <DropdownMenuSeparator />
              <DropdownMenuGroup>
                 <DropdownMenuItem asChild>
-                     <Link href="#">
+                     <Link href="/account/faq">
                         <HelpCircle className="mr-2 h-4 w-4" />
                         <span>FAQ's</span>
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="#">
+                    <Link href="/account/privacy">
                         <Shield className="mr-2 h-4 w-4" />
                         <span>Account Privacy</span>
                     </Link>
