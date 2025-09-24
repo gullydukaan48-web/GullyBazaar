@@ -24,6 +24,7 @@ interface AuthContextType {
   removeAddress: (index: number) => void;
   addOrder: (order: CustomerOrder) => void;
   updateOrderStatus: (orderId: string, status: CustomerOrder['status']) => void;
+  updateUser: (details: Partial<User>) => void;
 }
 
 const sampleUser: User = {
@@ -185,10 +186,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateUserInStorage(updatedUser);
     }
   };
+  
+  const updateUser = (details: Partial<User>) => {
+    if (user) {
+        const updatedUser = { ...user, ...details };
+        updateUserInStorage(updatedUser);
+    }
+  }
 
 
   return (
-    <AuthContext.Provider value={{ user, login, loginWithOtp, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus }}>
+    <AuthContext.Provider value={{ user, login, loginWithOtp, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

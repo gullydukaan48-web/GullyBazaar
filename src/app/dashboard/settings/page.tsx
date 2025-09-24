@@ -26,10 +26,12 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useSettings } from '@/context/settings-context';
 import type { Settings } from '@/context/settings-context';
+import { useAuth } from '@/context/auth-context';
 
 export default function SettingsPage() {
   const { toast } = useToast();
   const { settings, setSettings } = useSettings();
+  const { user, updateUser } = useAuth();
   
   const [localSettings, setLocalSettings] = useState<Settings>(settings);
 
@@ -83,7 +85,15 @@ export default function SettingsPage() {
       deliveryFee: Number(localSettings.deliveryFee) || 0,
     }
     setSettings(settingsToSave);
-    console.log("Saving settings:", settingsToSave);
+
+    // Sync with auth context
+    if (user && user.type === 'vendor') {
+        updateUser({
+            name: settingsToSave.ownerName,
+            email: settingsToSave.ownerEmail,
+        });
+    }
+
     toast({
       title: "Settings Saved",
       description: "Your changes have been successfully saved.",
