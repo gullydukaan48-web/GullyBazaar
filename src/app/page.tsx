@@ -166,14 +166,12 @@ const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replac
 
 
 export default function HomePage() {
-  const topCategories = categories.slice(0, 8); // Show top 8 categories
-
   return (
     <>
         <section className="w-full py-8 md:py-12">
           <div className="container px-4 md:px-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 md:gap-6">
-              {topCategories.map((category) => (
+              {categories.map((category) => (
                 <Link key={category.name} href={`/category/${slugify(category.name)}`} className="group block overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-1">
                   <div className="relative w-full aspect-square">
                       <Image 
@@ -190,9 +188,6 @@ export default function HomePage() {
                   </div>
                 </Link>
               ))}
-            </div>
-            <div className="mt-8 text-center">
-                <Button variant="outline">See All Categories</Button>
             </div>
           </div>
         </section>
