@@ -11,10 +11,10 @@ import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User, Search, MapPin, ChevronDown, LogOut } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { ShoppingCart, User, MapPin, ChevronDown, LogOut } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import SearchBar from '@/components/search-bar';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -83,10 +83,7 @@ function PublicHeader() {
 
             {/* 3. Search Bar */}
             <div className="flex-1 hidden sm:block">
-                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input placeholder="Search for products..." className="w-full pl-10 h-12 text-base" />
-                </div>
+                 <SearchBar />
             </div>
 
             <div className="flex items-center justify-end gap-2">
