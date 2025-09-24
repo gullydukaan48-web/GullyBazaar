@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -16,7 +17,7 @@ import {
   CircleDollarSign,
 } from 'lucide-react';
 import Image from 'next/image';
-import { SettingsProvider, useSettings } from '@/context/settings-context';
+import { useSettings } from '@/context/settings-context';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -180,8 +181,6 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SettingsProvider>
-      <DashboardLayoutContent>{children}</DashboardLayoutContent>
-    </SettingsProvider>
+    <DashboardLayoutContent>{children}</DashboardLayoutContent>
   )
 }

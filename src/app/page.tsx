@@ -25,7 +25,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
-                    <Link href="#">
+                    <Link href="/products">
                       Shop Now
                     </Link>
                   </Button>
@@ -35,7 +35,7 @@ export default function HomePage() {
                 alt="Hero"
                 className="mx-auto aspect-square overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
                 height="550"
-                src="https://images.unsplash.com/photo-1617192242453-8005b5302466?q=80&w=1287&auto=format&fit=crop"
+                src="https://images.unsplash.com/photo-16171922242453-8005b5302466?q=80&w=1287&auto=format&fit=crop"
                 width="550"
                 data-ai-hint="woman ethnic wear"
               />

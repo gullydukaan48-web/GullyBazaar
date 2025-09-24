@@ -8,6 +8,7 @@ import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, User } from 'lucide-react';
+import { SettingsProvider } from '@/context/settings-context';
 
 export const metadata: Metadata = {
   title: 'GullyDukaan',
@@ -59,8 +60,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased min-h-screen bg-background", inter.variable)}>
-        {/* We will conditionally render the header later */}
-        {children}
+          <SettingsProvider>
+            {/* We will conditionally render the header later */}
+            {children}
+          </SettingsProvider>
       </body>
     </html>
   );
