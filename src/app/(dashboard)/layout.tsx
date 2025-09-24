@@ -38,14 +38,14 @@ import { Toaster } from '@/components/ui/toaster';
 
 const navItems = [
   { href: '/dashboard', icon: LineChart, label: 'Dashboard' },
-  { href: '/orders', icon: ShoppingCart, label: 'Orders' },
-  { href: '/products', icon: Package, label: 'Products' },
-  { href: '/promotions', icon: Tag, label: 'Promotions' },
-  { href: '/payouts', icon: CircleDollarSign, label: 'Payouts' },
-  { href: '/reviews', icon: Star, label: 'Reviews' },
-  { href: '/support', icon: MessageSquare, label: 'Support' },
-  { href: '/profile', icon: UserIcon, label: 'Profile' },
-  { href: '/settings', icon: Settings, label: 'Settings' },
+  { href: '/dashboard/orders', icon: ShoppingCart, label: 'Orders' },
+  { href: '/dashboard/products', icon: Package, label: 'Products' },
+  { href: '/dashboard/promotions', icon: Tag, label: 'Promotions' },
+  { href: '/dashboard/payouts', icon: CircleDollarSign, label: 'Payouts' },
+  { href: '/dashboard/reviews', icon: Star, label: 'Reviews' },
+  { href: '/dashboard/support', icon: MessageSquare, label: 'Support' },
+  { href: '/dashboard/profile', icon: UserIcon, label: 'Profile' },
+  { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
 ];
 
 function HeaderUserMenu() {
@@ -71,14 +71,14 @@ function HeaderUserMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>
-            <Link href="/profile">{settings.storeName}</Link>
+            <Link href="/dashboard/profile">{settings.storeName}</Link>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/settings">Settings</Link>
+          <Link href="/dashboard/settings">Settings</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/support">Support</Link>
+          <Link href="/dashboard/support">Support</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link href="/">Logout</Link></DropdownMenuItem>
