@@ -12,8 +12,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function SettingsPage() {
+  const userAvatar = PlaceHolderImages.find((img) => img.id === '6');
+
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
       <div className="flex flex-col items-start gap-2 mb-4">
@@ -57,6 +61,21 @@ export default function SettingsPage() {
               />
             </div>
             
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Social Profiles</CardTitle>
+            <CardDescription>
+              Link your social media accounts.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+                <Label htmlFor="instagram-url">Instagram Profile URL</Label>
+                <Input id="instagram-url" placeholder="https://instagram.com/riaboutique" />
+            </div>
           </CardContent>
         </Card>
 
@@ -106,7 +125,27 @@ export default function SettingsPage() {
               Manage your personal and contact information.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4">
+          <CardContent className="grid gap-6">
+            <div className="flex items-start gap-4">
+                {userAvatar && (
+                    <Image
+                        src={userAvatar.imageUrl}
+                        width={80}
+                        height={80}
+                        alt="Owner Avatar"
+                        className="rounded-full"
+                        data-ai-hint={userAvatar.imageHint}
+                    />
+                )}
+                <div className="grid gap-2 flex-1">
+                     <Label>Profile Picture</Label>
+                     <Input id="picture" type="file" className="max-w-xs"/>
+                     <p className="text-xs text-muted-foreground">
+                        Upload a new profile picture. Recommended size: 200x200px.
+                     </p>
+                </div>
+            </div>
+
              <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="owner-name">Owner Name</Label>
