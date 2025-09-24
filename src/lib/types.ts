@@ -12,17 +12,24 @@ export type Order = {
   date: string;
 };
 
+export type Variant = {
+  id: string;
+  size?: string;
+  color?: string;
+  stock: number;
+  price: number;
+  mrp: number;
+};
+
 export type Product = {
   id: string;
   title: string;
   description: string;
-  price: number;
-  mrp: number;
   category: string;
-  stock: number;
   images: string[];
   videos?: string[];
   details?: ProductDetails;
+  variants: Variant[];
 };
 
 export type ProductDetails = {
@@ -30,10 +37,10 @@ export type ProductDetails = {
     gender?: 'Men' | 'Women' | 'Unisex' | 'Kids';
     type?: string;
     colorFamily?: string;
-    size?: string;
+    // size is now part of variants
     fabric?: string;
     fabricComposition?: string;
-    color?: string;
+    color?: string; // This can be a general color, while variants have specific colors
     design?: string;
     washCare?: string;
     returnPolicy?: string;

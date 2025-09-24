@@ -68,12 +68,12 @@ export const products: Product[] = [
     id: 'prod_001',
     title: 'Occasion Saree - Red',
     description: 'A beautiful red saree for special occasions. Made from pure silk.',
-    price: 2499,
-    mrp: 3999,
     category: 'Sarees',
-    stock: 10,
     images: ['1'],
     videos: [],
+    variants: [
+      { id: 'var_001_1', color: 'Red', size: 'One Size', stock: 10, price: 2499, mrp: 3999 }
+    ],
     details: {
       gender: 'Women',
       fabric: 'Silk',
@@ -85,12 +85,13 @@ export const products: Product[] = [
     id: 'prod_002',
     title: 'Casual Kurta - Blue',
     description: 'A comfortable blue cotton kurta for daily wear.',
-    price: 1200,
-    mrp: 1800,
     category: 'Kurtas',
-    stock: 25,
     images: ['2'],
     videos: [],
+    variants: [
+        { id: 'var_002_1', size: 'M', color: 'Blue', stock: 15, price: 1200, mrp: 1800 },
+        { id: 'var_002_2', size: 'L', color: 'Blue', stock: 10, price: 1200, mrp: 1800 },
+    ],
     details: {
       gender: 'Men',
       fabric: 'Cotton',
@@ -102,12 +103,12 @@ export const products: Product[] = [
     id: 'prod_003',
     title: 'Wedding Lehenga - Green',
     description: 'An exquisite green lehenga for weddings. Heavily embroidered.',
-    price: 4500,
-    mrp: 7000,
     category: 'Lehengas',
-    stock: 5,
     images: ['3'],
     videos: [],
+    variants: [
+      { id: 'var_003_1', size: 'S', color: 'Green', stock: 5, price: 4500, mrp: 7000 }
+    ],
     details: {
       gender: 'Women',
       fabric: 'Georgette',
@@ -119,12 +120,13 @@ export const products: Product[] = [
     id: 'prod_004',
     title: 'Party Sharara - Yellow',
     description: 'A vibrant yellow sharara perfect for parties.',
-    price: 3200,
-    mrp: 4500,
     category: 'Shararas',
-    stock: 15,
     images: ['4'],
     videos: [],
+    variants: [
+      { id: 'var_004_1', size: 'M', color: 'Yellow', stock: 10, price: 3200, mrp: 4500 },
+      { id: 'var_004_2', size: 'L', color: 'Yellow', stock: 5, price: 3200, mrp: 4500 }
+    ],
     details: {
       gender: 'Women',
       fabric: 'Crepe',
@@ -136,12 +138,13 @@ export const products: Product[] = [
     id: 'prod_005',
     title: 'Groom Sherwani - Black',
     description: 'A classic black sherwani for the groom.',
-    price: 5000,
-    mrp: 8000,
     category: 'Sherwanis',
-    stock: 8,
     images: ['5'],
     videos: [],
+    variants: [
+      { id: 'var_005_1', size: 'L', color: 'Black', stock: 4, price: 5000, mrp: 8000 },
+      { id: 'var_005_2', size: 'XL', color: 'Black', stock: 4, price: 5000, mrp: 8000 }
+    ],
     details: {
       gender: 'Men',
       fabric: 'Velvet',

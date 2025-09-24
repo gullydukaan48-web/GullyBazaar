@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { MoreHorizontal, PlusCircle, Upload, Video, X } from "lucide-react"
+import { MoreHorizontal, PlusCircle, Upload, Video, X, Trash2 } from "lucide-react"
 import Autoplay from "embla-carousel-autoplay"
 
 import { Badge } from "@/components/ui/badge"
@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { products as initialProducts, promotions as initialPromotions } from "@/lib/data"
-import type { Product, ProductDetails, Promotion } from "@/lib/types"
+import type { Product, ProductDetails, Promotion, Variant } from "@/lib/types"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
   Dialog,
@@ -32,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose
 } from "@/components/ui/dialog"
 import {
   AlertDialog,
@@ -55,9 +56,7 @@ import { cn } from "@/lib/utils"
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
-  const [price, setPrice] = React.useState<number | "">(product?.price ?? "")
-  const [mrp, setMrp] = React.useState<number | "">(product?.mrp ?? "")
-  const [stock, setStock] = React.useState(product?.stock || 0)
+  const [variants, setVariants] = React.useState<Variant[]>(product?.variants || [{ id: `var_${Date.now()}`, size: '', color: '', stock: 0, price: 0, mrp: 0 }])
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
   const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
   const [videos, setVideos] = React.useState<(string | File)[]>(product?.videos || [])
@@ -91,28 +90,37 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   const handleSelectChange = (name: keyof ProductDetails, value: string) => {
     setDetails(prev => ({ ...prev, [name]: value }));
   }
-
-  const handleNumberChange = (setter: React.Dispatch<React.SetStateAction<number | "">>) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (value === "") {
-      setter("");
+  
+  const handleVariantChange = (index: number, field: keyof Variant, value: string | number) => {
+    const newVariants = [...variants];
+    const variant = newVariants[index];
+    if (typeof variant[field] === 'number') {
+        (variant[field] as number) = Number(value);
     } else {
-      setter(Number(value));
+        (variant[field] as string) = String(value);
     }
+    setVariants(newVariants);
   };
+  
+  const addVariant = () => {
+    setVariants([...variants, { id: `var_${Date.now()}`, size: '', color: '', stock: 0, price: 0, mrp: 0 }]);
+  };
+
+  const removeVariant = (index: number) => {
+    setVariants(variants.filter((_, i) => i !== index));
+  };
+
 
   const handleSubmit = () => {
     const newProductData: Product = {
       id: product?.id || `prod_${Date.now()}`,
       title,
       description,
-      price: typeof price === 'number' ? price : 0,
-      mrp: typeof mrp === 'number' ? mrp : 0,
       category: product?.category || "Uncategorized",
-      stock,
       images: images.map(img => typeof img === 'string' ? img : URL.createObjectURL(img)),
       videos: videos.map(vid => typeof vid === 'string' ? vid : URL.createObjectURL(vid)),
       details,
+      variants,
     }
     onSave(newProductData);
   }
@@ -139,26 +147,53 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
             </Label>
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="mrp" className="text-right">
-              Actual Price (MRP)
-            </Label>
-            <Input id="mrp" type="number" value={mrp} onChange={handleNumberChange(setMrp)} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="price" className="text-right">
-              Offer Price
-            </Label>
-            <Input id="price" type="number" value={price} onChange={handleNumberChange(setPrice)} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="stock" className="text-right">
-              Stock
-            </Label>
-            <Input id="stock" type="number" value={stock} onChange={(e) => setStock(Number(e.target.value))} className="col-span-3" />
-          </div>
-          
-          <Accordion type="multiple" className="w-full" defaultValue={['media']}>
+
+          <Accordion type="multiple" className="w-full" defaultValue={['variants', 'media']}>
+             <AccordionItem value="variants">
+                <AccordionTrigger>Product Variants</AccordionTrigger>
+                <AccordionContent>
+                    <div className="grid gap-6 py-4">
+                        {variants.map((variant, index) => (
+                            <div key={variant.id} className="grid gap-4 border p-4 rounded-md relative">
+                                <Label className="text-sm font-semibold">Variant {index + 1}</Label>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor={`variant-size-${index}`}>Size</Label>
+                                        <Input id={`variant-size-${index}`} value={variant.size} onChange={e => handleVariantChange(index, 'size', e.target.value)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor={`variant-color-${index}`}>Color</Label>
+                                        <Input id={`variant-color-${index}`} value={variant.color} onChange={e => handleVariantChange(index, 'color', e.target.value)} />
+                                    </div>
+                                </div>
+                                <div className="grid md:grid-cols-3 gap-4">
+                                     <div className="grid gap-2">
+                                        <Label htmlFor={`variant-mrp-${index}`}>MRP</Label>
+                                        <Input id={`variant-mrp-${index}`} type="number" value={variant.mrp} onChange={e => handleVariantChange(index, 'mrp', e.target.value)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor={`variant-price-${index}`}>Offer Price</Label>
+                                        <Input id={`variant-price-${index}`} type="number" value={variant.price} onChange={e => handleVariantChange(index, 'price', e.target.value)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor={`variant-stock-${index}`}>Stock</Label>
+                                        <Input id={`variant-stock-${index}`} type="number" value={variant.stock} onChange={e => handleVariantChange(index, 'stock', e.target.value)} />
+                                    </div>
+                                </div>
+                                {variants.length > 1 && (
+                                <Button variant="ghost" size="icon" className="absolute top-2 right-2 text-destructive" onClick={() => removeVariant(index)}>
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                                )}
+                            </div>
+                        ))}
+                        <Button variant="outline" size="sm" onClick={addVariant} className="mt-4">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Another Variant
+                        </Button>
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
             <AccordionItem value="media">
                 <AccordionTrigger>Product Media</AccordionTrigger>
                 <AccordionContent>
@@ -229,19 +264,12 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
                     <Input id="type" name="type" value={details.type || ''} onChange={handleDetailChange} className="col-span-3" />
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="color" className="text-right">Colour</Label>
+                    <Label htmlFor="color" className="text-right">General Colour</Label>
                     <Input id="color" name="color" value={details.color || ''} onChange={handleDetailChange} className="col-span-3" />
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="colorFamily" className="text-right">Colour Family</Label>
                     <Input id="colorFamily" name="colorFamily" value={details.colorFamily || ''} onChange={handleDetailChange} className="col-span-3" />
-                  </div>
-                   <div className="grid grid-cols-4 items-start gap-4">
-                    <Label htmlFor="size" className="text-right pt-2">Size</Label>
-                    <div className="col-span-3">
-                      <Input id="size" name="size" value={details.size || ''} onChange={handleDetailChange} />
-                      <p className="text-xs text-muted-foreground mt-1">Enter sizes separated by commas (e.g., S, M, L, XL).</p>
-                    </div>
                   </div>
                 </div>
               </AccordionContent>
@@ -327,25 +355,28 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
     })
   }, [api])
 
+  const baseVariant = product.variants[0] || { price: 0, mrp: 0, stock: 0 };
   const activePromotions = promotions.filter(p => p.status === 'active');
-  let finalPrice = product.price;
+  let finalPrice = baseVariant.price;
   let appliedPromotion = null;
 
   if (activePromotions.length > 0) {
       const firstActivePromo = activePromotions[0];
       if (firstActivePromo.type === 'percentage') {
-          finalPrice = product.price * (1 - firstActivePromo.discount / 100);
+          finalPrice = baseVariant.price * (1 - firstActivePromo.discount / 100);
           appliedPromotion = `${firstActivePromo.discount}% off`;
       } else if (firstActivePromo.type === 'fixed') {
-          finalPrice = product.price - firstActivePromo.discount;
+          finalPrice = baseVariant.price - firstActivePromo.discount;
           appliedPromotion = `₹${firstActivePromo.discount} off`;
       }
   }
 
-  const discount = product.mrp > finalPrice ? Math.round(((product.mrp - finalPrice) / product.mrp) * 100) : 0;
+  const discount = baseVariant.mrp > finalPrice ? Math.round(((baseVariant.mrp - finalPrice) / baseVariant.mrp) * 100) : 0;
   
   const hasImages = product.images && product.images.length > 0;
   const imageCount = product.images.length;
+  
+  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
 
   return (
     <Card className="overflow-hidden">
@@ -412,15 +443,20 @@ function ProductCard({ product, promotions, onEdit, onDelete }: { product: Produ
           <span className="text-lg font-bold">₹{finalPrice.toFixed(2)}</span>
            {discount > 0 && (
             <>
-                <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
+                <span className="text-sm text-muted-foreground line-through">₹{baseVariant.mrp.toFixed(2)}</span>
                 <span className="text-sm font-semibold text-green-600">{discount}% off</span>
             </>
           )}
         </div>
+         {product.variants.length > 1 && (
+            <div className="text-xs text-muted-foreground">
+                {product.variants.length} variants available
+            </div>
+        )}
       </CardContent>
       <CardFooter className="flex justify-between items-center p-4 pt-0">
-        <Badge variant={product.stock > 0 ? "outline" : "destructive"}>
-          {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+        <Badge variant={totalStock > 0 ? "outline" : "destructive"}>
+          {totalStock > 0 ? `${totalStock} in stock` : "Out of stock"}
         </Badge>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
