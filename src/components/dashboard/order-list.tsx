@@ -13,8 +13,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
@@ -26,6 +24,7 @@ import { cn } from "@/lib/utils"
 
 export default function OrderList() {
   const [orders, setOrders] = React.useState<Order[]>(initialOrders);
+  const [openMenus, setOpenMenus] = React.useState<Record<string, boolean>>({});
 
   const handleStatusChange = (orderId: string, newStatus: Order["status"]) => {
     setOrders(currentOrders => 
@@ -33,6 +32,7 @@ export default function OrderList() {
             order.id === orderId ? { ...order, status: newStatus } : order
         )
     );
+    setOpenMenus(prev => ({ ...prev, [orderId]: false }));
   };
 
   const getStatusBadgeVariant = (status: Order["status"]): "default" | "destructive" | "secondary" | "outline" => {
@@ -48,6 +48,10 @@ export default function OrderList() {
         return 'outline';
     }
   };
+
+  const handleMenuOpenChange = (orderId: string, open: boolean) => {
+    setOpenMenus(prev => ({ ...prev, [orderId]: open }));
+  }
 
   return (
     <Table>
@@ -85,7 +89,7 @@ export default function OrderList() {
                     <Button size="sm" onClick={() => handleStatusChange(order.id, 'confirmed')}>Accept</Button>
                 </div>
               ) : (
-                <DropdownMenu>
+                <DropdownMenu open={openMenus[order.id]} onOpenChange={(open) => handleMenuOpenChange(order.id, open)}>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon">
                       <MoreHorizontal className="h-4 w-4" />
@@ -94,7 +98,6 @@ export default function OrderList() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem>View Details</DropdownMenuItem>
-                    <DropdownMenuSeparator />
                     {order.status === 'confirmed' && (
                         <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
                     )}
