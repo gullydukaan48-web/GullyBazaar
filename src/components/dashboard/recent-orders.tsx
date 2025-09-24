@@ -26,7 +26,7 @@ export default function RecentOrders() {
                     <p className="text-sm font-medium leading-none">{order.customerName}</p>
                     <p className="text-sm text-muted-foreground">{order.customerEmail}</p>
                   </div>
-                  <div className="ml-auto font-medium">+${order.total.toFixed(2)}</div>
+                  <div className="ml-auto font-medium">+₹{order.total.toFixed(2)}</div>
                 </div>
             )
         })}

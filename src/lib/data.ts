@@ -18,8 +18,8 @@ export const salesData: SalesData[] = [
 export const orders: Order[] = [
   {
     id: 'ORD001',
-    customerName: 'Liam Johnson',
-    customerEmail: 'liam@example.com',
+    customerName: 'Aarav Sharma',
+    customerEmail: 'aarav.sharma@example.com',
     items: [{ productName: 'Red Saree', quantity: 1, price: 2499 }],
     total: 2499,
     status: 'delivered',
@@ -27,8 +27,8 @@ export const orders: Order[] = [
   },
   {
     id: 'ORD002',
-    customerName: 'Olivia Smith',
-    customerEmail: 'olivia@example.com',
+    customerName: 'Diya Patel',
+    customerEmail: 'diya.patel@example.com',
     items: [{ productName: 'Blue Kurta', quantity: 2, price: 1200 }],
     total: 2400,
     status: 'out_for_delivery',
@@ -36,8 +36,8 @@ export const orders: Order[] = [
   },
   {
     id: 'ORD003',
-    customerName: 'Noah Williams',
-    customerEmail: 'noah@example.com',
+    customerName: 'Vihaan Singh',
+    customerEmail: 'vihaan.singh@example.com',
     items: [{ productName: 'Green Lehenga', quantity: 1, price: 4500 }],
     total: 4500,
     status: 'confirmed',
@@ -45,8 +45,8 @@ export const orders: Order[] = [
   },
   {
     id: 'ORD004',
-    customerName: 'Emma Brown',
-    customerEmail: 'emma@example.com',
+    customerName: 'Ananya Gupta',
+    customerEmail: 'ananya.gupta@example.com',
     items: [{ productName: 'Yellow Sharara', quantity: 1, price: 3200 }],
     total: 3200,
     status: 'placed',
@@ -54,8 +54,8 @@ export const orders: Order[] = [
   },
   {
     id: 'ORD005',
-    customerName: 'James Jones',
-    customerEmail: 'james@example.com',
+    customerName: 'Ishaan Kumar',
+    customerEmail: 'ishaan.kumar@example.com',
     items: [{ productName: 'Black Sherwani', quantity: 1, price: 5000 }],
     total: 5000,
     status: 'cancelled',

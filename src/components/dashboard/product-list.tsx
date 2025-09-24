@@ -165,8 +165,8 @@ export default function ProductList() {
                 <CardContent className="p-4 grid gap-1">
                   <CardTitle className="text-base">{product.title}</CardTitle>
                   <div className="flex justify-between items-baseline">
-                    <span className="text-lg font-bold">${product.price.toFixed(2)}</span>
-                    <span className="text-sm text-muted-foreground line-through">${product.mrp.toFixed(2)}</span>
+                    <span className="text-lg font-bold">₹{product.price.toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground line-through">₹{product.mrp.toFixed(2)}</span>
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-between items-center p-4 pt-0">

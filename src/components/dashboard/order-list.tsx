@@ -75,7 +75,7 @@ export default function OrderList() {
                 {order.status.replace(/_/g, ' ')}
               </Badge>
             </TableCell>
-            <TableCell className="text-right">${order.total.toFixed(2)}</TableCell>
+            <TableCell className="text-right">₹{order.total.toFixed(2)}</TableCell>
             <TableCell className="text-right">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
