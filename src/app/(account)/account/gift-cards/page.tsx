@@ -17,6 +17,8 @@ import { useToast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { useCart } from '@/context/cart-context';
+import type { Product, Variant } from '@/lib/types';
 
 const giftCardSchema = z.object({
   recipientName: z.string().min(2, { message: "Recipient's name is required." }),
@@ -38,6 +40,7 @@ const amounts = [500, 1000, 2000, 5000];
 
 export default function GiftCardsPage() {
   const { toast } = useToast();
+  const { addVariantToCart } = useCart();
   const [selectedDesign, setSelectedDesign] = React.useState(giftCardDesigns[0]);
 
   const form = useForm<GiftCardFormData>({
@@ -51,12 +54,32 @@ export default function GiftCardsPage() {
   });
 
   const onSubmit = (data: GiftCardFormData) => {
+    const selectedImage = PlaceHolderImages.find(p => p.id === selectedDesign.imageId);
+    
+    // Create a virtual product and variant for the cart
+    const giftCardProduct: Product = {
+      id: `gc_${selectedDesign.id}_${data.amount}`,
+      title: `${selectedDesign.title} (₹${data.amount})`,
+      description: `E-Gift Card for ${data.recipientName}. Message: ${data.message}`,
+      category: 'E-Gift Card',
+      images: [selectedDesign.imageId],
+      variants: []
+    };
+
+    const giftCardVariant: Variant = {
+      id: `gc_variant_${data.amount}`,
+      price: Number(data.amount),
+      mrp: Number(data.amount),
+      stock: Infinity, // Gift cards are virtual
+    };
+    
+    addVariantToCart(giftCardProduct, giftCardVariant, 1);
+
     toast({
       title: 'Gift Card Added to Cart!',
       description: `A ₹${data.amount} gift card for ${data.recipientName} has been added.`,
     });
-    // In a real app, you would add this to the cart context
-    console.log({ ...data, design: selectedDesign.title });
+    
     form.reset();
   };
   
