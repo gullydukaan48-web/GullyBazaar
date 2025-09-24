@@ -33,6 +33,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -45,8 +55,8 @@ import { cn } from "@/lib/utils"
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
-  const [price, setPrice] = React.useState<number | "">(product?.price || 0)
-  const [mrp, setMrp] = React.useState<number | "">(product?.mrp || 0)
+  const [price, setPrice] = React.useState<number | "">(product?.price ?? "")
+  const [mrp, setMrp] = React.useState<number | "">(product?.mrp ?? "")
   const [stock, setStock] = React.useState(product?.stock || 0)
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
   const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
@@ -297,7 +307,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   )
 }
 
-function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: (product: Product) => void, onDelete: (productId: string) => void }) {
+function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: (product: Product) => void, onDelete: (product: Product) => void }) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   const [count, setCount] = React.useState(0)
@@ -327,6 +337,9 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
         <Carousel
           setApi={setApi}
           plugins={[plugin.current]}
+          opts={{
+            loop: true,
+          }}
           onMouseEnter={plugin.current.stop}
           onMouseLeave={plugin.current.play}
         >
@@ -401,7 +414,7 @@ function ProductCard({ product, onEdit, onDelete }: { product: Product, onEdit: 
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(product)}>Edit</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onDelete(product.id)} className="text-destructive">Delete</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDelete(product)} className="text-destructive">Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </CardFooter>
@@ -413,6 +426,8 @@ export default function ProductList() {
   const [products, setProducts] = React.useState<Product[]>(initialProducts)
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
+  const [deleteConfirmationOpen, setDeleteConfirmationOpen] = React.useState(false)
+  const [productToDelete, setProductToDelete] = React.useState<Product | null>(null)
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product)
@@ -433,9 +448,18 @@ export default function ProductList() {
     handleCancel()
   }
 
-  const handleDeleteProduct = (productId: string) => {
-    setProducts(products.filter(p => p.id !== productId))
-  }
+  const handleDeleteRequest = (product: Product) => {
+    setProductToDelete(product);
+    setDeleteConfirmationOpen(true);
+  };
+
+  const handleDeleteProduct = () => {
+    if (productToDelete) {
+      setProducts(products.filter(p => p.id !== productToDelete.id));
+    }
+    setDeleteConfirmationOpen(false);
+    setProductToDelete(null);
+  };
   
   const handleCancel = () => {
     setIsDialogOpen(false)
@@ -443,32 +467,53 @@ export default function ProductList() {
   }
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      <div className="flex flex-col">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">Products</h2>
-            <p className="text-muted-foreground">Manage your product catalog and inventory.</p>
+    <>
+      <Dialog open={isDialogOpen} onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          handleCancel();
+        }
+        setIsDialogOpen(isOpen);
+      }}>
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight">Products</h2>
+              <p className="text-muted-foreground">Manage your product catalog and inventory.</p>
+            </div>
+            <DialogTrigger asChild>
+              <Button onClick={handleAddNew} size="sm" className="gap-1">
+                <PlusCircle className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Add Product
+                </span>
+              </Button>
+            </DialogTrigger>
           </div>
-          <DialogTrigger asChild>
-            <Button onClick={handleAddNew} size="sm" className="gap-1">
-              <PlusCircle className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Add Product
-              </span>
-            </Button>
-          </DialogTrigger>
+          <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} onEdit={handleEdit} onDelete={handleDeleteRequest} />
+            ))}
+          </div>
         </div>
-        <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} onEdit={handleEdit} onDelete={handleDeleteProduct} />
-          ))}
-        </div>
-      </div>
-      <DialogContent className="sm:max-w-4xl">
-        <ProductForm product={editingProduct} onSave={handleSaveProduct} onCancel={handleCancel} />
-      </DialogContent>
-    </Dialog>
+        <DialogContent className="sm:max-w-4xl">
+          <ProductForm product={editingProduct} onSave={handleSaveProduct} onCancel={handleCancel} />
+        </DialogContent>
+      </Dialog>
+      <AlertDialog open={deleteConfirmationOpen} onOpenChange={setDeleteConfirmationOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the product "{productToDelete?.title}" from your catalog.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteProduct} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }
 
