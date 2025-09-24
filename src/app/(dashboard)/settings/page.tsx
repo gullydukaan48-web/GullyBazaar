@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -15,9 +16,35 @@ import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { User, X } from 'lucide-react';
 
 export default function SettingsPage() {
-  const userAvatar = PlaceHolderImages.find((img) => img.id === '6');
+  const defaultAvatar = PlaceHolderImages.find((img) => img.id === '6');
+  const [avatar, setAvatar] = useState<string | null>(defaultAvatar?.imageUrl || null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatar(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatar(null);
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
@@ -156,19 +183,22 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="grid gap-6">
             <div className="flex items-start gap-4">
-                {userAvatar && (
-                    <Image
-                        src={userAvatar.imageUrl}
-                        width={80}
-                        height={80}
-                        alt="Owner Avatar"
-                        className="rounded-full"
-                        data-ai-hint={userAvatar.imageHint}
-                    />
-                )}
+                <Avatar className="w-20 h-20">
+                    {avatar ? (
+                        <AvatarImage src={avatar} alt="Owner Avatar" />
+                    ) : (
+                        <AvatarFallback>
+                            <User className="w-10 h-10 text-muted-foreground" />
+                        </AvatarFallback>
+                    )}
+                </Avatar>
                 <div className="grid gap-2 flex-1">
                      <Label>Profile Picture</Label>
-                     <Input id="picture" type="file" className="max-w-xs"/>
+                     <div className="flex items-center gap-2">
+                        <Input id="picture" type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/*" />
+                        <Button variant="outline" size="sm" onClick={handleUploadClick}>Change</Button>
+                        {avatar && <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={handleRemoveAvatar}>Remove</Button>}
+                     </div>
                      <p className="text-xs text-muted-foreground">
                         Upload a new profile picture. Recommended size: 200x200px.
                      </p>
