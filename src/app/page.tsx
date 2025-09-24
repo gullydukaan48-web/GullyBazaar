@@ -4,6 +4,43 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { products } from '@/lib/data';
 import { ProductCard } from '@/components/product-card';
+import { Card, CardContent } from '@/components/ui/card';
+
+const categories = [
+  'Vegetables & Fruits',
+  'Dairy & Breakfast',
+  'Munchies',
+  'Cold Drinks & Juices',
+  'Instant & Frozen Food',
+  'Tea, Coffee & Health Drinks',
+  'Bakery & Biscuits',
+  'Sweet Tooth',
+  'Atta, Rice & Dal',
+  'Dry Fruits, Masala & Oil',
+  'Sauces & Spreads',
+  'Chicken, Meat & Fish',
+  'Paan Corner',
+  'Organic & Premium',
+  'Baby Care',
+  'Pharma & Wellness',
+  'Cleaning Essentials',
+  'Home & Office',
+  'Personal Care',
+  'Pet Care',
+  'Beauty & Cosmetics',
+  'Magazines',
+  'Kitchen & Dining',
+  'Fashion & Accessories',
+  'Electronics & Electricals',
+  'Stationery Needs',
+  'Books',
+  'Toys & Games',
+  'Print Store',
+  'E-Gift Cards',
+];
+
+const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
+
 
 export default function HomePage() {
   const featuredProducts = products.slice(0, 4);
@@ -41,7 +78,29 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
         <section className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-center mb-12">
+              Shop by Category
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
+              {categories.map((category) => (
+                <Link key={category} href={`/category/${slugify(category)}`} className="group">
+                  <Card className="h-full overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-1">
+                    <CardContent className="p-4 flex items-center justify-center">
+                      <span className="text-center font-medium text-sm text-foreground group-hover:text-primary">
+                        {category}
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/20">
           <div className="container px-4 md:px-6">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-center mb-12">
               Featured Products
