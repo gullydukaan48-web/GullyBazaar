@@ -2,12 +2,15 @@
 'use client';
 
 import { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { products } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { categories as allCategories } from '@/lib/data-categories';
 import type { Product } from '@/lib/types';
+import React from 'react';
+
+const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
 
 function searchProducts(query: string): Product[] {
   if (!query) {
@@ -39,6 +42,25 @@ function SearchResults() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q');
   
+  // Redirect logic
+  if (query) {
+    const lowercasedQuery = query.toLowerCase();
+    
+    // Check for exact match with a main category
+    const matchingCategory = allCategories.find(c => c.name.toLowerCase() === lowercasedQuery);
+    if (matchingCategory) {
+      redirect(`/category/${matchingCategory.slug}`);
+    }
+
+    // Check for exact match with a sub-category
+    for (const category of allCategories) {
+      const matchingSubcategory = category.subcategories.find(sub => sub.toLowerCase() === lowercasedQuery);
+      if (matchingSubcategory) {
+        redirect(`/category/${category.slug}?subcategory=${slugify(matchingSubcategory)}`);
+      }
+    }
+  }
+
   const filteredProducts = searchProducts(query || '');
 
   return (
