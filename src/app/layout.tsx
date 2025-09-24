@@ -49,7 +49,7 @@ function PublicHeader() {
             <div className="flex items-center justify-end gap-2">
                 {/* 4. Login */}
                 <Button variant="ghost" className="hidden lg:flex" asChild>
-                    <Link href="/dashboard">
+                    <Link href="/login">
                         <User className="h-5 w-5 mr-2" />
                         Login
                     </Link>
