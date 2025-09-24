@@ -7,8 +7,8 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
+  CardFooter,
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useSettings } from '@/context/settings-context';
 import Link from 'next/link';
+import { useAuth } from '@/context/auth-context';
 
 export default function VendorRegisterPage() {
   const [ownerName, setOwnerName] = React.useState('');
@@ -29,12 +30,10 @@ export default function VendorRegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { setSettings } = useSettings();
+  const { login } = useAuth();
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // In a real app, this would involve a backend API call to create the vendor account.
-    // For this prototype, we'll just update the settings context and simulate a login.
     
     setSettings({
       ...{
@@ -58,14 +57,25 @@ export default function VendorRegisterPage() {
       ownerPhone: phone,
     });
 
-    toast({ 
-      title: "Registration Successful", 
-      description: "Welcome! You can now set up your store." 
-    });
-    
-    // In a real app, you would also log the user in here.
-    // For now, we'll just redirect them to the dashboard.
-    router.push('/dashboard');
+    try {
+      // Use the login function to set the user state
+      login(email, password, 'vendor', { name: ownerName });
+      
+      toast({ 
+        title: "Registration Successful", 
+        description: "Welcome! You can now set up your store." 
+      });
+      
+      router.push('/dashboard');
+    } catch (error) {
+      if (error instanceof Error) {
+        toast({
+            title: "Registration Failed",
+            description: error.message,
+            variant: "destructive",
+        });
+      }
+    }
   };
 
   return (

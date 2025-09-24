@@ -11,11 +11,12 @@ interface User {
   phone?: string;
   addresses?: Address[];
   orders?: CustomerOrder[];
+  type: 'customer' | 'vendor';
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => void;
+  login: (email: string, password: string, type?: 'customer' | 'vendor', details?: { name: string }) => void;
   loginWithOtp: (phone: string, otp: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
@@ -31,6 +32,7 @@ const sampleUser: User = {
   email: 'customer@example.com',
   addresses: [],
   orders: [],
+  type: 'customer',
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -39,15 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // Check if user is logged in from localStorage
     try {
-      const storedUser = localStorage.getItem('gullydukaan-customer');
+      const storedUser = localStorage.getItem('gullydukaan-user');
       if (storedUser) {
         setUser(JSON.parse(storedUser));
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem('gullydukaan-customer');
+      localStorage.removeItem('gullydukaan-user');
     }
   }, []);
   
@@ -55,19 +56,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updatedUser);
     if (updatedUser) {
         try {
-            // Ensure orders and addresses are arrays
             const userToSave = {
               ...updatedUser,
               orders: updatedUser.orders || [],
               addresses: updatedUser.addresses || [],
             };
-            localStorage.setItem('gullydukaan-customer', JSON.stringify(userToSave));
+            localStorage.setItem('gullydukaan-user', JSON.stringify(userToSave));
         } catch (error) {
             console.error("Failed to save user to localStorage", error);
         }
     } else {
         try {
-            localStorage.removeItem('gullydukaan-customer');
+            localStorage.removeItem('gullydukaan-user');
         } catch (error) {
             console.error("Failed to remove user from localStorage", error);
         }
@@ -75,41 +75,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const login = (email: string, password: string) => {
+  const login = (email: string, password: string, type: 'customer' | 'vendor' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
-    // In a real app, you would validate against a backend.
+    if (type === 'vendor') {
+        const vendorUser: User = {
+            id: `ven_${Date.now()}`,
+            name: details?.name || 'Vendor',
+            email,
+            type: 'vendor',
+            addresses: [],
+            orders: [],
+        };
+        updateUserInStorage(vendorUser);
+        return;
+    }
+
     if (email === 'customer@example.com' && password === 'password123') {
-      const storedUser = localStorage.getItem('gullydukaan-customer');
+      const storedUser = localStorage.getItem('gullydukaan-user');
+      // Check if the stored user is a customer before logging in
       if (storedUser) {
-          updateUserInStorage(JSON.parse(storedUser));
-      } else {
-          updateUserInStorage(sampleUser);
+          const parsedUser = JSON.parse(storedUser);
+          if (parsedUser.type === 'customer' || !parsedUser.type) {
+             updateUserInStorage(parsedUser);
+             return;
+          }
       }
+      // If no suitable user in storage, use sample customer
+      updateUserInStorage(sampleUser);
     } else {
       throw new Error('Invalid email or password.');
     }
   };
 
   const loginWithOtp = (phone: string, otp: string) => {
-    // This is a mock OTP login function.
-    // In a real app, you would verify the OTP against a backend.
-    // For now, we accept any 6-digit OTP.
     if (otp.length === 6) {
-      // Check if a user with this phone number exists, otherwise create one.
-      const storedUser = localStorage.getItem('gullydukaan-customer');
-      let userToLogin = storedUser ? JSON.parse(storedUser) : null;
+      const storedUser = localStorage.getItem('gullydukaan-user');
+      let userToLogin: User | null = storedUser ? JSON.parse(storedUser) : null;
 
-      if (userToLogin && userToLogin.phone === phone) {
+      if (userToLogin && userToLogin.phone === phone && userToLogin.type === 'customer') {
         updateUserInStorage(userToLogin);
       } else {
-        // Create a new user if not found (or update existing one with phone)
         const newUser: User = {
           id: `cus_${Date.now()}`,
           name: `User ${phone.slice(-4)}`,
-          email: '', // Email can be collected later
+          email: '',
           phone: phone,
           addresses: [],
           orders: [],
+          type: 'customer'
         };
         updateUserInStorage(newUser);
       }

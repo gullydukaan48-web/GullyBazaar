@@ -1,3 +1,4 @@
+
 'use client';
 
 import type {Metadata} from 'next';
@@ -10,7 +11,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search } from 'lucide-react';
+import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search, LayoutDashboard } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import SearchBar from '@/components/search-bar';
@@ -39,6 +40,8 @@ function AuthArea() {
       </Button>
     )
   }
+
+  const isVendor = user.type === 'vendor';
   
   return (
       <DropdownMenu>
@@ -60,47 +63,82 @@ function AuthArea() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
            <DropdownMenuGroup>
-                <DropdownMenuItem asChild>
-                    <Link href="/account">
-                        <User className="mr-2 h-4 w-4" />
-                        <span>My Account</span>
+              {isVendor ? (
+                <>
+                   <DropdownMenuItem asChild>
+                    <Link href="/dashboard">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        <span>Dashboard</span>
                     </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                    <Link href="/account/orders">
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/orders">
+                        <ShoppingCart className="mr-2 h-4 w-4" />
+                        <span>Orders</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/products">
                         <Package className="mr-2 h-4 w-4" />
-                        <span>My Orders</span>
+                        <span>Products</span>
                     </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                    <Link href="/account/addresses">
-                        <Map className="mr-2 h-4 w-4" />
-                        <span>Saved Addresses</span>
+                  </DropdownMenuItem>
+                   <DropdownMenuItem asChild>
+                    <Link href="/dashboard/settings">
+                        <User className="mr-2 h-4 w-4" />
+                        <span>Profile Settings</span>
                     </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                    <Link href="/account/gift-cards">
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        <span>E-Gift Cards</span>
-                    </Link>
-                </DropdownMenuItem>
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <>
+                  <DropdownMenuItem asChild>
+                      <Link href="/account">
+                          <User className="mr-2 h-4 w-4" />
+                          <span>My Account</span>
+                      </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                      <Link href="/account/orders">
+                          <Package className="mr-2 h-4 w-4" />
+                          <span>My Orders</span>
+                      </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                      <Link href="/account/addresses">
+                          <Map className="mr-2 h-4 w-4" />
+                          <span>Saved Addresses</span>
+                      </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                      <Link href="/account/gift-cards">
+                          <CreditCard className="mr-2 h-4 w-4" />
+                          <span>E-Gift Cards</span>
+                      </Link>
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-             <DropdownMenuGroup>
-                <DropdownMenuItem asChild>
-                     <Link href="/account/faq">
-                        <HelpCircle className="mr-2 h-4 w-4" />
-                        <span>FAQ's</span>
-                    </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                    <Link href="/account/privacy">
-                        <Shield className="mr-2 h-4 w-4" />
-                        <span>Account Privacy</span>
-                    </Link>
-                </DropdownMenuItem>
-            </DropdownMenuGroup>
-          <DropdownMenuSeparator />
+            {!isVendor && (
+              <>
+                <DropdownMenuGroup>
+                    <DropdownMenuItem asChild>
+                        <Link href="/account/faq">
+                            <HelpCircle className="mr-2 h-4 w-4" />
+                            <span>FAQ's</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/account/privacy">
+                            <Shield className="mr-2 h-4 w-4" />
+                            <span>Account Privacy</span>
+                        </Link>
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
           <DropdownMenuItem onClick={logout}>
             <LogOut className="mr-2 h-4 w-4" />
             <span>Log out</span>
