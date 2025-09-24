@@ -31,8 +31,10 @@ export default function SavedAddressesPage() {
                   Address {index + 1}
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <Edit className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+                        <Link href={`/account/addresses/edit/${index}`}>
+                            <Edit className="h-4 w-4" />
+                        </Link>
                     </Button>
                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => removeAddress(index)}>
                         <Trash2 className="h-4 w-4" />

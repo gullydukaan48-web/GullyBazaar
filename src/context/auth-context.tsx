@@ -17,6 +17,7 @@ interface AuthContextType {
   login: (email: string, password: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
+  updateAddress: (index: number, address: Address) => void;
   removeAddress: (index: number) => void;
   addOrder: (order: CustomerOrder) => void;
   updateOrderStatus: (orderId: string, status: CustomerOrder['status']) => void;
@@ -100,6 +101,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           updateUserInStorage(updatedUser);
       }
   }
+  
+  const updateAddress = (indexToUpdate: number, updatedAddress: Address) => {
+    if (user && user.addresses) {
+      const updatedAddresses = user.addresses.map((addr, index) =>
+        index === indexToUpdate ? updatedAddress : addr
+      );
+      const updatedUser = { ...user, addresses: updatedAddresses };
+      updateUserInStorage(updatedUser);
+    }
+  };
+
 
   const removeAddress = (indexToRemove: number) => {
     if (user && user.addresses) {
@@ -133,7 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, addAddress, removeAddress, addOrder, updateOrderStatus }}>
+    <AuthContext.Provider value={{ user, login, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus }}>
       {children}
     </AuthContext.Provider>
   );
