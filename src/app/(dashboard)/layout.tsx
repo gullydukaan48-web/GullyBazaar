@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -79,7 +80,7 @@ function HeaderUserMenu() {
           <Link href="/support">Support</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>Logout</DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/">Logout</Link></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
