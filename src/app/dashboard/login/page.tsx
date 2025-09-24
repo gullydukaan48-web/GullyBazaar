@@ -30,27 +30,18 @@ export default function VendorLoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock login logic for vendor
-    if (email === 'vendor@example.com' && password === 'password123') {
-      try {
-        login('customer@example.com', 'password123'); // Using a default customer login for demo
-        toast({ title: "Login Successful", description: "Welcome to your dashboard." });
-        router.push('/dashboard');
-      } catch (error) {
-         if (error instanceof Error) {
-            toast({
-              title: "Login Failed",
-              description: error.message,
-              variant: "destructive",
-            });
-          }
-      }
-    } else {
-      toast({
-        title: "Login Failed",
-        description: "Invalid vendor credentials.",
-        variant: "destructive",
-      });
+    try {
+      login(email, password, 'vendor');
+      toast({ title: "Login Successful", description: "Welcome to your dashboard." });
+      router.push('/dashboard');
+    } catch (error) {
+        if (error instanceof Error) {
+          toast({
+            title: "Login Failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
     }
   };
 
@@ -59,7 +50,7 @@ export default function VendorLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
             <GullyDukaanLogo className="h-20 w-auto mx-auto mb-4" />
-          <CardTitle className="text-2xl">Vendor Login</CardTitle>
+          <CardTitle className="text-2xl">Dukaan Login</CardTitle>
           <CardDescription>
             Enter your credentials to access your dashboard.
           </CardDescription>

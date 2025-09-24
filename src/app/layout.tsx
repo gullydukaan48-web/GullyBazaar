@@ -23,12 +23,19 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import PublicFooter from '@/components/public-footer';
+import { useRouter } from 'next/navigation';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 function AuthArea() {
   const { user, logout } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
 
   if (!user) {
     return (
@@ -139,7 +146,7 @@ function AuthArea() {
                 <DropdownMenuSeparator />
               </>
             )}
-          <DropdownMenuItem onClick={logout}>
+          <DropdownMenuItem onClick={handleLogout}>
             <LogOut className="mr-2 h-4 w-4" />
             <span>Log out</span>
           </DropdownMenuItem>

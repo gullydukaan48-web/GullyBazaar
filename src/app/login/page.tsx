@@ -9,6 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -211,6 +212,10 @@ function LoginPortal({ userType }: { userType: 'customer' | 'vendor' }) {
         ? "Welcome back! Please enter your details to login."
         : "Welcome back! Please enter your details to access your dashboard.";
 
+    const registrationLink = userType === 'customer' ? '#' : '/dashboard/register';
+    const registrationLinkText = userType === 'customer' ? 'Sign up' : 'Register';
+
+
     return (
         <Tabs defaultValue="mobile" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
@@ -228,6 +233,12 @@ function LoginPortal({ userType }: { userType: 'customer' | 'vendor' }) {
                     <CardContent>
                         <MobileLoginForm userType={userType} />
                     </CardContent>
+                    <CardFooter className="flex justify-center text-sm">
+                        <p className="text-muted-foreground">Don't have an account?&nbsp;</p>
+                        <Link href={registrationLink} className="font-semibold text-primary hover:underline">
+                            {registrationLinkText}
+                        </Link>
+                    </CardFooter>
                 </Card>
             </TabsContent>
             <TabsContent value="email">
@@ -241,6 +252,12 @@ function LoginPortal({ userType }: { userType: 'customer' | 'vendor' }) {
                     <CardContent>
                         <EmailLoginForm userType={userType} />
                     </CardContent>
+                     <CardFooter className="flex justify-center text-sm">
+                        <p className="text-muted-foreground">Don't have an account?&nbsp;</p>
+                        <Link href={registrationLink} className="font-semibold text-primary hover:underline">
+                            {registrationLinkText}
+                        </Link>
+                    </CardFooter>
                 </Card>
             </TabsContent>
         </Tabs>
