@@ -12,7 +12,7 @@ const navItems = [
   { href: '/account', icon: User, label: 'My Account' },
   { href: '/account/orders', icon: Package, label: 'My Orders' },
   { href: '/account/addresses', icon: Map, label: 'Saved Addresses' },
-  { href: '#', icon: CreditCard, label: 'E-Gift Cards' },
+  { href: '/account/gift-cards', icon: CreditCard, label: 'E-Gift Cards' },
   { href: '/account/faq', icon: HelpCircle, label: 'FAQ\'s' },
   { href: '/account/privacy', icon: Shield, label: 'Account Privacy' },
 ];

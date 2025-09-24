@@ -59,6 +59,24 @@
       "description": "User avatar",
       "imageUrl": "https://images.unsplash.com/photo-1521146764736-56c929d59c83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc1ODU4NDcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person face"
+    },
+    {
+      "id": "11",
+      "description": "Generic Gift Card",
+      "imageUrl": "https://images.unsplash.com/photo-1612619732485-1ae018b63c55?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxnaWZ0JTIwY2FyZHxlbnwwfHx8fDE3NTg3MjYxMjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gift card"
+    },
+    {
+      "id": "12",
+      "description": "Birthday Gift Card",
+      "imageUrl": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiaXJ0aGRheSUyMGdpZnR8ZW58MHx8fHwxNzU4NjQwODM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "birthday gift"
+    },
+    {
+      "id": "13",
+      "description": "Anniversary Gift Card",
+      "imageUrl": "https://images.unsplash.com/photo-1640253620908-1c910699a22f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhbm5pdmVyc2FyeSUyMGdpZnR8ZW58MHx8fHwxNzU4NzI2MTI2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "anniversary gift"
     }
   ]
 }

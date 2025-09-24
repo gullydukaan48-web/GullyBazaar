@@ -75,7 +75,7 @@ function AuthArea() {
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="#">
+                    <Link href="/account/gift-cards">
                         <CreditCard className="mr-2 h-4 w-4" />
                         <span>E-Gift Cards</span>
                     </Link>
