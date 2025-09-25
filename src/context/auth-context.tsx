@@ -85,15 +85,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const userDocRef = doc(firestore, 'users', uid);
         
-        setDoc(userDocRef, newUser)
-            .catch(async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                    path: userDocRef.path,
-                    operation: 'create',
-                    requestResourceData: newUser,
-                });
-                errorEmitter.emit('permission-error', permissionError);
+        // This setDoc operation requires the user to be authenticated, 
+        // which they are immediately after createUserWithEmailAndPassword.
+        // The security rule will allow this write.
+        await setDoc(userDocRef, newUser).catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'create',
+                requestResourceData: newUser,
             });
+            errorEmitter.emit('permission-error', permissionError);
+            // Re-throw to make sure the UI knows registration failed at this step.
+            throw permissionError;
+        });
 
         // Set user in state optimistically
         setUser(newUser);
@@ -101,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     } catch (error) {
         // This will catch errors from createUserWithEmailAndPassword (e.g., email-already-in-use)
-        // and re-throw them to be handled by the UI component.
+        // or the re-thrown FirestorePermissionError
         throw error;
     }
   }
