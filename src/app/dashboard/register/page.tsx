@@ -20,7 +20,7 @@ import { useSettings } from '@/context/settings-context';
 import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
 import { Eye, EyeOff } from 'lucide-react';
-import type { User } from '@/lib/types';
+import type { User, Settings } from '@/lib/types';
 
 export default function DukaanRegisterPage() {
   const [ownerName, setOwnerName] = React.useState('');
@@ -41,7 +41,7 @@ export default function DukaanRegisterPage() {
     // This is a mock registration. A real app would have a backend call here.
     // We create both the settings and the user object, then log in.
 
-    const newSettings = {
+    const newSettings: Settings = {
       ...{
         storeTagline: "",
         storeDescription: "",
@@ -65,10 +65,9 @@ export default function DukaanRegisterPage() {
     setSettings(newSettings);
 
     try {
-      // Use the login function to create the user state and store it.
-      // Pass an empty password for registration context if your login function requires it,
-      // but the core logic should rely on creating the user from settings.
-      login(email, password, 'dukaan');
+      // Manually create the user and log them in
+      // This is the correct way to handle registration -> login flow
+      login(email, password, 'dukaan', newSettings);
       
       toast({ 
         title: "Registration Successful", 

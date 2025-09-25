@@ -6,7 +6,7 @@ import type { CustomerOrder, Address, Settings, User } from '@/lib/types';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, type?: 'customer' | 'dukaan') => void;
+  login: (email: string, password: string, type?: 'customer' | 'dukaan', settings?: Settings) => void;
   loginWithOtp: (phone: string, otp: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
@@ -66,28 +66,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
+  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', registrationSettings?: Settings) => {
     if (type === 'dukaan') {
-      const storedSettingsJSON = localStorage.getItem('app-settings');
-      if (storedSettingsJSON) {
-        try {
-          const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
-          if (dukaanSettings.ownerEmail === email) { // In a real app, you would also verify password
-            const dukaanUser: User = {
-              id: `duk_${dukaanSettings.ownerEmail}`,
-              name: dukaanSettings.ownerName,
-              email: dukaanSettings.ownerEmail,
-              type: 'dukaan',
-              addresses: [], 
-              orders: [],
-            };
-            updateUserInStorage(dukaanUser);
-            return;
-          }
-        } catch (e) {
-          console.error("Error parsing settings from storage during login", e);
-        }
+      // Use settings passed during registration, or get from storage for login
+      const settingsToUse = registrationSettings ?? JSON.parse(localStorage.getItem('app-settings') || 'null');
+      
+      if (settingsToUse && settingsToUse.ownerEmail === email) {
+        // In a real app, password would be verified against a hash.
+        // For this mock app, we just check if the email matches.
+        const dukaanUser: User = {
+          id: `duk_${settingsToUse.ownerEmail}`,
+          name: settingsToUse.ownerName,
+          email: settingsToUse.ownerEmail,
+          type: 'dukaan',
+          addresses: [],
+          orders: [],
+        };
+        updateUserInStorage(dukaanUser);
+        return; // Successful login
       }
+      
+      // If we got here, it's a failed login attempt
       throw new Error('Invalid Dukaan credentials.');
     }
 
