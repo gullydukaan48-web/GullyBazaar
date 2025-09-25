@@ -24,30 +24,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// --- New Unified User Management ---
-
 const USERS_STORAGE_KEY = 'gullydukaan-users';
 const ACTIVE_USER_ID_KEY = 'gullydukaan-active-user-id';
-
-// Helper to get all users from localStorage
-const getAllUsers = (): User[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const usersStr = localStorage.getItem(USERS_STORAGE_KEY);
-        // Initialize with default users if no users are in storage
-        if (!usersStr) {
-            const defaultUsers: User[] = [
-                { id: 'admin_0', name: 'Admin', email: 'admin@gullydukaan.com', type: 'admin' },
-            ];
-            saveAllUsers(defaultUsers);
-            return defaultUsers;
-        }
-        return JSON.parse(usersStr);
-    } catch (error) {
-        console.error("Failed to parse users from localStorage", error);
-        return [];
-    }
-}
 
 // Helper to save all users to localStorage
 const saveAllUsers = (users: User[]) => {
@@ -56,6 +34,28 @@ const saveAllUsers = (users: User[]) => {
         localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
     } catch (error) {
         console.error("Failed to save users to localStorage", error);
+    }
+}
+
+// Helper to get all users from localStorage.
+// This is now corrected to only initialize defaults once.
+const getAllUsers = (): User[] => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const usersStr = localStorage.getItem(USERS_STORAGE_KEY);
+        if (usersStr) {
+            return JSON.parse(usersStr);
+        } else {
+            // Only runs if no user database exists AT ALL.
+            const defaultUsers: User[] = [
+                { id: 'admin_0', name: 'Admin', email: 'admin@gullydukaan.com', type: 'admin' },
+            ];
+            saveAllUsers(defaultUsers); // Save the initial default list.
+            return defaultUsers;
+        }
+    } catch (error) {
+        console.error("Failed to parse users from localStorage", error);
+        return [];
     }
 }
 
