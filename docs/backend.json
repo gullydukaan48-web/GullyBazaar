@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "UserSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserSession",
+      "type": "object",
+      "description": "Represents a user's session, allowing consistent access across multiple devices and platforms.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity. (Relationship: User 1:N UserSession)"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Unique session identifier, potentially a JWT or similar token."
+        },
+        "deviceInfo": {
+          "type": "string",
+          "description": "Information about the device used for the session (e.g., platform, browser, OS)."
+        },
+        "loginTime": {
+          "type": "string",
+          "description": "Timestamp of when the session was initiated.",
+          "format": "date-time"
+        },
+        "lastActiveTime": {
+          "type": "string",
+          "description": "Timestamp of the last activity performed within the session.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "IP address of the device used for the session."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location information (e.g., city, country) of the device used for the session."
+        },
+        "sessionStatus": {
+          "type": "string",
+          "description": "Current status of the session (e.g., active, idle, expired)."
+        },
+        "refreshToken": {
+          "type": "string",
+          "description": "Refresh token associated with the session, used for extending session validity."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "sessionId",
+        "deviceInfo",
+        "loginTime",
+        "lastActiveTime",
+        "ipAddress",
+        "location",
+        "sessionStatus",
+        "refreshToken"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/sessions/{sessionId}",
+        "definition": {
+          "entityName": "UserSession",
+          "schema": {
+            "$ref": "#/backend/entities/UserSession"
+          },
+          "description": "Represents a user's active session. Nested under the user's document for clear ownership and simplified security rules. Includes 'userId' from parent path for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for the user session."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "To address the user's need for consistent data access across multiple platforms, the key is to ensure each session is uniquely identifiable and linked to the user. This design focuses on the `UserSession` entity and leverages path-based ownership for optimal security and efficiency. The structure prioritizes Authorization Independence and QAPs.\n\n**Authorization Independence:** The `UserSession` documents are stored under the user's document (`/users/{userId}/sessions/{sessionId}`). This means access control can be directly enforced based on the authenticated user (`request.auth.uid`). No `get()` calls are needed to verify ownership, as the path itself enforces the relationship between the user and their sessions.\n\n**QAPs (Rules are not Filters):** Because the sessions are stored under the user's document, listing sessions is inherently limited to the sessions owned by that user. This avoids the need for complex filtering in security rules, enabling secure `list` operations without exposing other users' session data. Segregation is achieved by ensuring session data is directly nested under the user to which it belongs, preventing the mixing of session data with differing access needs.\n\nThis approach will facilitate consistent access for the GullyDukaan app across all formats (web, mobile) since each valid session can be looked up and authenticated with the same context."
+  }
+}
