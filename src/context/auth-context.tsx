@@ -68,36 +68,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
-    // Dukaan Login Logic
     if (type === 'dukaan') {
-        const settingsStr = localStorage.getItem('app-settings');
-        if (!settingsStr) {
-            throw new Error('No Dukaan registered. Please register first.');
+      const settingsStr = localStorage.getItem('app-settings');
+      if (!settingsStr) {
+        throw new Error('No Dukaan registered. Please register first.');
+      }
+      try {
+        const settings = JSON.parse(settingsStr) as Settings;
+        if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
+          // Credentials correct. Create the user object for the session.
+          const dukaanUser: User = {
+            id: `duk_${settings.ownerEmail}`,
+            name: settings.ownerName,
+            email: settings.ownerEmail,
+            type: 'dukaan',
+            addresses: [],
+            orders: [],
+          };
+          updateUserInStorage(dukaanUser);
+          return;
         }
-
-        try {
-            const settings = JSON.parse(settingsStr) as Settings;
-            // Mock password check, just validate email
-            if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
-                // Credentials are correct. Now ensure a session exists or create one.
-                const dukaanUser: User = {
-                    id: `duk_${settings.ownerEmail}`,
-                    name: settings.ownerName,
-                    email: settings.ownerEmail,
-                    type: 'dukaan',
-                    addresses: [], // Dukaan users don't have shipping addresses
-                    orders: [], // Dukaan users don't place orders
-                };
-                updateUserInStorage(dukaanUser);
-                return; // Successful login
-            }
-        } catch (error) {
-            console.error("Failed to parse settings for Dukaan login", error);
-            throw new Error('An error occurred during login. Please try again.');
-        }
-        
-        // If we reach here, credentials did not match.
-        throw new Error('Invalid Dukaan credentials.');
+      } catch (error) {
+        console.error("Failed to parse settings for Dukaan login", error);
+        throw new Error('An error occurred during login. Please try again.');
+      }
+      // If we reach here, credentials did not match.
+      throw new Error('Invalid Dukaan credentials.');
     }
 
     // Customer login
