@@ -66,6 +66,8 @@ export default function DukaanRegisterPage() {
 
     try {
       // Use the login function to create the user state and store it.
+      // Pass an empty password for registration context if your login function requires it,
+      // but the core logic should rely on creating the user from settings.
       login(email, password, 'dukaan');
       
       toast({ 

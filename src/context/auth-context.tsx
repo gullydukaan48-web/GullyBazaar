@@ -67,15 +67,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
-    // This is a mock login function.
-
     if (type === 'dukaan') {
       const storedSettingsJSON = localStorage.getItem('app-settings');
       if (storedSettingsJSON) {
         try {
           const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
-          // In a real app, you would also verify the password against a hash.
-          if (dukaanSettings.ownerEmail === email) {
+          if (dukaanSettings.ownerEmail === email) { // In a real app, you would also verify password
             const dukaanUser: User = {
               id: `duk_${dukaanSettings.ownerEmail}`,
               name: dukaanSettings.ownerName,
@@ -85,20 +82,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               orders: [],
             };
             updateUserInStorage(dukaanUser);
-            return; // Successful login
+            return;
           }
         } catch (e) {
           console.error("Error parsing settings from storage during login", e);
         }
       }
-      // If no settings match or settings are not present, it's an invalid login attempt.
       throw new Error('Invalid Dukaan credentials.');
     }
 
     // Customer login
     if (email === 'customer@example.com' && password === 'password123') {
       const storedUser = localStorage.getItem('gullydukaan-user');
-      // Check if the stored user is a customer before logging in
       if (storedUser) {
           try {
               const parsedUser = JSON.parse(storedUser);
@@ -110,7 +105,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
              console.error("Error parsing stored user", e);
           }
       }
-      // If no suitable user in storage, use sample customer
       updateUserInStorage(sampleUser);
     } else {
       throw new Error('Invalid email or password.');
