@@ -34,7 +34,15 @@ const getAllUsers = (): User[] => {
     if (typeof window === 'undefined') return [];
     try {
         const usersStr = localStorage.getItem(USERS_STORAGE_KEY);
-        return usersStr ? JSON.parse(usersStr) : [];
+        // Initialize with default users if no users are in storage
+        if (!usersStr) {
+            const defaultUsers: User[] = [
+                { id: 'admin_0', name: 'Admin', email: 'admin@gullydukaan.com', type: 'admin' },
+            ];
+            saveAllUsers(defaultUsers);
+            return defaultUsers;
+        }
+        return JSON.parse(usersStr);
     } catch (error) {
         console.error("Failed to parse users from localStorage", error);
         return [];
@@ -140,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return foundUser;
     }
 
-    throw new Error('Invalid credentials. Please check your email and user type.');
+    throw new Error('No user of this type found. Please register first.');
   };
 
 

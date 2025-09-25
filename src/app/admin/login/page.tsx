@@ -21,7 +21,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = React.useState('admin@gullydukaan.com');
-  const [password, setPassword] = React.useState('password123'); // Demo password
+  const [password, setPassword] = React.useState('password'); // Demo password
   const [showPassword, setShowPassword] = React.useState(false);
   const { toast } = useToast();
   const router = useRouter();
