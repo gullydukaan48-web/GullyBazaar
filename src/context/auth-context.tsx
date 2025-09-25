@@ -68,19 +68,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
     if (type === 'dukaan') {
-      const storedUser = localStorage.getItem('gullydukaan-user');
-      if (storedUser) {
-        try {
-          const parsedUser = JSON.parse(storedUser);
-          if (parsedUser.type === 'dukaan' && parsedUser.email.toLowerCase() === email.toLowerCase()) {
-            updateUserInStorage(parsedUser);
-            return;
-          }
-        } catch (e) {
-          console.error("Error parsing stored user for dukaan", e);
-        }
-      }
-
       const settingsStr = localStorage.getItem('app-settings');
       if (settingsStr) {
         const settings = JSON.parse(settingsStr) as Settings;
