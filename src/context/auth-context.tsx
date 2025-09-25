@@ -12,7 +12,7 @@ import {
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 
@@ -26,7 +26,7 @@ interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (details: Omit<User, 'id'>, password: string) => Promise<User | undefined>;
+  register: (details: Omit<User, 'id'>, password: string) => Promise<FirebaseUser | undefined>;
   logout: () => Promise<void>;
   addAddress: (address: Address) => Promise<void>;
   updateAddress: (index: number, address: Address) => Promise<void>;
@@ -45,6 +45,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // This function will be responsible for creating the user profile document in Firestore
+  const createUserProfile = async (fbUser: FirebaseUser, additionalDetails: Omit<User, 'id' | 'addresses' | 'orders'>) => {
+    if (!firestore) return;
+    const userDocRef = doc(firestore, 'users', fbUser.uid);
+    const newUser: User = {
+        id: fbUser.uid,
+        ...additionalDetails,
+        email: fbUser.email || additionalDetails.email, // Ensure email from auth is used
+        addresses: [],
+        orders: [],
+    };
+
+    try {
+        await setDoc(userDocRef, newUser);
+        setUser(newUser); // Set the local user state
+    } catch (serverError) {
+        const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: newUser,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw permissionError; // Re-throw to signal failure
+    }
+  }
+
   useEffect(() => {
     if (!auth || !firestore) return;
 
@@ -57,7 +83,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (userDoc.exists()) {
                 setUser({ id: userDoc.id, ...userDoc.data() } as User);
             } else {
-                setUser(null); // Should not happen if registration is correct
+                // User is authenticated, but no profile exists.
+                // This can happen briefly after registration.
+                // We will let the register function handle profile creation.
+                console.log("User authenticated but profile document not found. It might be in the process of being created.");
             }
         } else {
             setFirebaseUser(null);
@@ -69,43 +98,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  const register = async (details: Omit<User, 'id'>, password: string): Promise<User | undefined> => {
+  const register = async (details: Omit<User, 'id'>, password: string): Promise<FirebaseUser | undefined> => {
     if (!auth || !firestore) throw new Error("Firebase not initialized");
     
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, details.email, password);
-        const { uid } = userCredential.user;
+        const fbUser = userCredential.user;
 
-        const newUser: User = {
-            id: uid,
-            ...details,
-            addresses: [],
-            orders: [],
-        };
+        // Create profile after successful auth creation
+        await createUserProfile(fbUser, details);
 
-        const userDocRef = doc(firestore, 'users', uid);
-        
-        // This setDoc operation requires the user to be authenticated, 
-        // which they are immediately after createUserWithEmailAndPassword.
-        // The security rule will allow this write.
-        await setDoc(userDocRef, newUser).catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: userDocRef.path,
-                operation: 'create',
-                requestResourceData: newUser,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            // Re-throw to make sure the UI knows registration failed at this step.
-            throw permissionError;
-        });
-
-        // Set user in state optimistically
-        setUser(newUser);
-        return newUser;
+        return fbUser;
 
     } catch (error) {
         // This will catch errors from createUserWithEmailAndPassword (e.g., email-already-in-use)
         // or the re-thrown FirestorePermissionError
+        console.error("Registration Error:", error);
         throw error;
     }
   }
