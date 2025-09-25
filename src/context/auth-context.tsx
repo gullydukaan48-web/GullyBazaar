@@ -72,24 +72,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const settingsStr = localStorage.getItem('app-settings');
       if (settingsStr) {
         const settings = JSON.parse(settingsStr) as Settings;
+        // Mock password check, just validate email
         if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
-          // Password check is mocked, so we just check email.
-          // Now, create the user object from settings, which is the source of truth.
           const dukaanUser: User = {
             id: `duk_${settings.ownerEmail}`,
             name: settings.ownerName,
             email: settings.ownerEmail,
             type: 'dukaan',
-            addresses: [], // Dukaans don't have shipping addresses
-            orders: [],    // Dukaans don't place orders
+            addresses: [],
+            orders: [],
           };
-          // This will create the session on a new device.
           updateUserInStorage(dukaanUser);
           return; // Successful login
         }
       }
-      
-      // If we got here, it's a failed login attempt because no matching settings were found.
+      // If we reach here, it's a failed login attempt
       throw new Error('Invalid Dukaan credentials.');
     }
 
@@ -99,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (storedUser) {
           try {
               const parsedUser = JSON.parse(storedUser);
+              // Ensure we don't accidentally log in a dukaan user as a customer
               if (parsedUser.type === 'customer' || !parsedUser.type) {
                  updateUserInStorage(parsedUser);
                  return;
@@ -107,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
              console.error("Error parsing stored user", e);
           }
       }
+      // If no valid stored user, use the sample
       updateUserInStorage(sampleUser);
     } else {
       throw new Error('Invalid email or password.');
@@ -224,3 +223,5 @@ export function useAuth() {
   }
   return context;
 }
+
+    
