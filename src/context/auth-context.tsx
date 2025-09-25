@@ -2,7 +2,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { CustomerOrder, Address, Settings, User } from '@/lib/types';
+import type { CustomerOrder, Address, User } from '@/lib/types';
+import type { Settings } from '@/context/settings-context';
 
 interface AuthContextType {
   user: User | null;
@@ -72,21 +73,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (settingsStr) {
         const settings = JSON.parse(settingsStr) as Settings;
         if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
-          // Password check is mocked
+          // Password check is mocked, so we just check email.
+          // Now, create the user object from settings, which is the source of truth.
           const dukaanUser: User = {
             id: `duk_${settings.ownerEmail}`,
             name: settings.ownerName,
             email: settings.ownerEmail,
             type: 'dukaan',
-            addresses: [],
-            orders: [],
+            addresses: [], // Dukaans don't have shipping addresses
+            orders: [],    // Dukaans don't place orders
           };
+          // This will create the session on a new device.
           updateUserInStorage(dukaanUser);
           return; // Successful login
         }
       }
       
-      // If we got here, it's a failed login attempt
+      // If we got here, it's a failed login attempt because no matching settings were found.
       throw new Error('Invalid Dukaan credentials.');
     }
 
@@ -113,9 +116,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithOtp = (phone: string, otp: string) => {
     if (otp.length === 6) {
       const storedUser = localStorage.getItem('gullydukaan-user');
-      let userToLogin: User | null = storedUser ? JSON.parse(storedUser) : null;
+      let userToLogin: User | null = null;
+      if (storedUser) {
+        try {
+          const parsedUser = JSON.parse(storedUser) as User;
+          if(parsedUser.phone === phone) {
+            userToLogin = parsedUser;
+          }
+        } catch (e) {
+          console.error("Error parsing stored user", e);
+        }
+      }
 
-      if (userToLogin && userToLogin.phone === phone && userToLogin.type === 'customer') {
+      if (userToLogin) {
         updateUserInStorage(userToLogin);
       } else {
         const newUser: User = {
