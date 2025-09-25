@@ -6,7 +6,7 @@ import type { CustomerOrder, Address, Settings, User } from '@/lib/types';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, type?: 'customer' | 'dukaan', settings?: Settings) => void;
+  login: (email: string, password: string, type?: 'customer' | 'dukaan') => void;
   loginWithOtp: (phone: string, otp: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
@@ -66,24 +66,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', registrationSettings?: Settings) => {
+  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
     if (type === 'dukaan') {
-      // Use settings passed during registration, or get from storage for login
-      const settingsToUse = registrationSettings ?? JSON.parse(localStorage.getItem('app-settings') || 'null');
-      
-      if (settingsToUse && settingsToUse.ownerEmail === email) {
-        // In a real app, password would be verified against a hash.
-        // For this mock app, we just check if the email matches.
-        const dukaanUser: User = {
-          id: `duk_${settingsToUse.ownerEmail}`,
-          name: settingsToUse.ownerName,
-          email: settingsToUse.ownerEmail,
-          type: 'dukaan',
-          addresses: [],
-          orders: [],
-        };
-        updateUserInStorage(dukaanUser);
-        return; // Successful login
+      const settingsStr = localStorage.getItem('app-settings');
+      if (settingsStr) {
+        const settings = JSON.parse(settingsStr) as Settings;
+        if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
+          // Password check is mocked
+          const dukaanUser: User = {
+            id: `duk_${settings.ownerEmail}`,
+            name: settings.ownerName,
+            email: settings.ownerEmail,
+            type: 'dukaan',
+            addresses: [],
+            orders: [],
+          };
+          updateUserInStorage(dukaanUser);
+          return; // Successful login
+        }
       }
       
       // If we got here, it's a failed login attempt

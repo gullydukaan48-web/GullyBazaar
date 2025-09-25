@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -62,12 +61,26 @@ export default function DukaanRegisterPage() {
       ownerEmail: email,
       ownerPhone: phone,
     };
+    
+    // Save settings to local storage
+    localStorage.setItem('app-settings', JSON.stringify(newSettings));
     setSettings(newSettings);
 
+    const dukaanUser: User = {
+        id: `duk_${email}`,
+        name: ownerName,
+        email: email,
+        type: 'dukaan',
+        addresses: [],
+        orders: [],
+    };
+    
+    // Create the user session in local storage
+    localStorage.setItem('gullydukaan-user', JSON.stringify(dukaanUser));
+
+    // Now call login, which will pick up the newly created user session
     try {
-      // Manually create the user and log them in
-      // This is the correct way to handle registration -> login flow
-      login(email, password, 'dukaan', newSettings);
+      login(email, password, 'dukaan');
       
       toast({ 
         title: "Registration Successful", 
