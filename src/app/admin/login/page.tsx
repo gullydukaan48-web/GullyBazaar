@@ -17,20 +17,25 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = React.useState('admin@gullydukaan.com');
   const [password, setPassword] = React.useState('password'); // Demo password
   const [showPassword, setShowPassword] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { login } = useAuth();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     try {
-      login(email, password, 'admin');
+      const user = await login(email, password);
+       if (user.type !== 'admin') {
+        throw new Error(`This login is for administrators only.`);
+      }
       toast({ title: "Login Successful", description: "Welcome to the Admin Dashboard." });
       router.push('/admin');
     } catch (error) {
@@ -41,6 +46,8 @@ export default function AdminLoginPage() {
             variant: "destructive",
           });
         }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -68,6 +75,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
               </div>
               <div className="grid gap-2 relative">
@@ -78,6 +86,7 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
                 <Button
                     type="button"
@@ -85,11 +94,13 @@ export default function AdminLoginPage() {
                     size="icon"
                     className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
                     onClick={() => setShowPassword(prev => !prev)}
+                    disabled={isLoading}
                 >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Login
               </Button>
             </div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -17,8 +18,8 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
-import type { User } from '@/context/auth-context';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import type { User } from '@/lib/types';
 
 export default function DukaanRegisterPage() {
   const [ownerName, setOwnerName] = React.useState('');
@@ -27,16 +28,18 @@ export default function DukaanRegisterPage() {
   const [phone, setPhone] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
   
   const { toast } = useToast();
   const router = useRouter();
   const { register } = useAuth();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     
     try {
-        const newUserDetails: Omit<User, 'id' | 'addresses' | 'orders'> = {
+        const newUserDetails: Omit<User, 'id'> = {
             name: ownerName,
             email,
             phone,
@@ -44,7 +47,7 @@ export default function DukaanRegisterPage() {
             storeName,
         };
 
-        register(newUserDetails);
+        await register(newUserDetails, password);
         
         toast({ 
             title: "Registration Successful", 
@@ -61,6 +64,8 @@ export default function DukaanRegisterPage() {
             variant: "destructive",
         });
       }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -82,21 +87,21 @@ export default function DukaanRegisterPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="ownerName">Your Name</Label>
-                    <Input id="ownerName" placeholder="e.g., John Doe" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+                    <Input id="ownerName" placeholder="e.g., John Doe" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required disabled={isLoading} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="storeName">Store Name</Label>
-                    <Input id="storeName" placeholder="e.g., John's General Store" value={storeName} onChange={(e) => setStoreName(e.target.value)} required />
+                    <Input id="storeName" placeholder="e.g., John's General Store" value={storeName} onChange={(e) => setStoreName(e.target.value)} required disabled={isLoading} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="email">Contact Email</Label>
-                    <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="phone">Contact Phone</Label>
-                    <Input id="phone" type="tel" placeholder="10-digit mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                    <Input id="phone" type="tel" placeholder="10-digit mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} required disabled={isLoading} />
                 </div>
               </div>
               <div className="grid gap-2 relative">
@@ -107,6 +112,7 @@ export default function DukaanRegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
                 <Button
                     type="button"
@@ -114,11 +120,13 @@ export default function DukaanRegisterPage() {
                     size="icon"
                     className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
                     onClick={() => setShowPassword(prev => !prev)}
+                    disabled={isLoading}
                 >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create Partner Account
               </Button>
             </div>

@@ -1,97 +1,81 @@
+
 {
   "entities": {
-    "UserSession": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserSession",
+    "User": {
+      "title": "User",
+      "description": "Represents a user of the application.",
       "type": "object",
-      "description": "Represents a user's session, allowing consistent access across multiple devices and platforms.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the UserSession entity."
+          "description": "The user's unique ID from Firebase Auth."
         },
-        "userId": {
+        "name": {
           "type": "string",
-          "description": "Reference to the User entity. (Relationship: User 1:N UserSession)"
+          "description": "The user's display name."
         },
-        "sessionId": {
+        "email": {
           "type": "string",
-          "description": "Unique session identifier, potentially a JWT or similar token."
+          "format": "email",
+          "description": "The user's email address."
         },
-        "deviceInfo": {
+        "phone": {
           "type": "string",
-          "description": "Information about the device used for the session (e.g., platform, browser, OS)."
+          "description": "The user's phone number."
         },
-        "loginTime": {
+        "type": {
           "type": "string",
-          "description": "Timestamp of when the session was initiated.",
-          "format": "date-time"
+          "enum": ["customer", "dukaan", "delivery", "admin"],
+          "description": "The type of user."
         },
-        "lastActiveTime": {
-          "type": "string",
-          "description": "Timestamp of the last activity performed within the session.",
-          "format": "date-time"
+        "storeName": {
+            "type": "string",
+            "description": "The name of the store for 'dukaan' type users."
         },
-        "ipAddress": {
-          "type": "string",
-          "description": "IP address of the device used for the session."
+        "vehicleType": {
+            "type": "string",
+            "enum": ["bike", "scooter", "bicycle"],
+            "description": "The vehicle type for 'delivery' type users."
         },
-        "location": {
-          "type": "string",
-          "description": "Location information (e.g., city, country) of the device used for the session."
+        "licensePlate": {
+            "type": "string",
+            "description": "The license plate for 'delivery' type users."
         },
-        "sessionStatus": {
-          "type": "string",
-          "description": "Current status of the session (e.g., active, idle, expired)."
+        "addresses": {
+            "type": "array",
+            "description": "A list of saved addresses for the user."
         },
-        "refreshToken": {
-          "type": "string",
-          "description": "Refresh token associated with the session, used for extending session validity."
+        "orders": {
+            "type": "array",
+            "description": "A list of orders placed by the user."
         }
       },
-      "required": [
-        "id",
-        "userId",
-        "sessionId",
-        "deviceInfo",
-        "loginTime",
-        "lastActiveTime",
-        "ipAddress",
-        "location",
-        "sessionStatus",
-        "refreshToken"
-      ]
+      "required": ["id", "name", "email", "type"]
     }
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/sessions/{sessionId}",
+        "path": "/users/{userId}",
         "definition": {
-          "entityName": "UserSession",
+          "entityName": "User",
           "schema": {
-            "$ref": "#/backend/entities/UserSession"
+            "$ref": "#/entities/User"
           },
-          "description": "Represents a user's active session. Nested under the user's document for clear ownership and simplified security rules. Includes 'userId' from parent path for authorization independence.",
+          "description": "Stores public profile information for each user.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "sessionId",
-              "description": "The unique identifier for the user session."
+              "description": "The unique ID of the user, matching the Firebase Auth UID."
             }
           ]
         }
       }
-    ],
-    "reasoning": "To address the user's need for consistent data access across multiple platforms, the key is to ensure each session is uniquely identifiable and linked to the user. This design focuses on the `UserSession` entity and leverages path-based ownership for optimal security and efficiency. The structure prioritizes Authorization Independence and QAPs.\n\n**Authorization Independence:** The `UserSession` documents are stored under the user's document (`/users/{userId}/sessions/{sessionId}`). This means access control can be directly enforced based on the authenticated user (`request.auth.uid`). No `get()` calls are needed to verify ownership, as the path itself enforces the relationship between the user and their sessions.\n\n**QAPs (Rules are not Filters):** Because the sessions are stored under the user's document, listing sessions is inherently limited to the sessions owned by that user. This avoids the need for complex filtering in security rules, enabling secure `list` operations without exposing other users' session data. Segregation is achieved by ensuring session data is directly nested under the user to which it belongs, preventing the mixing of session data with differing access needs.\n\nThis approach will facilitate consistent access for the GullyDukaan app across all formats (web, mobile) since each valid session can be looked up and authenticated with the same context."
+    ]
   }
 }

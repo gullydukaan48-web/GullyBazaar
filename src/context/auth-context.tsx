@@ -3,6 +3,16 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { CustomerOrder, Address, User } from '@/lib/types';
+import { useFirebase } from '@/firebase/provider';
+import { 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    signOut,
+    onAuthStateChanged,
+    type Auth,
+    type User as FirebaseUser
+} from 'firebase/auth';
+import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 
 export type UserType = 'customer' | 'dukaan' | 'delivery' | 'admin';
 
@@ -11,212 +21,156 @@ export type { User };
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, type: UserType) => User;
-  register: (details: Omit<User, 'id' | 'addresses' | 'orders'>) => User;
-  logout: () => void;
-  addAddress: (address: Address) => void;
-  updateAddress: (index: number, address: Address) => void;
-  removeAddress: (index: number) => void;
-  addOrder: (order: CustomerOrder) => void;
-  updateOrderStatus: (orderId: string, status: CustomerOrder['status']) => void;
-  updateUser: (details: Partial<User>) => void;
+  firebaseUser: FirebaseUser | null;
+  isLoading: boolean;
+  login: (email: string, password: string) => Promise<User>;
+  register: (details: Omit<User, 'id'>, password: string) => Promise<User>;
+  logout: () => Promise<void>;
+  addAddress: (address: Address) => Promise<void>;
+  updateAddress: (index: number, address: Address) => Promise<void>;
+  removeAddress: (index: number) => Promise<void>;
+  addOrder: (order: CustomerOrder) => Promise<void>;
+  updateOrderStatus: (orderId: string, status: CustomerOrder['status']) => Promise<void>;
+  updateUser: (details: Partial<User>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const USERS_STORAGE_KEY = 'gullydukaan-users';
-const ACTIVE_USER_ID_KEY = 'gullydukaan-active-user-id';
-
-// Helper to save all users to localStorage
-const saveAllUsers = (users: User[]) => {
-    if (typeof window === 'undefined') return;
-    try {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-    } catch (error) {
-        console.error("Failed to save users to localStorage", error);
-    }
-}
-
-// Helper to get all users from localStorage.
-// This is now corrected to only initialize defaults once.
-const getAllUsers = (): User[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const usersStr = localStorage.getItem(USERS_STORAGE_KEY);
-        if (usersStr) {
-            return JSON.parse(usersStr);
-        } else {
-            // Only runs if no user database exists AT ALL.
-            const defaultUsers: User[] = [
-                { id: 'admin_0', name: 'Admin', email: 'admin@gullydukaan.com', type: 'admin' },
-            ];
-            saveAllUsers(defaultUsers); // Save the initial default list.
-            return defaultUsers;
-        }
-    } catch (error) {
-        console.error("Failed to parse users from localStorage", error);
-        return [];
-    }
-}
-
-// Helper to update a single user in the list
-const updateUserInStorage = (updatedUser: User) => {
-    const users = getAllUsers();
-    const userIndex = users.findIndex(u => u.id === updatedUser.id);
-    if (userIndex > -1) {
-        users[userIndex] = updatedUser;
-    } else {
-        users.push(updatedUser);
-    }
-    saveAllUsers(users);
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { auth, firestore } = useFirebase();
   const [user, setUser] = useState<User | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // On initial load, find the active user from storage
-    if (typeof window !== 'undefined') {
-      try {
-        const activeUserId = localStorage.getItem(ACTIVE_USER_ID_KEY);
-        if (activeUserId) {
-          const users = getAllUsers();
-          const activeUser = users.find(u => u.id === activeUserId);
-          if (activeUser) {
-            setUser(activeUser);
-          } else {
-            // Clean up if active user ID is invalid
-            localStorage.removeItem(ACTIVE_USER_ID_KEY);
-          }
-        }
-      } catch (error) {
-        console.error("Failed to load active user from localStorage", error);
-      }
-    }
-  }, []);
+    if (!auth || !firestore) return;
 
-  const setActiveUser = (activeUser: User | null) => {
-      setUser(activeUser);
-      if (typeof window !== 'undefined') {
-        if (activeUser) {
-            // Update the user's data in the main list
-            updateUserInStorage(activeUser);
-            // Set the active user ID
-            localStorage.setItem(ACTIVE_USER_ID_KEY, activeUser.id);
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+        setIsLoading(true);
+        if (fbUser) {
+            setFirebaseUser(fbUser);
+            const userDocRef = doc(firestore, 'users', fbUser.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+                setUser({ id: userDoc.id, ...userDoc.data() } as User);
+            } else {
+                setUser(null); // Should not happen if registration is correct
+            }
         } else {
-            // Clear the active user ID on logout
-            localStorage.removeItem(ACTIVE_USER_ID_KEY);
+            setFirebaseUser(null);
+            setUser(null);
         }
-      }
-  }
+        setIsLoading(false);
+    });
 
-  const register = (details: Omit<User, 'id' | 'addresses' | 'orders'>): User => {
-    const allUsers = getAllUsers();
-    const existingUser = allUsers.find(
-        u => u.email.toLowerCase() === details.email.toLowerCase()
-    );
+    return () => unsubscribe();
+  }, [auth, firestore]);
 
-    if (existingUser) {
-        throw new Error(`A user with this email already exists.`);
-    }
+  const register = async (details: Omit<User, 'id'>, password: string): Promise<User> => {
+    if (!auth || !firestore) throw new Error("Firebase not initialized");
+
+    const userCredential = await createUserWithEmailAndPassword(auth, details.email, password);
+    const { uid } = userCredential.user;
 
     const newUser: User = {
-        id: `${details.type}_${Date.now()}`,
+        id: uid,
         ...details,
         addresses: [],
         orders: [],
     };
 
-    const updatedUsers = [...allUsers, newUser];
-    saveAllUsers(updatedUsers);
-    
-    setActiveUser(newUser);
+    const userDocRef = doc(firestore, 'users', uid);
+    await setDoc(userDocRef, newUser);
+    setUser(newUser);
     return newUser;
   }
 
-  const login = (email: string, password: string, type: UserType): User => {
-    // This is a mock authentication system. In a real app, you'd call an API.
-    const allUsers = getAllUsers();
+  const login = async (email: string, password: string): Promise<User> => {
+    if (!auth || !firestore) throw new Error("Firebase not initialized");
     
-    const foundUser = allUsers.find(
-        u => u.email.toLowerCase() === email.toLowerCase() && u.type === type
-    );
-    
-    if (foundUser) {
-        // In a real app, you would validate the password here.
-        setActiveUser(foundUser);
-        return foundUser;
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const { uid } = userCredential.user;
+
+    const userDocRef = doc(firestore, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (userDoc.exists()) {
+        const userData = { id: userDoc.id, ...userDoc.data() } as User;
+        setUser(userData);
+        return userData;
     }
 
-    throw new Error('No user of this type found. Please register first.');
+    throw new Error('User data not found in Firestore.');
   };
 
-
-  const logout = () => {
-    setActiveUser(null);
+  const logout = async () => {
+    if (!auth) throw new Error("Firebase not initialized");
+    await signOut(auth);
+    setUser(null);
   };
 
-  const addAddress = (address: Address) => {
-      if (user) {
-          const updatedUser = {
-              ...user,
-              addresses: [...(user.addresses || []), address]
-          };
-          setActiveUser(updatedUser);
+  const addAddress = async (address: Address) => {
+      if (user && firestore) {
+          const updatedAddresses = [...(user.addresses || []), address];
+          const userDocRef = doc(firestore, 'users', user.id);
+          await updateDoc(userDocRef, { addresses: updatedAddresses });
+          setUser({ ...user, addresses: updatedAddresses });
       }
   }
   
-  const updateAddress = (indexToUpdate: number, updatedAddress: Address) => {
-    if (user && user.addresses) {
+  const updateAddress = async (indexToUpdate: number, updatedAddress: Address) => {
+    if (user && user.addresses && firestore) {
       const updatedAddresses = user.addresses.map((addr, index) =>
         index === indexToUpdate ? updatedAddress : addr
       );
-      const updatedUser = { ...user, addresses: updatedAddresses };
-      setActiveUser(updatedUser);
+      const userDocRef = doc(firestore, 'users', user.id);
+      await updateDoc(userDocRef, { addresses: updatedAddresses });
+      setUser({ ...user, addresses: updatedAddresses });
     }
   };
 
-
-  const removeAddress = (indexToRemove: number) => {
-    if (user && user.addresses) {
-        const updatedUser = {
-            ...user,
-            addresses: user.addresses.filter((_, index) => index !== indexToRemove)
-        };
-        setActiveUser(updatedUser);
+  const removeAddress = async (indexToRemove: number) => {
+    if (user && user.addresses && firestore) {
+        const updatedAddresses = user.addresses.filter((_, index) => index !== indexToRemove);
+        const userDocRef = doc(firestore, 'users', user.id);
+        await updateDoc(userDocRef, { addresses: updatedAddresses });
+        setUser({ ...user, addresses: updatedAddresses });
     }
   };
 
-  const addOrder = (order: CustomerOrder) => {
-    if (user) {
-        const updatedUser = {
-            ...user,
-            orders: [order, ...(user.orders || [])]
-        };
-        setActiveUser(updatedUser);
+  const addOrder = async (order: CustomerOrder) => {
+    if (user && firestore) {
+        const updatedOrders = [order, ...(user.orders || [])];
+        const userDocRef = doc(firestore, 'users', user.id);
+        await updateDoc(userDocRef, { orders: updatedOrders });
+        setUser({ ...user, orders: updatedOrders });
     }
   }
 
-  const updateOrderStatus = (orderId: string, status: CustomerOrder['status']) => {
-    if (user && user.orders) {
+  const updateOrderStatus = async (orderId: string, status: CustomerOrder['status']) => {
+    if (user && user.orders && firestore) {
       const updatedOrders = user.orders.map(order => 
         order.id === orderId ? { ...order, status: status } : order
       );
-      const updatedUser = { ...user, orders: updatedOrders };
-      setActiveUser(updatedUser);
+      const userDocRef = doc(firestore, 'users', user.id);
+      await updateDoc(userDocRef, { orders: updatedOrders });
+      setUser({ ...user, orders: updatedOrders });
     }
   };
   
-  const updateUser = (details: Partial<User>) => {
-    if (user) {
+  const updateUser = async (details: Partial<User>) => {
+    if (user && firestore) {
         const updatedUser = { ...user, ...details };
-        setActiveUser(updatedUser);
+        const userDocRef = doc(firestore, 'users', user.id);
+        await updateDoc(userDocRef, details);
+        setUser(updatedUser);
     }
   }
 
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
+    <AuthContext.Provider value={{ user, firebaseUser, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

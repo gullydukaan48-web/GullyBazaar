@@ -17,21 +17,29 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 function LoginForm({ userType }: { userType: UserType }) {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
   const { login } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     try {
-      const user = login(email, password, userType);
+      const user = await login(email, password);
+      
+      // Additional check for type mismatch after successful Firebase login
+      if (user.type !== userType) {
+        throw new Error(`You are logged in, but not as a ${userType}. Please check the account type.`);
+      }
+
       toast({ title: "Login Successful", description: `Welcome back, ${user.name}!` });
       
       switch(user.type) {
@@ -57,6 +65,8 @@ function LoginForm({ userType }: { userType: UserType }) {
           variant: "destructive",
         });
       }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -101,6 +111,7 @@ function LoginForm({ userType }: { userType: UserType }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={isLoading}
               />
             </div>
             <div className="grid gap-2 relative">
@@ -120,6 +131,7 @@ function LoginForm({ userType }: { userType: UserType }) {
                 placeholder='••••••••'
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                disabled={isLoading}
               />
               <Button
                   type="button"
@@ -127,11 +139,13 @@ function LoginForm({ userType }: { userType: UserType }) {
                   size="icon"
                   className="absolute right-1 top-8 h-7 w-7 text-muted-foreground"
                   onClick={() => setShowPassword(prev => !prev)}
+                  disabled={isLoading}
               >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Login
             </Button>
           </div>

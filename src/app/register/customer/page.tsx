@@ -18,8 +18,8 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
-import type { User } from '@/context/auth-context';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import type { User } from '@/lib/types';
 
 export default function CustomerRegisterPage() {
   const [name, setName] = React.useState('');
@@ -27,23 +27,25 @@ export default function CustomerRegisterPage() {
   const [phone, setPhone] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
   
   const { toast } = useToast();
   const router = useRouter();
   const { register } = useAuth();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     
     try {
-        const newUserDetails: Omit<User, 'id' | 'addresses' | 'orders'> = {
+        const newUserDetails: Omit<User, 'id'> = {
             name,
             email,
             phone,
             type: 'customer',
         };
 
-        register(newUserDetails);
+        await register(newUserDetails, password);
         
         toast({ 
             title: "Registration Successful", 
@@ -60,6 +62,8 @@ export default function CustomerRegisterPage() {
             variant: "destructive",
         });
       }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -86,6 +90,7 @@ export default function CustomerRegisterPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
               </div>
               <div className="grid gap-2">
@@ -97,6 +102,7 @@ export default function CustomerRegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
               </div>
                <div className="grid gap-2">
@@ -108,6 +114,7 @@ export default function CustomerRegisterPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
               </div>
               <div className="grid gap-2 relative">
@@ -118,6 +125,7 @@ export default function CustomerRegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
                 <Button
                     type="button"
@@ -125,11 +133,13 @@ export default function CustomerRegisterPage() {
                     size="icon"
                     className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
                     onClick={() => setShowPassword(prev => !prev)}
+                    disabled={isLoading}
                 >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create Account
               </Button>
             </div>

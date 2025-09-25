@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -17,8 +18,8 @@ import { useRouter } from 'next/navigation';
 import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
-import type { User } from '@/context/auth-context';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import type { User } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function DeliveryPartnerRegisterPage() {
@@ -29,21 +30,23 @@ export default function DeliveryPartnerRegisterPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [vehicleType, setVehicleType] = React.useState<'bike' | 'scooter' | 'bicycle' | ''>('');
   const [licensePlate, setLicensePlate] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
   
   const { toast } = useToast();
   const router = useRouter();
   const { register } = useAuth();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if(!vehicleType) {
         toast({ title: 'Please select a vehicle type.', variant: 'destructive' });
         return;
     }
+    setIsLoading(true);
 
     try {
-        const newUserDetails: Omit<User, 'id' | 'addresses' | 'orders'> = {
+        const newUserDetails: Omit<User, 'id'> = {
             name,
             email,
             phone,
@@ -52,7 +55,7 @@ export default function DeliveryPartnerRegisterPage() {
             licensePlate,
         };
 
-        register(newUserDetails);
+        await register(newUserDetails, password);
         
         toast({ 
             title: "Registration Successful", 
@@ -69,6 +72,8 @@ export default function DeliveryPartnerRegisterPage() {
             variant: "destructive",
         });
       }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -89,22 +94,22 @@ export default function DeliveryPartnerRegisterPage() {
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required disabled={isLoading} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="email">Email Address</Label>
-                    <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="phone">Mobile Number</Label>
-                    <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                    <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required disabled={isLoading} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                     <Label htmlFor="vehicleType">Vehicle Type</Label>
-                    <Select onValueChange={(value) => setVehicleType(value as any)} value={vehicleType}>
+                    <Select onValueChange={(value) => setVehicleType(value as any)} value={vehicleType} disabled={isLoading}>
                         <SelectTrigger id="vehicleType">
                             <SelectValue placeholder="Select vehicle" />
                         </SelectTrigger>
@@ -117,7 +122,7 @@ export default function DeliveryPartnerRegisterPage() {
                 </div>
                  <div className="grid gap-2">
                     <Label htmlFor="licensePlate">License Plate</Label>
-                    <Input id="licensePlate" value={licensePlate} onChange={(e) => setLicensePlate(e.target.value.toUpperCase())} placeholder="KA-01-AB-1234" disabled={vehicleType === 'bicycle'} />
+                    <Input id="licensePlate" value={licensePlate} onChange={(e) => setLicensePlate(e.target.value.toUpperCase())} placeholder="KA-01-AB-1234" disabled={vehicleType === 'bicycle' || isLoading} />
                 </div>
               </div>
               <div className="grid gap-2 relative">
@@ -128,6 +133,7 @@ export default function DeliveryPartnerRegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={isLoading}
                 />
                 <Button
                     type="button"
@@ -135,11 +141,13 @@ export default function DeliveryPartnerRegisterPage() {
                     size="icon"
                     className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
                     onClick={() => setShowPassword(prev => !prev)}
+                    disabled={isLoading}
                 >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Register as Delivery Partner
               </Button>
             </div>

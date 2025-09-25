@@ -24,18 +24,23 @@ import {
 } from '@/components/ui/sheet';
 import PublicFooter from '@/components/public-footer';
 import { useRouter } from 'next/navigation';
+import { FirebaseClientProvider } from '@/firebase';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 function AuthArea() {
-  const { user, logout } = useAuth();
+  const { user, logout, isLoading } = useAuth();
   const router = useRouter();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.push('/login');
   };
+
+  if (isLoading) {
+    return <div className="h-10 w-10 bg-muted rounded-full animate-pulse" />
+  }
 
   if (!user) {
     return (
@@ -220,6 +225,20 @@ function PublicHeader() {
   )
 }
 
+function AppProviders({ children }: { children: React.ReactNode }) {
+    return (
+        <FirebaseClientProvider>
+            <AuthProvider>
+                <SettingsProvider>
+                    <CartProvider>
+                        {children}
+                    </CartProvider>
+                </SettingsProvider>
+            </AuthProvider>
+        </FirebaseClientProvider>
+    )
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -234,21 +253,15 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("min-h-screen bg-background font-sans antialiased", inter.variable)}>
-        <AuthProvider>
-          <SettingsProvider>
-            <CartProvider>
-              <div className="relative flex min-h-screen flex-col">
-                <PublicHeader />
-                <main className="flex-1">{children}</main>
-                <PublicFooter />
-              </div>
-              <Toaster />
-            </CartProvider>
-          </SettingsProvider>
-        </AuthProvider>
+        <AppProviders>
+            <div className="relative flex min-h-screen flex-col">
+            <PublicHeader />
+            <main className="flex-1">{children}</main>
+            <PublicFooter />
+            </div>
+            <Toaster />
+        </AppProviders>
       </body>
     </html>
   );
 }
-
-    
