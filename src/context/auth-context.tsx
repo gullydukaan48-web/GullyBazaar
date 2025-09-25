@@ -13,6 +13,8 @@ import {
     type User as FirebaseUser
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
 
 export type UserType = 'customer' | 'dukaan' | 'delivery' | 'admin';
 
@@ -24,7 +26,7 @@ interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (details: Omit<User, 'id'>, password: string) => Promise<User>;
+  register: (details: Omit<User, 'id'>, password: string) => Promise<User | undefined>;
   logout: () => Promise<void>;
   addAddress: (address: Address) => Promise<void>;
   updateAddress: (index: number, address: Address) => Promise<void>;
@@ -67,24 +69,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  const register = async (details: Omit<User, 'id'>, password: string): Promise<User> => {
+  const register = async (details: Omit<User, 'id'>, password: string): Promise<User | undefined> => {
     if (!auth || !firestore) throw new Error("Firebase not initialized");
+    
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, details.email, password);
+        const { uid } = userCredential.user;
 
-    const userCredential = await createUserWithEmailAndPassword(auth, details.email, password);
-    const { uid } = userCredential.user;
+        const newUser: User = {
+            id: uid,
+            ...details,
+            addresses: [],
+            orders: [],
+        };
 
-    const newUser: User = {
-        id: uid,
-        ...details,
-        addresses: [],
-        orders: [],
-    };
+        const userDocRef = doc(firestore, 'users', uid);
+        
+        // Use non-blocking setDoc with error handling
+        setDoc(userDocRef, newUser)
+            .then(() => {
+                setUser(newUser);
+            })
+            .catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'create',
+                    requestResourceData: newUser,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
 
-    const userDocRef = doc(firestore, 'users', uid);
-    await setDoc(userDocRef, newUser);
-    setUser(newUser);
-    return newUser;
+        return newUser;
+
+    } catch (error) {
+        // This will catch errors from createUserWithEmailAndPassword (e.g., email-already-in-use)
+        // and re-throw them to be handled by the UI component.
+        throw error;
+    }
   }
+
 
   const login = async (email: string, password: string): Promise<User> => {
     if (!auth || !firestore) throw new Error("Firebase not initialized");
