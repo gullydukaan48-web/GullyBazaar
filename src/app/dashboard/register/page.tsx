@@ -62,7 +62,7 @@ export default function DukaanRegisterPage() {
       ownerPhone: phone,
     };
     
-    // Save settings to local storage
+    // Save settings to local storage, which is the source of truth
     localStorage.setItem('app-settings', JSON.stringify(newSettings));
     setSettings(newSettings);
 
@@ -75,10 +75,11 @@ export default function DukaanRegisterPage() {
         orders: [],
     };
     
-    // Create the user session in local storage
+    // Also save the user session immediately upon registration.
     localStorage.setItem('gullydukaan-user', JSON.stringify(dukaanUser));
 
     // Now call login, which will pick up the newly created user session
+    // This ensures the user is logged in right after registering.
     try {
       login(email, password, 'dukaan');
       

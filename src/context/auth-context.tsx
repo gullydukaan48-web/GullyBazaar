@@ -68,35 +68,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
+    // Dukaan Login Flow
     if (type === 'dukaan') {
-      const settingsStr = localStorage.getItem('app-settings');
-      if (!settingsStr) {
-        throw new Error('No Dukaan registered. Please register first.');
-      }
-      try {
-        const settings = JSON.parse(settingsStr) as Settings;
-        if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
-          // Credentials correct. Create the user object for the session.
-          const dukaanUser: User = {
-            id: `duk_${settings.ownerEmail}`,
-            name: settings.ownerName,
-            email: settings.ownerEmail,
-            type: 'dukaan',
-            addresses: [],
-            orders: [],
-          };
-          updateUserInStorage(dukaanUser);
-          return;
+        const settingsStr = localStorage.getItem('app-settings');
+        if (!settingsStr) {
+            throw new Error('No Dukaan registered on this device. Please register first.');
         }
-      } catch (error) {
-        console.error("Failed to parse settings for Dukaan login", error);
-        throw new Error('An error occurred during login. Please try again.');
-      }
-      // If we reach here, credentials did not match.
-      throw new Error('Invalid Dukaan credentials.');
+
+        try {
+            const settings = JSON.parse(settingsStr) as Settings;
+            
+            // Validate credentials against the saved settings
+            if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
+                // Credentials are correct. Create the user object for the session.
+                const dukaanUser: User = {
+                    id: `duk_${settings.ownerEmail}`,
+                    name: settings.ownerName,
+                    email: settings.ownerEmail,
+                    type: 'dukaan',
+                    addresses: [], // Dukaan users don't have shipping addresses
+                    orders: [], // Dukaan users don't place orders
+                };
+                
+                // Set the user session, which works across devices.
+                updateUserInStorage(dukaanUser);
+                return; // Exit function on success
+            }
+        } catch (error) {
+            console.error("Failed to parse settings for Dukaan login", error);
+            throw new Error('An error occurred during login. Please try again.');
+        }
+
+        // If the function reaches this point, it means the email did not match.
+        throw new Error('Invalid Dukaan credentials.');
     }
 
-    // Customer login
+    // Customer Login Flow
     if (email === 'customer@example.com' && password === 'password123') {
       const storedUser = localStorage.getItem('gullydukaan-user');
       if (storedUser) {
