@@ -7,7 +7,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -20,9 +19,9 @@ import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 
-export default function DukaanLoginPage() {
-  const [email, setEmail] = React.useState('dukaan@example.com');
-  const [password, setPassword] = React.useState('password123');
+export default function AdminLoginPage() {
+  const [email, setEmail] = React.useState('admin@gullydukaan.com');
+  const [password, setPassword] = React.useState('password123'); // Demo password
   const [showPassword, setShowPassword] = React.useState(false);
   const { toast } = useToast();
   const router = useRouter();
@@ -31,9 +30,9 @@ export default function DukaanLoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      login(email, password, 'dukaan');
-      toast({ title: "Login Successful", description: "Welcome to your dashboard." });
-      router.push('/dashboard');
+      login(email, password, 'admin');
+      toast({ title: "Login Successful", description: "Welcome to the Admin Dashboard." });
+      router.push('/admin');
     } catch (error) {
         if (error instanceof Error) {
           toast({
@@ -49,10 +48,12 @@ export default function DukaanLoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-muted/40">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-            <GullyDukaanLogo className="h-20 w-auto mx-auto mb-4" />
-          <CardTitle className="text-2xl">Dukaan Login</CardTitle>
+            <Link href="/" className="flex justify-center">
+                <GullyDukaanLogo className="h-20 w-auto mx-auto mb-4" />
+            </Link>
+          <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>
-            Enter your credentials to access your dashboard.
+            Enter your credentials to access the admin panel.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -63,7 +64,7 @@ export default function DukaanLoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="dukaan@example.com"
+                  placeholder="admin@gullydukaan.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -94,12 +95,6 @@ export default function DukaanLoginPage() {
             </div>
           </form>
         </CardContent>
-        <CardFooter className="flex justify-center text-sm">
-            <p className="text-muted-foreground">Don't have an account?&nbsp;</p>
-            <Link href="/dashboard/register" className="font-semibold text-primary hover:underline">
-                Register
-            </Link>
-        </CardFooter>
       </Card>
     </div>
   )

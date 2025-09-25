@@ -1,4 +1,5 @@
 
+import { UserType } from "@/context/auth-context";
 
 export type Order = {
   id: string;
@@ -131,7 +132,12 @@ export type User = {
   name: string;
   email: string;
   phone?: string;
-  type: 'customer' | 'dukaan';
+  type: UserType;
+  // Vehicle details for delivery partners
+  vehicleType?: 'bike' | 'scooter' | 'bicycle';
+  licensePlate?: string;
+  // Store name for dukaan partners
+  storeName?: string;
   addresses?: Address[];
   orders?: CustomerOrder[];
 }

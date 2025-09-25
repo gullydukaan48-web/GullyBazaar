@@ -1,14 +1,17 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { CustomerOrder, Address, User } from '@/lib/types';
-import type { Settings } from '@/context/settings-context';
+
+export type UserType = 'customer' | 'dukaan' | 'delivery' | 'admin';
+
+// Re-export User type to be used in other components
+export type { User };
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, type?: 'customer' | 'dukaan') => void;
-  loginWithOtp: (phone: string, otp: string) => void;
+  login: (email: string, password: string, type: UserType) => User;
+  register: (details: Omit<User, 'id' | 'addresses' | 'orders'>) => User;
   logout: () => void;
   addAddress: (address: Address) => void;
   updateAddress: (index: number, address: Address) => void;
@@ -18,150 +21,113 @@ interface AuthContextType {
   updateUser: (details: Partial<User>) => void;
 }
 
-const sampleUser: User = {
-  id: 'cus_001',
-  name: 'Valued Customer',
-  email: 'customer@example.com',
-  addresses: [],
-  orders: [],
-  type: 'customer',
-};
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Helper to manage a user in localStorage
+const manageUserInStorage = (user: User | null) => {
+    if (user) {
+        try {
+            const userToSave = { ...user };
+            localStorage.setItem(`gullydukaan-user-${user.type}`, JSON.stringify(userToSave));
+            localStorage.setItem('gullydukaan-active-user', JSON.stringify({ id: user.id, type: user.type }));
+        } catch (error) {
+            console.error("Failed to save user to localStorage", error);
+        }
+    } else {
+        try {
+            const activeUserStr = localStorage.getItem('gullydukaan-active-user');
+            if (activeUserStr) {
+                const activeUser = JSON.parse(activeUserStr);
+                localStorage.removeItem(`gullydukaan-user-${activeUser.type}`);
+            }
+            localStorage.removeItem('gullydukaan-active-user');
+        } catch (error) {
+            console.error("Failed to remove user from localStorage", error);
+        }
+    }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     try {
-      const storedUser = localStorage.getItem('gullydukaan-user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+      const activeUserStr = localStorage.getItem('gullydukaan-active-user');
+      if (activeUserStr) {
+        const activeUser = JSON.parse(activeUserStr);
+        const storedUserStr = localStorage.getItem(`gullydukaan-user-${activeUser.type}`);
+        if (storedUserStr) {
+          const storedUser = JSON.parse(storedUserStr);
+          if (storedUser.id === activeUser.id) {
+            setUser(storedUser);
+          }
+        }
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem('gullydukaan-user');
+      localStorage.removeItem('gullydukaan-active-user');
     }
   }, []);
-  
-  const updateUserInStorage = (updatedUser: User | null) => {
-    setUser(updatedUser);
-    if (updatedUser) {
+
+  const setActiveUser = (activeUser: User | null) => {
+      setUser(activeUser);
+      manageUserInStorage(activeUser);
+  }
+
+  const register = (details: Omit<User, 'id' | 'addresses' | 'orders'>): User => {
+    const existingUserStr = localStorage.getItem(`gullydukaan-user-${details.type}`);
+    if (existingUserStr) {
         try {
-            const userToSave = {
-              ...updatedUser,
-              orders: updatedUser.orders || [],
-              addresses: updatedUser.addresses || [],
-            };
-            localStorage.setItem('gullydukaan-user', JSON.stringify(userToSave));
-        } catch (error) {
-            console.error("Failed to save user to localStorage", error);
-        }
-    } else {
-        try {
-            localStorage.removeItem('gullydukaan-user');
-        } catch (error) {
-            console.error("Failed to remove user from localStorage", error);
+            const existingUser = JSON.parse(existingUserStr);
+            if (existingUser.email.toLowerCase() === details.email.toLowerCase()) {
+                throw new Error(`${details.type} with this email already exists.`);
+            }
+        } catch(e) {
+            // Ignore parsing errors and allow overwriting
         }
     }
-  };
 
+    const newUser: User = {
+        id: `${details.type}_${Date.now()}`,
+        ...details,
+        addresses: [],
+        orders: [],
+    };
 
-  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
-    // Dukaan Login Flow - REBUILT FROM SCRATCH
-    if (type === 'dukaan') {
-      const settingsStr = localStorage.getItem('app-settings');
-      if (!settingsStr) {
-        throw new Error('No Dukaan registered on this device. Please register first.');
-      }
+    setActiveUser(newUser);
+    return newUser;
+  }
 
-      let settings: Settings;
-      try {
-        settings = JSON.parse(settingsStr);
-      } catch (error) {
-        console.error("Failed to parse app-settings from localStorage", error);
-        throw new Error('Could not verify Dukaan details. Please clear browser data or re-register.');
-      }
-
-      // 1. Validate credentials against the authoritative settings
-      if (settings.ownerEmail.toLowerCase() === email.toLowerCase()) {
-        // 2. Credentials are correct. Create a valid user object for the session.
-        const dukaanUser: User = {
-          id: `duk_${settings.ownerEmail}`,
-          name: settings.ownerName,
-          email: settings.ownerEmail,
-          type: 'dukaan',
-          addresses: [], // Dukaan users don't have shipping addresses
-          orders: [], // Dukaan users don't place orders
-        };
-        
-        // 3. Save the newly created user session. This works on any device.
-        updateUserInStorage(dukaanUser);
-        return; // Exit function on success
-      }
-      
-      // 4. If we reach here, credentials did not match.
-      throw new Error('Invalid Dukaan credentials.');
+  const login = (email: string, password: string, type: UserType): User => {
+    // This is a mock authentication system. In a real app, you'd call an API.
+    // For now, we'll check localStorage for a matching user.
+    const storedUserStr = localStorage.getItem(`gullydukaan-user-${type}`);
+    if (!storedUserStr) {
+        throw new Error('No user of this type found. Please register first.');
     }
 
-    // Customer Login Flow (Existing, working logic)
-    if (email === 'customer@example.com' && password === 'password123') {
-      const storedUser = localStorage.getItem('gullydukaan-user');
-      if (storedUser) {
-          try {
-              const parsedUser = JSON.parse(storedUser);
-              // Ensure we don't accidentally log in a dukaan user as a customer
-              if (parsedUser.type === 'customer' || !parsedUser.type) {
-                 updateUserInStorage(parsedUser);
-                 return;
-              }
-          } catch(e) {
-             console.error("Error parsing stored user", e);
-          }
-      }
-      // If no valid stored user, use the sample
-      updateUserInStorage(sampleUser);
-    } else {
-      throw new Error('Invalid email or password.');
-    }
-  };
-
-  const loginWithOtp = (phone: string, otp: string) => {
-    if (otp.length === 6) {
-      const storedUser = localStorage.getItem('gullydukaan-user');
-      let userToLogin: User | null = null;
-      if (storedUser) {
-        try {
-          const parsedUser = JSON.parse(storedUser) as User;
-          if(parsedUser.phone === phone) {
-            userToLogin = parsedUser;
-          }
-        } catch (e) {
-          console.error("Error parsing stored user", e);
+    let foundUser: User | null = null;
+    try {
+        const storedUser = JSON.parse(storedUserStr);
+        // In this mock, we only check email. A real app would check a hashed password.
+        if (storedUser.email.toLowerCase() === email.toLowerCase()) {
+            foundUser = storedUser;
         }
-      }
-
-      if (userToLogin) {
-        updateUserInStorage(userToLogin);
-      } else {
-        const newUser: User = {
-          id: `cus_${Date.now()}`,
-          name: `User ${phone.slice(-4)}`,
-          email: '',
-          phone: phone,
-          addresses: [],
-          orders: [],
-          type: 'customer'
-        };
-        updateUserInStorage(newUser);
-      }
-    } else {
-      throw new Error('Invalid OTP.');
+    } catch (error) {
+        throw new Error('Could not verify user details. Stored data might be corrupt.');
     }
+    
+    if (foundUser) {
+        setActiveUser(foundUser);
+        return foundUser;
+    }
+
+    throw new Error('Invalid credentials.');
   };
+
 
   const logout = () => {
-    updateUserInStorage(null);
+    setActiveUser(null);
   };
 
   const addAddress = (address: Address) => {
@@ -170,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               ...user,
               addresses: [...(user.addresses || []), address]
           };
-          updateUserInStorage(updatedUser);
+          setActiveUser(updatedUser);
       }
   }
   
@@ -180,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         index === indexToUpdate ? updatedAddress : addr
       );
       const updatedUser = { ...user, addresses: updatedAddresses };
-      updateUserInStorage(updatedUser);
+      setActiveUser(updatedUser);
     }
   };
 
@@ -191,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ...user,
             addresses: user.addresses.filter((_, index) => index !== indexToRemove)
         };
-        updateUserInStorage(updatedUser);
+        setActiveUser(updatedUser);
     }
   };
 
@@ -201,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ...user,
             orders: [order, ...(user.orders || [])]
         };
-        updateUserInStorage(updatedUser);
+        setActiveUser(updatedUser);
     }
   }
 
@@ -211,20 +177,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         order.id === orderId ? { ...order, status: status } : order
       );
       const updatedUser = { ...user, orders: updatedOrders };
-      updateUserInStorage(updatedUser);
+      setActiveUser(updatedUser);
     }
   };
   
   const updateUser = (details: Partial<User>) => {
     if (user) {
         const updatedUser = { ...user, ...details };
-        updateUserInStorage(updatedUser);
+        setActiveUser(updatedUser);
     }
   }
 
 
   return (
-    <AuthContext.Provider value={{ user, login, loginWithOtp, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
+    <AuthContext.Provider value={{ user, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
