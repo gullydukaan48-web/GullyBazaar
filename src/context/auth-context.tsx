@@ -78,32 +78,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', details?: { name: string }) => {
     // This is a mock login function.
-    if (type === 'dukaan') {
-        // Handle registration flow first, as it also uses the login function to create the session
-        if (details?.name) {
-            const dukaanUser: User = {
-                id: `duk_${Date.now()}`,
-                name: details.name,
-                email,
-                type: 'dukaan',
-                addresses: [],
-                orders: [],
-            };
-            updateUserInStorage(dukaanUser);
-            return;
-        }
 
-        // Handle Dukaan login flow
+    if (type === 'dukaan') {
         const storedSettingsJSON = localStorage.getItem('app-settings');
-        if (storedSettingsJSON) {
+        
+        // This flow is for registration, where settings are created first, then a login call is made.
+        if (details?.name && storedSettingsJSON) {
             try {
                 const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
-                // Check if the provided email matches the one in settings
-                // In a real app, you'd also verify the password hash here.
                 if (dukaanSettings.ownerEmail === email) {
-                    
-                    // Create a user object based on the settings. This ensures a session is created
-                    // even on a new device without a 'gullydukaan-user' object yet.
                     const dukaanUser: User = {
                         id: `duk_${dukaanSettings.ownerEmail}`,
                         name: dukaanSettings.ownerName,
@@ -112,18 +95,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         addresses: [], 
                         orders: [],
                     };
-                    
-                    // This will create the session and log the user in.
+                    updateUserInStorage(dukaanUser);
+                    return;
+                }
+            } catch (e) {
+                 console.error("Error during registration-login flow", e);
+            }
+        }
+        
+        // This is the standard Dukaan login flow for any device/browser.
+        if (storedSettingsJSON) {
+            try {
+                const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
+                if (dukaanSettings.ownerEmail === email) {
+                    // Password check would happen here in a real app.
+                    // If credentials are valid, create or update the user session.
+                    const dukaanUser: User = {
+                        id: `duk_${dukaanSettings.ownerEmail}`,
+                        name: dukaanSettings.ownerName,
+                        email: dukaanSettings.ownerEmail,
+                        type: 'dukaan',
+                        addresses: [],
+                        orders: [],
+                    };
                     updateUserInStorage(dukaanUser);
                     return; // Successful login
                 }
             } catch(e) {
                 console.error("Error parsing settings from storage during login", e);
-                // Fall through to throw error
             }
         }
         
-        // If we reach here, it means no settings were found or the email didn't match.
+        // If no settings match, it's an invalid login attempt.
         throw new Error('Invalid Dukaan credentials.');
 
     }

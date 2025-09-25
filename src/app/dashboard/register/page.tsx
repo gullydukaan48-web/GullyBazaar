@@ -37,7 +37,11 @@ export default function DukaanRegisterPage() {
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Create and save the settings object first
+    // This is a mock registration. A real app would have a backend call here.
+    // For this prototype, we'll save the settings and then log the user in
+    // to create their user object and session.
+
+    // 1. Create and save the settings object first
     const newSettings = {
       ...{
         storeTagline: "",
@@ -61,14 +65,14 @@ export default function DukaanRegisterPage() {
     };
     setSettings(newSettings);
 
+    // 2. Use the login function to create the user state and store it.
+    // We pass the name so the user object can be created correctly on first login.
     try {
-      // Now, use the login function to create the user state and store it.
-      // This ensures both the settings and the user object are created.
       login(email, password, 'dukaan', { name: ownerName });
       
       toast({ 
         title: "Registration Successful", 
-        description: "Welcome! You can now set up your store." 
+        description: "Welcome! You can now set up your Dukaan." 
       });
       
       router.push('/dashboard');
