@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -23,68 +24,92 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Helper to manage a user in localStorage
-const manageUserInStorage = (user: User | null) => {
-    if (user) {
-        try {
-            const userToSave = { ...user };
-            localStorage.setItem(`gullydukaan-user-${user.type}`, JSON.stringify(userToSave));
-            localStorage.setItem('gullydukaan-active-user', JSON.stringify({ id: user.id, type: user.type }));
-        } catch (error) {
-            console.error("Failed to save user to localStorage", error);
-        }
-    } else {
-        try {
-            const activeUserStr = localStorage.getItem('gullydukaan-active-user');
-            if (activeUserStr) {
-                const activeUser = JSON.parse(activeUserStr);
-                localStorage.removeItem(`gullydukaan-user-${activeUser.type}`);
-            }
-            localStorage.removeItem('gullydukaan-active-user');
-        } catch (error) {
-            console.error("Failed to remove user from localStorage", error);
-        }
+// --- New Unified User Management ---
+
+const USERS_STORAGE_KEY = 'gullydukaan-users';
+const ACTIVE_USER_ID_KEY = 'gullydukaan-active-user-id';
+
+// Helper to get all users from localStorage
+const getAllUsers = (): User[] => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const usersStr = localStorage.getItem(USERS_STORAGE_KEY);
+        return usersStr ? JSON.parse(usersStr) : [];
+    } catch (error) {
+        console.error("Failed to parse users from localStorage", error);
+        return [];
     }
+}
+
+// Helper to save all users to localStorage
+const saveAllUsers = (users: User[]) => {
+    if (typeof window === 'undefined') return;
+    try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    } catch (error) {
+        console.error("Failed to save users to localStorage", error);
+    }
+}
+
+// Helper to update a single user in the list
+const updateUserInStorage = (updatedUser: User) => {
+    const users = getAllUsers();
+    const userIndex = users.findIndex(u => u.id === updatedUser.id);
+    if (userIndex > -1) {
+        users[userIndex] = updatedUser;
+    } else {
+        users.push(updatedUser);
+    }
+    saveAllUsers(users);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    try {
-      const activeUserStr = localStorage.getItem('gullydukaan-active-user');
-      if (activeUserStr) {
-        const activeUser = JSON.parse(activeUserStr);
-        const storedUserStr = localStorage.getItem(`gullydukaan-user-${activeUser.type}`);
-        if (storedUserStr) {
-          const storedUser = JSON.parse(storedUserStr);
-          if (storedUser.id === activeUser.id) {
-            setUser(storedUser);
+    // On initial load, find the active user from storage
+    if (typeof window !== 'undefined') {
+      try {
+        const activeUserId = localStorage.getItem(ACTIVE_USER_ID_KEY);
+        if (activeUserId) {
+          const users = getAllUsers();
+          const activeUser = users.find(u => u.id === activeUserId);
+          if (activeUser) {
+            setUser(activeUser);
+          } else {
+            // Clean up if active user ID is invalid
+            localStorage.removeItem(ACTIVE_USER_ID_KEY);
           }
         }
+      } catch (error) {
+        console.error("Failed to load active user from localStorage", error);
       }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem('gullydukaan-active-user');
     }
   }, []);
 
   const setActiveUser = (activeUser: User | null) => {
       setUser(activeUser);
-      manageUserInStorage(activeUser);
+      if (typeof window !== 'undefined') {
+        if (activeUser) {
+            // Update the user's data in the main list
+            updateUserInStorage(activeUser);
+            // Set the active user ID
+            localStorage.setItem(ACTIVE_USER_ID_KEY, activeUser.id);
+        } else {
+            // Clear the active user ID on logout
+            localStorage.removeItem(ACTIVE_USER_ID_KEY);
+        }
+      }
   }
 
   const register = (details: Omit<User, 'id' | 'addresses' | 'orders'>): User => {
-    const existingUserStr = localStorage.getItem(`gullydukaan-user-${details.type}`);
-    if (existingUserStr) {
-        try {
-            const existingUser = JSON.parse(existingUserStr);
-            if (existingUser.email.toLowerCase() === details.email.toLowerCase()) {
-                throw new Error(`${details.type} with this email already exists.`);
-            }
-        } catch(e) {
-            // Ignore parsing errors and allow overwriting
-        }
+    const allUsers = getAllUsers();
+    const existingUser = allUsers.find(
+        u => u.email.toLowerCase() === details.email.toLowerCase()
+    );
+
+    if (existingUser) {
+        throw new Error(`A user with this email already exists.`);
     }
 
     const newUser: User = {
@@ -94,35 +119,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         orders: [],
     };
 
+    const updatedUsers = [...allUsers, newUser];
+    saveAllUsers(updatedUsers);
+    
     setActiveUser(newUser);
     return newUser;
   }
 
   const login = (email: string, password: string, type: UserType): User => {
     // This is a mock authentication system. In a real app, you'd call an API.
-    // For now, we'll check localStorage for a matching user.
-    const storedUserStr = localStorage.getItem(`gullydukaan-user-${type}`);
-    if (!storedUserStr) {
-        throw new Error('No user of this type found. Please register first.');
-    }
-
-    let foundUser: User | null = null;
-    try {
-        const storedUser = JSON.parse(storedUserStr);
-        // In this mock, we only check email. A real app would check a hashed password.
-        if (storedUser.email.toLowerCase() === email.toLowerCase()) {
-            foundUser = storedUser;
-        }
-    } catch (error) {
-        throw new Error('Could not verify user details. Stored data might be corrupt.');
-    }
+    const allUsers = getAllUsers();
+    
+    const foundUser = allUsers.find(
+        u => u.email.toLowerCase() === email.toLowerCase() && u.type === type
+    );
     
     if (foundUser) {
+        // In a real app, you would validate the password here.
         setActiveUser(foundUser);
         return foundUser;
     }
 
-    throw new Error('Invalid credentials.');
+    throw new Error('Invalid credentials. Please check your email and user type.');
   };
 
 
