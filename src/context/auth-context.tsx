@@ -85,11 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const userDocRef = doc(firestore, 'users', uid);
         
-        // Use non-blocking setDoc with error handling
         setDoc(userDocRef, newUser)
-            .then(() => {
-                setUser(newUser);
-            })
             .catch(async (serverError) => {
                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
@@ -99,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 errorEmitter.emit('permission-error', permissionError);
             });
 
+        // Set user in state optimistically
+        setUser(newUser);
         return newUser;
 
     } catch (error) {
