@@ -2,21 +2,11 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { CustomerOrder, Address, Settings } from '@/lib/types';
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  addresses?: Address[];
-  orders?: CustomerOrder[];
-  type: 'customer' | 'dukaan';
-}
+import type { CustomerOrder, Address, Settings, User } from '@/lib/types';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, type?: 'customer' | 'dukaan', details?: { name: string }) => void;
+  login: (email: string, password: string, type?: 'customer' | 'dukaan') => void;
   loginWithOtp: (phone: string, otp: string) => void;
   logout: () => void;
   addAddress: (address: Address) => void;
@@ -76,59 +66,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
 
-  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer', details?: { name: string }) => {
+  const login = (email: string, password: string, type: 'customer' | 'dukaan' = 'customer') => {
     // This is a mock login function.
 
     if (type === 'dukaan') {
-        const storedSettingsJSON = localStorage.getItem('app-settings');
-        
-        // This flow is for registration, where settings are created first, then a login call is made.
-        if (details?.name && storedSettingsJSON) {
-            try {
-                const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
-                if (dukaanSettings.ownerEmail === email) {
-                    const dukaanUser: User = {
-                        id: `duk_${dukaanSettings.ownerEmail}`,
-                        name: dukaanSettings.ownerName,
-                        email: dukaanSettings.ownerEmail,
-                        type: 'dukaan',
-                        addresses: [], 
-                        orders: [],
-                    };
-                    updateUserInStorage(dukaanUser);
-                    return;
-                }
-            } catch (e) {
-                 console.error("Error during registration-login flow", e);
-            }
+      const storedSettingsJSON = localStorage.getItem('app-settings');
+      if (storedSettingsJSON) {
+        try {
+          const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
+          // In a real app, you would also verify the password against a hash.
+          if (dukaanSettings.ownerEmail === email) {
+            const dukaanUser: User = {
+              id: `duk_${dukaanSettings.ownerEmail}`,
+              name: dukaanSettings.ownerName,
+              email: dukaanSettings.ownerEmail,
+              type: 'dukaan',
+              addresses: [], 
+              orders: [],
+            };
+            updateUserInStorage(dukaanUser);
+            return; // Successful login
+          }
+        } catch (e) {
+          console.error("Error parsing settings from storage during login", e);
         }
-        
-        // This is the standard Dukaan login flow for any device/browser.
-        if (storedSettingsJSON) {
-            try {
-                const dukaanSettings: Settings = JSON.parse(storedSettingsJSON);
-                if (dukaanSettings.ownerEmail === email) {
-                    // Password check would happen here in a real app.
-                    // If credentials are valid, create or update the user session.
-                    const dukaanUser: User = {
-                        id: `duk_${dukaanSettings.ownerEmail}`,
-                        name: dukaanSettings.ownerName,
-                        email: dukaanSettings.ownerEmail,
-                        type: 'dukaan',
-                        addresses: [],
-                        orders: [],
-                    };
-                    updateUserInStorage(dukaanUser);
-                    return; // Successful login
-                }
-            } catch(e) {
-                console.error("Error parsing settings from storage during login", e);
-            }
-        }
-        
-        // If no settings match, it's an invalid login attempt.
-        throw new Error('Invalid Dukaan credentials.');
-
+      }
+      // If no settings match or settings are not present, it's an invalid login attempt.
+      throw new Error('Invalid Dukaan credentials.');
     }
 
     // Customer login
