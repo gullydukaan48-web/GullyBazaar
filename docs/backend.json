@@ -44,13 +44,63 @@
         "addresses": {
             "type": "array",
             "description": "A list of saved addresses for the user."
-        },
-        "orders": {
-            "type": "array",
-            "description": "A list of orders placed by the user."
         }
       },
       "required": ["id", "name", "email", "type"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Represents an order placed by a customer.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique ID for the order."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "The ID of the customer who placed the order."
+        },
+        "customerName": {
+            "type": "string",
+            "description": "The name of the customer."
+        },
+        "dukaanId": {
+          "type": "string",
+          "description": "The ID of the dukaan fulfilling the order."
+        },
+        "deliveryPartnerId": {
+          "type": "string",
+          "description": "The ID of the delivery partner assigned to the order."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The ISO string date when the order was placed."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["placed", "confirmed", "prepared", "out_for_delivery", "delivered", "cancelled", "rejected"],
+          "description": "The current status of the order."
+        },
+        "statusHistory": {
+            "type": "array",
+            "description": "A log of status changes."
+        },
+        "items": {
+          "type": "array",
+          "description": "The items included in the order."
+        },
+        "total": {
+          "type": "number",
+          "description": "The total cost of the order."
+        },
+        "shippingAddress": {
+          "type": "object",
+          "description": "The shipping address for the order."
+        }
+      },
+      "required": ["id", "customerId", "dukaanId", "date", "status", "items", "total", "shippingAddress"]
     }
   },
   "auth": {
@@ -64,6 +114,18 @@
         "$ref": "#/entities/User"
       },
       "description": "Stores public profile information for each user."
+    },
+    "/dukaans/{dukaanId}/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "DEPRECATED. Orders for a specific dukaan. Use the top-level /orders collection instead."
+    },
+    "/orders/{orderId}": {
+        "schema": {
+            "$ref": "#/entities/Order"
+        },
+        "description": "Stores all orders from all dukaans. Security rules will manage access."
     }
   }
 }

@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import * as React from "react"
@@ -17,21 +18,49 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal } from "lucide-react"
+import { MoreHorizontal, Loader2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { orders as initialOrders } from "@/lib/data"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { useAuth, useFirebase } from "@/context/auth-context"
+import { useCollection } from "@/firebase"
+import { collection, query, where, doc, updateDoc } from "firebase/firestore"
+import { useMemo } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 export default function OrderList() {
-  const [orders, setOrders] = React.useState<Order[]>(initialOrders);
+  const { user } = useAuth();
+  const { firestore } = useFirebase();
+  const { toast } = useToast();
 
-  const handleStatusChange = (orderId: string, newStatus: Order["status"]) => {
-    setOrders(currentOrders => 
-        currentOrders.map(order => 
-            order.id === orderId ? { ...order, status: newStatus } : order
-        )
-    );
+  const ordersQuery = useMemo(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
+  }, [firestore, user]);
+
+  const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
+
+  const handleStatusChange = async (orderId: string, newStatus: Order["status"]) => {
+    if (!firestore) return;
+    const orderRef = doc(firestore, "orders", orderId);
+    try {
+        await updateDoc(orderRef, { 
+            status: newStatus,
+            // In a real app, you would use serverTimestamp here
+            statusHistory: [...(orders?.find(o => o.id === orderId)?.statusHistory || []), { status: newStatus, timestamp: new Date().toISOString() }]
+        });
+        toast({
+            title: "Order Updated",
+            description: `Order #${orderId} has been marked as ${newStatus.replace(/_/g, ' ')}.`,
+        });
+    } catch (error) {
+        console.error("Error updating order status:", error);
+        toast({
+            title: "Error",
+            description: "Failed to update order status.",
+            variant: "destructive",
+        });
+    }
   };
 
   const getStatusBadgeVariant = (status: Order["status"]): "default" | "destructive" | "secondary" | "outline" => {
@@ -39,6 +68,7 @@ export default function OrderList() {
       case 'delivered':
         return 'default';
       case 'cancelled':
+      case 'rejected':
         return 'destructive';
       case 'out_for_delivery':
       case 'confirmed':
@@ -48,6 +78,12 @@ export default function OrderList() {
         return 'outline';
     }
   };
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>
+  }
+  
+  const sortedOrders = orders?.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <Table>
@@ -61,12 +97,12 @@ export default function OrderList() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {orders.map((order) => (
-          <TableRow key={order.id} className={cn(order.status === 'placed' && 'bg-accent/50')}>
+        {sortedOrders && sortedOrders.map((order) => (
+          <TableRow key={order.id} className={cn(order.status === 'placed' && 'bg-primary/10')}>
             <TableCell>
               <div className="font-medium">{order.customerName}</div>
               <div className="hidden text-sm text-muted-foreground md:inline">
-                {order.customerEmail}
+                ID: {order.customerId.slice(0, 7)}...
               </div>
             </TableCell>
             <TableCell className="hidden md:table-cell">
@@ -81,7 +117,7 @@ export default function OrderList() {
             <TableCell className="text-center">
               {order.status === 'placed' ? (
                 <div className="flex justify-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleStatusChange(order.id, 'cancelled')} className="text-destructive hover:border-destructive/80 hover:text-destructive">Reject</Button>
+                    <Button variant="outline" size="sm" onClick={() => handleStatusChange(order.id, 'rejected')} className="text-destructive hover:border-destructive/80 hover:text-destructive">Reject</Button>
                     <Button size="sm" onClick={() => handleStatusChange(order.id, 'confirmed')}>Accept</Button>
                 </div>
               ) : (
@@ -98,7 +134,7 @@ export default function OrderList() {
                         <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
                     )}
                     {order.status === 'prepared' && (
-                        <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'out_for_delivery')}>Mark as Out for Delivery</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'out_for_delivery')}>Assign for Delivery</DropdownMenuItem>
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>

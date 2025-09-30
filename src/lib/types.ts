@@ -1,16 +1,21 @@
 
+export type StatusHistory = {
+  status: Order['status'];
+  timestamp: string; // ISO date string
+}
+
 export type Order = {
   id: string;
-  customerName: string;
-  customerEmail: string;
-  items: {
-    productName: string;
-    quantity: number;
-    price: number;
-  }[];
+  customerId: string;
+  customerName: string; // Denormalized for easy display
+  dukaanId: string;
+  deliveryPartnerId?: string;
+  items: CartItem[];
   total: number;
-  status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled';
-  date: string;
+  status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'rejected';
+  statusHistory: StatusHistory[];
+  date: string; // ISO date string
+  shippingAddress: Address;
 };
 
 export type Variant = {

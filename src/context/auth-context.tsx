@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { CustomerOrder, Address, User, CartItem } from '@/lib/types';
+import type { Order, Address, User, CartItem } from '@/lib/types';
 import { useFirebase } from '@/firebase/provider';
 import { 
     createUserWithEmailAndPassword, 
@@ -12,7 +13,7 @@ import {
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, addDoc, collection } from 'firebase/firestore';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 
@@ -31,8 +32,8 @@ interface AuthContextType {
   addAddress: (address: Address) => Promise<void>;
   updateAddress: (index: number, address: Address) => Promise<void>;
   removeAddress: (index: number) => Promise<void>;
-  addOrder: (order: CustomerOrder) => Promise<void>;
-  updateOrderStatus: (orderId: string, status: CustomerOrder['status']) => Promise<void>;
+  addOrder: (order: Omit<Order, 'id'>) => Promise<void>;
+  updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
   updateUser: (details: Partial<User>) => Promise<void>;
 }
 
@@ -201,24 +202,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const addOrder = async (order: CustomerOrder) => {
+  const addOrder = async (order: Omit<Order, 'id'>) => {
     if (user && firestore) {
-        const updatedOrders = [order, ...(user.orders || [])];
-        const updatedUser = { ...user, orders: updatedOrders, cart: [] }; // Clear cart after order
+        const ordersCollectionRef = collection(firestore, 'orders');
+        const newOrderRef = await addDoc(ordersCollectionRef, order);
+        await updateDoc(newOrderRef, { id: newOrderRef.id });
+
+        // This is a client-side update which is not ideal.
+        // In a real app, you would listen to a query of user's orders.
+        // For now, we clear the cart and optimistically update the user object.
         const userDocRef = doc(firestore, 'users', user.id);
-        await updateDoc(userDocRef, { orders: updatedOrders, cart: [] });
-        setUser(updatedUser);
+        await updateDoc(userDocRef, { cart: [] });
+        setUser({ ...user, cart: [] });
     }
   }
 
-  const updateOrderStatus = async (orderId: string, status: CustomerOrder['status']) => {
-    if (user && user.orders && firestore) {
-      const updatedOrders = user.orders.map(order => 
-        order.id === orderId ? { ...order, status: status } : order
-      );
-      const userDocRef = doc(firestore, 'users', user.id);
-      await updateDoc(userDocRef, { orders: updatedOrders });
-      setUser({ ...user, orders: updatedOrders });
+  const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    if (user && firestore) {
+      const orderRef = doc(firestore, 'orders', orderId);
+      await updateDoc(orderRef, { status: status });
+      // The customer's order page should ideally be listening to the order doc directly.
+      // The optimistic update below is a temporary solution.
+      if (user.orders) {
+          const updatedOrders = user.orders.map(order => 
+            order.id === orderId ? { ...order, status: status } : order
+          );
+          setUser({ ...user, orders: updatedOrders });
+      }
     }
   };
   

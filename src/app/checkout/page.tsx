@@ -22,8 +22,9 @@ import { IndianRupee, CreditCard, Landmark, CircleDotDashed, Trash2, Loader2 } f
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { CustomerOrder, Address } from '@/lib/types';
+import type { Order, Address } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { products } from '@/lib/data';
 
 const shippingSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -97,7 +98,6 @@ export default function CheckoutPage() {
   }
   
   const onSubmit = (data: ShippingFormData) => {
-    console.log("Order placed:", data);
     
     if (user) {
         if (selectedAddress === 'new' && data.saveAddress) {
@@ -117,10 +117,19 @@ export default function CheckoutPage() {
             }
         }
         
-        const newOrder: CustomerOrder = {
-            id: `GD${Date.now()}`,
+        // In a real app, you'd have a system to determine the dukaanId.
+        // For now, we'll hardcode a mock dukaanId.
+        // This assumes the first product in the `products` data is from the dukaan we want.
+        const MOCK_DUKAAN_ID = "9z4a9s7L5w3rY2qX1oP0N8mK"; // This should be a valid dukaan user ID from your mock data
+        
+        const newOrder: Order = {
+            id: `ORD${Date.now()}`,
+            customerId: user.id,
+            customerName: user.name,
+            dukaanId: MOCK_DUKAAN_ID,
             date: new Date().toISOString(),
             status: 'placed',
+            statusHistory: [{ status: 'placed', timestamp: new Date().toISOString() }],
             items: cart,
             total: total,
             shippingAddress: {

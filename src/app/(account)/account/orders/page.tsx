@@ -1,7 +1,8 @@
 
+
 'use client';
 
-import { useAuth } from '@/context/auth-context';
+import { useAuth, useFirebase } from '@/context/auth-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Image from 'next/image';
@@ -10,11 +11,11 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Package } from 'lucide-react';
-import React from 'react';
+import { Package, Loader2 } from 'lucide-react';
+import React, { useMemo } from 'react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import Invoice from '@/components/invoice';
-import type { CustomerOrder } from '@/lib/types';
+import type { Order } from '@/lib/types';
 import { useSettings } from '@/context/settings-context';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
@@ -29,8 +30,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { useCollection } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 
-function OrderActions({ order }: { order: CustomerOrder }) {
+
+function OrderActions({ order }: { order: Order }) {
     const { addVariantToCart } = useCart();
     const { updateOrderStatus } = useAuth();
     const { toast } = useToast();
@@ -38,10 +42,7 @@ function OrderActions({ order }: { order: CustomerOrder }) {
 
     const handleBuyAgain = () => {
         order.items.forEach(item => {
-            // This is a simplified "buy again" logic.
-            // It assumes the product and variant still exist.
-            // In a real app, you'd need to fetch the latest product info.
-             addVariantToCart(
+            addVariantToCart(
                 { id: item.productId, title: item.title, description: '', category: '', images: [item.image], variants: [] },
                 { id: item.variantId, price: item.price, mrp: item.mrp, stock: item.stock, size: item.size, color: item.color },
                 item.quantity
@@ -109,13 +110,13 @@ function OrderActions({ order }: { order: CustomerOrder }) {
 }
 
 
-function OrderCard({ order, settings }: { order: CustomerOrder, settings: any }) {
+function OrderCard({ order, settings }: { order: Order, settings: any }) {
     return (
         <Card>
           <CardHeader>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div>
-                    <CardTitle className="text-lg">Order #{order.id}</CardTitle>
+                    <CardTitle className="text-lg">Order #{order.id.slice(-6).toUpperCase()}</CardTitle>
                     <CardDescription>Placed on {new Date(order.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</CardDescription>
                 </div>
                  <div className="flex items-center gap-4">
@@ -170,10 +171,26 @@ function OrderCard({ order, settings }: { order: CustomerOrder, settings: any })
 
 export default function OrdersPage() {
   const { user } = useAuth();
+  const { firestore } = useFirebase();
   const { settings } = useSettings();
-  const orders = user?.orders || [];
 
-  if (orders.length === 0) {
+  const ordersQuery = useMemo(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, "orders"), where("customerId", "==", user.id));
+  }, [firestore, user]);
+
+  const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
+
+  if (isLoading) {
+    return (
+        <div className="text-center py-12">
+          <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+          <h2 className="mt-4 text-xl font-semibold">Loading Your Orders</h2>
+        </div>
+    )
+  }
+
+  if (!orders || orders.length === 0) {
     return (
         <div className="text-center py-12 border-2 border-dashed rounded-lg">
           <Package className="mx-auto h-16 w-16 text-muted-foreground" />
@@ -185,11 +202,14 @@ export default function OrdersPage() {
         </div>
     )
   }
+  
+  const sortedOrders = orders.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
 
   return (
     <div className="grid gap-6">
        <h1 className="text-2xl font-bold">My Orders</h1>
-      {orders.map((order) => (
+      {sortedOrders.map((order) => (
         <OrderCard key={order.id} order={order} settings={settings} />
       ))}
     </div>

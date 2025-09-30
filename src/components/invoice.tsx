@@ -1,10 +1,11 @@
 
+
 'use client';
 
 import React, { useRef } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import type { CustomerOrder } from '@/lib/types';
+import type { Order } from '@/lib/types';
 import type { Settings } from '@/context/settings-context';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -13,7 +14,7 @@ import { Download } from 'lucide-react';
 import { GullyBazaarLogo } from './ui/gullybazaar-logo';
 
 interface InvoiceProps {
-  order: CustomerOrder;
+  order: Order;
   settings: Settings;
 }
 
@@ -55,7 +56,7 @@ const Invoice: React.FC<InvoiceProps> = ({ order, settings }) => {
                 </div>
                 <div className="text-right">
                     <h1 className="text-3xl font-bold uppercase tracking-wider">Invoice</h1>
-                    <p className="text-muted-foreground"># {order.id}</p>
+                    <p className="text-muted-foreground"># {order.id.slice(-6).toUpperCase()}</p>
                 </div>
             </header>
 
