@@ -21,7 +21,6 @@ import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
-import { isPincodeServiceable } from '@/lib/pincodes';
 
 export default function DukaanRegisterPage() {
   const [ownerName, setOwnerName] = React.useState('');
@@ -39,14 +38,7 @@ export default function DukaanRegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPincodeServiceable(pincode)) {
-        toast({
-            title: "Pincode Not Serviceable",
-            description: "Sorry, we do not currently operate in this area.",
-            variant: "destructive",
-        });
-        return;
-    }
+    // No serviceability check for partners, they define the serviceable areas.
     setIsLoading(true);
     
     try {

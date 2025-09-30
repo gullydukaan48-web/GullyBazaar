@@ -38,8 +38,23 @@ export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
-    setLocalSettings(settings);
-  }, [settings]);
+    // Sync local state if the user context provides new initial data
+    if (user && !settings.ownerName) {
+        const newInitialSettings = {
+            ...settings,
+            ownerName: user.name,
+            ownerEmail: user.email,
+            ownerPhone: user.phone,
+            pincode: user.pincode,
+            storeName: user.storeName || '',
+        };
+        setLocalSettings(newInitialSettings);
+        setSettings(newInitialSettings);
+    } else {
+        setLocalSettings(settings);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings, user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -309,5 +324,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-
-    

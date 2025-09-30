@@ -14,23 +14,28 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import React from 'react';
 import { isPincodeServiceable } from '@/lib/pincodes';
-
-const addressSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  address: z.string().min(5, { message: "Address must be at least 5 characters." }),
-  city: z.string().min(2, { message: "City must be at least 2 characters." }),
-  pincode: z.string().length(6, { message: "Pincode must be 6 digits." }).refine(isPincodeServiceable, { message: "Sorry, we do not currently service this pincode." }),
-  phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
-});
-
-type AddressFormData = z.infer<typeof addressSchema>;
+import { useLocation } from '@/context/location-context';
 
 export default function EditAddressPage() {
   const router = useRouter();
   const params = useParams();
   const { user, updateAddress } = useAuth();
   const { toast } = useToast();
+  const { serviceablePincodes } = useLocation();
+
+  const addressSchema = z.object({
+    name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+    address: z.string().min(5, { message: "Address must be at least 5 characters." }),
+    city: z.string().min(2, { message: "City must be at least 2 characters." }),
+    pincode: z.string().length(6, { message: "Pincode must be 6 digits." }).refine(
+      (pincode) => isPincodeServiceable(pincode, serviceablePincodes), 
+      { message: "Sorry, we do not currently service this pincode." }
+    ),
+    phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
+  });
   
+  type AddressFormData = z.infer<typeof addressSchema>;
+
   const addressId = params.id ? Number(params.id) : -1;
   const addressToEdit = user?.addresses?.[addressId];
 

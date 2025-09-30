@@ -22,6 +22,7 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { isPincodeServiceable } from '@/lib/pincodes';
+import { useLocation } from '@/context/location-context';
 
 
 export default function CustomerRegisterPage() {
@@ -36,10 +37,11 @@ export default function CustomerRegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { register } = useAuth();
+  const { serviceablePincodes } = useLocation();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPincodeServiceable(pincode)) {
+    if (!isPincodeServiceable(pincode, serviceablePincodes)) {
         toast({
             title: "Pincode Not Serviceable",
             description: "Sorry, we do not currently operate in this area.",

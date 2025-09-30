@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -26,19 +25,7 @@ import type { Order, Address } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { products } from '@/lib/data';
 import { isPincodeServiceable } from '@/lib/pincodes';
-
-const shippingSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  address: z.string().min(5, { message: "Address must be at least 5 characters." }),
-  city: z.string().min(2, { message: "City must be at least 2 characters." }),
-  pincode: z.string().length(6, { message: "Pincode must be 6 digits." }).refine(isPincodeServiceable, { message: "Sorry, we do not currently service this pincode." }),
-  phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
-  paymentMethod: z.enum(['cod', 'card', 'upi'], { required_error: 'You need to select a payment method.' }),
-  saveAddress: z.boolean().optional(),
-  sameAsShipping: z.boolean().optional(),
-});
-
-type ShippingFormData = z.infer<typeof shippingSchema>;
+import { useLocation } from '@/context/location-context';
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
@@ -46,6 +33,23 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [selectedAddress, setSelectedAddress] = useState<number | 'new'>('new');
+  const { serviceablePincodes, isPincodeLoading } = useLocation();
+
+  const shippingSchema = z.object({
+    name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+    address: z.string().min(5, { message: "Address must be at least 5 characters." }),
+    city: z.string().min(2, { message: "City must be at least 2 characters." }),
+    pincode: z.string().length(6, { message: "Pincode must be 6 digits." }).refine(
+      (pincode) => isPincodeServiceable(pincode, serviceablePincodes), 
+      { message: "Sorry, we do not currently service this pincode." }
+    ),
+    phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
+    paymentMethod: z.enum(['cod', 'card', 'upi'], { required_error: 'You need to select a payment method.' }),
+    saveAddress: z.boolean().optional(),
+    sameAsShipping: z.boolean().optional(),
+  });
+
+  type ShippingFormData = z.infer<typeof shippingSchema>;
   
   useEffect(() => {
     if (!isAuthLoading && !user) {
@@ -60,7 +64,7 @@ export default function CheckoutPage() {
       name: user?.name || '',
       phone: '',
       address: '',
-      city: '',
+      city: 'Hyderabad',
       pincode: '',
       paymentMethod: 'cod',
       saveAddress: false,
@@ -76,7 +80,7 @@ export default function CheckoutPage() {
       setSelectedAddress(index);
       if (index !== 'new' && user?.addresses) {
           const address = user.addresses[index];
-          if (!isPincodeServiceable(address.pincode)) {
+          if (!isPincodeServiceable(address.pincode, serviceablePincodes)) {
               toast({
                   title: "Address Not Serviceable",
                   description: "The selected address is in an area we don't currently serve. Please choose or add a different address.",
@@ -92,7 +96,7 @@ export default function CheckoutPage() {
       } else {
           form.reset({
             name: user?.name || '',
-            phone: '', address: '', city: '', pincode: '',
+            phone: '', address: '', city: 'Hyderabad', pincode: '',
             paymentMethod: 'cod', saveAddress: false, sameAsShipping: true,
           });
       }
@@ -160,7 +164,7 @@ export default function CheckoutPage() {
     setTimeout(() => router.push('/account/orders'), 2000);
   };
 
-  if (isAuthLoading || !user) {
+  if (isAuthLoading || !user || isPincodeLoading) {
     return (
         <div className="container py-12 text-center">
             <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
@@ -198,7 +202,7 @@ export default function CheckoutPage() {
                     <Label className="font-semibold">Select a saved address</Label>
                     <RadioGroup value={String(selectedAddress)} onValueChange={(val) => handleAddressSelect(val === 'new' ? 'new' : Number(val))} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {user.addresses.map((addr, index) => {
-                            const isServiceable = isPincodeServiceable(addr.pincode);
+                            const isServiceable = isPincodeServiceable(addr.pincode, serviceablePincodes);
                             return (
                                 <Label key={index} htmlFor={`address-${index}`} className={cn("flex flex-col p-4 border rounded-lg cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary", selectedAddress === index && "bg-primary/10 border-primary", !isServiceable && "cursor-not-allowed bg-muted/50")}>
                                     <div className="flex justify-between items-start">

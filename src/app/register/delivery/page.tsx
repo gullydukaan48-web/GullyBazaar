@@ -23,6 +23,7 @@ import type { User } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
 import { isPincodeServiceable } from '@/lib/pincodes';
+import { useLocation } from '@/context/location-context';
 
 export default function DeliveryPartnerRegisterPage() {
   const [name, setName] = React.useState('');
@@ -38,6 +39,7 @@ export default function DeliveryPartnerRegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { register } = useAuth();
+  const { serviceablePincodes } = useLocation();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +48,7 @@ export default function DeliveryPartnerRegisterPage() {
         toast({ title: 'Please select a vehicle type.', variant: 'destructive' });
         return;
     }
-     if (!isPincodeServiceable(pincode)) {
+     if (!isPincodeServiceable(pincode, serviceablePincodes)) {
         toast({
             title: "Pincode Not Serviceable",
             description: "Sorry, we do not currently operate in this area for delivery partners.",

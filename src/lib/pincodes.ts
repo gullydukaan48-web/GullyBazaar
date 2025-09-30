@@ -1,15 +1,15 @@
 
-export const serviceablePincodes: string[] = [
-    // Hyderabad Pincodes
-    "500001", // Nampally, Abids
-    "500016", // Secunderabad
-    "500032", // Gachibowli, Hitec City
-    "500033", // Jubilee Hills
-    "500034", // Banjara Hills
-    "500081", // Madhapur
-    "500084", // Kondapur
-];
+'use client';
 
-export function isPincodeServiceable(pincode: string): boolean {
+// This file is now primarily for type definitions or shared constants if needed.
+// The source of truth for serviceable pincodes is now dynamic and fetched from Firestore.
+
+/**
+ * Checks if a given pincode is in the list of serviceable pincodes.
+ * @param pincode The pincode to check.
+ * @param serviceablePincodes The dynamic list of pincodes fetched from the database.
+ * @returns True if the pincode is serviceable, false otherwise.
+ */
+export function isPincodeServiceable(pincode: string, serviceablePincodes: string[]): boolean {
     return serviceablePincodes.includes(pincode);
 }
