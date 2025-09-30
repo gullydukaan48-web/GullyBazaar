@@ -27,7 +27,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useSettings } from '@/context/settings-context';
 import type { Settings } from '@/context/settings-context';
 import { useAuth } from '@/context/auth-context';
-import { isPincodeServiceable } from '@/lib/pincodes';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -79,14 +78,6 @@ export default function SettingsPage() {
   }
 
   const handleSaveChanges = () => {
-    if (localSettings.pincode && !isPincodeServiceable(localSettings.pincode)) {
-        toast({
-            title: "Pincode Not Serviceable",
-            description: "Sorry, we do not currently operate in this area.",
-            variant: "destructive",
-        });
-        return;
-    }
     // Make sure numbers are numbers, not empty strings
     const settingsToSave = {
       ...localSettings,
@@ -318,3 +309,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+    
