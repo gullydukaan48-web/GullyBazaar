@@ -4,9 +4,8 @@ import Link from 'next/link';
 export default function PublicFooter() {
   return (
     <footer className="border-t bg-card">
-      <div className="container py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div></div>
-        <div className="grid grid-cols-2 gap-8">
+      <div className="container py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-center md:text-left">
             <div className="grid gap-4">
               <h3 className="font-bold text-lg">For Dukaan</h3>
               <ul className="grid gap-2 text-muted-foreground">
@@ -20,7 +19,6 @@ export default function PublicFooter() {
               </ul>
             </div>
         </div>
-        <div></div>
       </div>
       <div className="bg-muted/50">
         <div className="container flex flex-col items-center justify-center gap-4 py-6 md:h-24 md:flex-row md:py-0">
