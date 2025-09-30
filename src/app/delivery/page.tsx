@@ -15,19 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (orderId: string, status: Order['status'], extra?: object) => void }) {
   const { user } = useAuth();
   
-  const handleAccept = () => {
-    onStatusChange(order.id, 'out_for_delivery', { 
-        deliveryPartnerId: user?.id, 
-        deliveryPartnerName: user?.name,
-        isAvailable: false,
-    });
-  };
-  
   const handleDeliver = () => {
     onStatusChange(order.id, 'delivered');
   };
-
-  const isJobAvailable = order.status === 'prepared' && !order.deliveryPartnerId;
 
   return (
     <Card>
@@ -44,7 +34,6 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
         </div>
       </CardContent>
       <CardFooter className="flex justify-end">
-        {isJobAvailable && <Button onClick={handleAccept}>Accept Job</Button>}
         {order.status === 'out_for_delivery' && order.deliveryPartnerId === user?.id && <Button onClick={handleDeliver}>Mark as Delivered</Button>}
       </CardFooter>
     </Card>
