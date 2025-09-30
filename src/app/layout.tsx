@@ -200,7 +200,7 @@ function PublicHeader() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-24 items-center justify-between gap-4">
             <Link href="/" className="flex items-center space-x-2 shrink-0 mr-4">
-                <GullyBazaarLogo className="h-20 w-auto" />
+                <GullyBazaarLogo className="h-20" />
             </Link>
             
             <div className="flex-1 hidden md:block">
