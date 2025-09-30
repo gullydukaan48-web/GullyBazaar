@@ -16,11 +16,8 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
   const { user } = useAuth();
   
   const handleAccept = () => {
-    onStatusChange(order.id, 'confirmed', { deliveryPartnerId: user?.id, deliveryPartnerName: user?.name });
-  };
-  
-  const handlePickup = () => {
-    onStatusChange(order.id, 'out_for_delivery');
+    // When accepting, we set the delivery partner ID and name
+    onStatusChange(order.id, 'out_for_delivery', { deliveryPartnerId: user?.id, deliveryPartnerName: user?.name });
   };
   
   const handleDeliver = () => {
@@ -43,7 +40,6 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
       </CardContent>
       <CardFooter className="flex justify-end">
         {order.status === 'prepared' && !order.deliveryPartnerId && <Button onClick={handleAccept}>Accept Job</Button>}
-        {order.status === 'confirmed' && order.deliveryPartnerId === user?.id && <Button onClick={handlePickup}>Mark as Picked Up</Button>}
         {order.status === 'out_for_delivery' && order.deliveryPartnerId === user?.id && <Button onClick={handleDeliver}>Mark as Delivered</Button>}
       </CardFooter>
     </Card>
@@ -71,7 +67,7 @@ export default function DeliveryPage() {
     return query(
         collection(firestore, 'orders'),
         where('deliveryPartnerId', '==', user.id),
-        where('status', 'in', ['confirmed', 'out_for_delivery'])
+        where('status', '==', 'out_for_delivery')
     );
   }, [firestore, user]);
   
