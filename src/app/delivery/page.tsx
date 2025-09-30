@@ -58,14 +58,12 @@ export default function DeliveryPage() {
 
   const availableJobsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Securely query for orders that are prepared and available for pickup.
     return query(
       collection(firestore, 'orders'),
       where('status', '==', 'prepared')
     );
   }, [firestore]);
 
-  // Query for jobs assigned to the current delivery partner (this is secure)
   const myJobsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
@@ -78,7 +76,6 @@ export default function DeliveryPage() {
   const { data: preparedJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
   const { data: myJobs, isLoading: isLoadingMine } = useCollection<Order>(myJobsQuery);
 
-  // Client-side filter to ensure jobs aren't already taken by another partner
   const availableJobs = useMemo(() => {
     return preparedJobs?.filter(job => !job.deliveryPartnerId) || [];
   }, [preparedJobs]);
