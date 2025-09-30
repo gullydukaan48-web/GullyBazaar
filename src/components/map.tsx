@@ -58,7 +58,7 @@ const MapComponent: React.FC<MapProps> = ({ address, ...options }) => {
 };
 
 const Map: React.FC<{ address: string }> = ({ address }) => {
-  if (!API_KEY) {
+  if (!API_KEY || API_KEY === 'YOUR_GOOGLE_MAPS_API_KEY_HERE') {
     return (
         <div className="w-full h-full bg-muted rounded-lg flex items-center justify-center text-center p-4">
             <p className="text-muted-foreground text-sm">Google Maps API Key is missing. Please add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` to your .env file to display the map.</p>

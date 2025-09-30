@@ -13,6 +13,7 @@ import {
   Banknote,
   MessageSquare,
   Settings,
+  User,
 } from 'lucide-react';
 import {
   Tooltip,
@@ -58,7 +59,7 @@ function NavLink({
   item: { href: string; icon: React.ElementType; label: string };
   pathname: string;
 }) {
-  const isActive = pathname === item.href;
+  const isActive = pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard');
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -85,7 +86,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   
   const isLoginPage = pathname === '/dashboard/login' || pathname === '/dashboard/register';
 
@@ -110,6 +111,17 @@ export default function DashboardLayout({
               <GullyBazaarLogo className="h-5 w-5 transition-all group-hover:scale-110" />
               <span className="sr-only">GullyBazaar</span>
             </Link>
+            {user && <Link
+              href={`/dukaan/${user.id}`}
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
+                pathname === `/dukaan/${user.id}` && 'bg-accent text-accent-foreground'
+              )}
+              target="_blank"
+            >
+              <User className="h-5 w-5" />
+              <span className="sr-only">Public Profile</span>
+            </Link>}
             {navItems.map((item) => (
               <NavLink key={item.href} item={item} pathname={pathname} />
             ))}
