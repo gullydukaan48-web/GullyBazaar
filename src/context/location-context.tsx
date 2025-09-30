@@ -24,7 +24,12 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   // Fetch serviceable pincodes from a public document in real-time
   useEffect(() => {
-    if (!firestore) return;
+    if (!firestore) {
+      // If firestore is not available yet, we can't load pincodes.
+      // We'll rely on the effect re-running when it becomes available.
+      return;
+    }
+
     setIsPincodeLoading(true);
     
     const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
@@ -62,6 +67,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     try {
       const savedPincode = localStorage.getItem('gullybazaar-pincode');
       if (savedPincode) {
+        // We set the state here, but the effect above will validate it against the fetched list
         setPincodeState(savedPincode);
       }
     } catch (error) {

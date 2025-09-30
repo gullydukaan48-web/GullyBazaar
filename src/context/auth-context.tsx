@@ -41,8 +41,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // This function should be triggered server-side (e.g., via a Cloud Function)
 // for security and scalability in a production app. For this prototype,
-// we'll call it from the client after a Dukaan user is created or updated.
-// This is the "AI" logic that makes the service area dynamic.
+// we'll call it from the client to simulate the backend logic.
+// This is the AI logic that makes the service area dynamic.
 async function updateServiceablePincodes(firestore: any) {
   if (!firestore) return;
   
@@ -66,8 +66,10 @@ async function updateServiceablePincodes(firestore: any) {
 
   } catch (e) {
       console.error("Failed to update serviceable pincodes:", e);
-      // This might fail due to security rules if not run by an admin/server.
-      // We will allow it to fail silently on the client for this prototype.
+      // In a real app with proper rules, this should only fail if the server function has an error.
+      // We will allow it to fail silently on the client for this prototype if rules aren't set up.
+      // The developer would need to ensure `publicConfig/serviceablePincodes` is writable by the user
+      // for this simulation to work, which is not recommended for production.
   }
 }
 
