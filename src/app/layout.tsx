@@ -25,6 +25,12 @@ import {
 import PublicFooter from '@/components/public-footer';
 import { useRouter } from 'next/navigation';
 import { FirebaseClientProvider } from '@/firebase';
+import { LocationProvider, useLocation } from '@/context/location-context';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import React from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -195,6 +201,62 @@ function MobileSearchSheet() {
     )
 }
 
+function LocationSelector() {
+    const { pincode, setPincode, isServiceable } = useLocation();
+    const [inputValue, setInputValue] = React.useState(pincode || '');
+    const [error, setError] = React.useState('');
+    const { toast } = useToast();
+
+    const handleCheck = () => {
+        setError('');
+        if (inputValue.length !== 6 || !/^\d+$/.test(inputValue)) {
+            setError("Please enter a valid 6-digit pincode.");
+            return;
+        }
+
+        if (isServiceable(inputValue)) {
+            setPincode(inputValue);
+            toast({
+                title: "Location Updated!",
+                description: `We are now showing products available for delivery to ${inputValue}.`
+            });
+        } else {
+            setError("Sorry! We do not currently serve this pincode.");
+        }
+    };
+
+    return (
+        <Popover>
+            <PopoverTrigger asChild>
+                 <Button variant="ghost" className="hidden sm:flex items-center gap-2 text-left h-auto">
+                    <MapPin className="w-5 h-5 text-primary" />
+                    <div className="hidden lg:grid gap-0.5">
+                        <p className="font-bold text-sm">Delivering to</p>
+                        <p className="text-xs text-muted-foreground">{pincode ? `${pincode}, Hyderabad` : 'Hyderabad, Telangana'}</p>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-muted-foreground hidden lg:block" />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80">
+                <div className="grid gap-4">
+                    <div className="space-y-2">
+                        <h4 className="font-medium leading-none">Check Serviceability</h4>
+                        <p className="text-sm text-muted-foreground">
+                            Enter your pincode to see available products.
+                        </p>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="pincode-check">Pincode</Label>
+                        <Input id="pincode-check" value={inputValue} onChange={(e) => setInputValue(e.target.value)} placeholder="e.g. 500084" />
+                        {error && <p className="text-xs text-destructive">{error}</p>}
+                    </div>
+                    <Button onClick={handleCheck}>Check</Button>
+                </div>
+            </PopoverContent>
+        </Popover>
+    )
+}
+
 function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -208,14 +270,7 @@ function PublicHeader() {
             </div>
 
             <div className="flex items-center justify-end gap-1 sm:gap-2">
-                <Button variant="ghost" className="hidden sm:flex items-center gap-2 text-left h-auto">
-                    <MapPin className="w-5 h-5 text-primary" />
-                    <div className="hidden lg:grid gap-0.5">
-                        <p className="font-bold text-sm">Delivering to</p>
-                        <p className="text-xs text-muted-foreground">Hyderabad, Telangana</p>
-                    </div>
-                    <ChevronDown className="w-4 h-4 text-muted-foreground hidden lg:block" />
-                </Button>
+                <LocationSelector />
                 <MobileSearchSheet />
                 <AuthArea />
                 <CartButton />
@@ -230,9 +285,11 @@ function AppProviders({ children }: { children: React.ReactNode }) {
         <FirebaseClientProvider>
             <AuthProvider>
                 <SettingsProvider>
-                    <CartProvider>
-                        {children}
-                    </CartProvider>
+                    <LocationProvider>
+                        <CartProvider>
+                            {children}
+                        </CartProvider>
+                    </LocationProvider>
                 </SettingsProvider>
             </AuthProvider>
         </FirebaseClientProvider>
