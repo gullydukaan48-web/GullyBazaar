@@ -237,8 +237,6 @@ export default function LoginPage() {
         <img
           src="https://storage.googleapis.com/project-spark-348216/1719565575294_13054.png"
           alt="GullyBazaar delivery of groceries to a customer's doorstep"
-          width="1920"
-          height="1080"
           className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
           data-ai-hint="grocery delivery"
         />
