@@ -70,99 +70,87 @@ export default function CustomerRegisterPage() {
   };
 
   return (
-    <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
-      <div className="flex items-center justify-center py-12">
-        <div className="mx-auto grid w-[400px] gap-6">
-           <Link href="/" className="flex items-center justify-center -ml-4 mb-4">
-                <GullyBazaarLogo className="h-28 w-auto" />
-            </Link>
-          <CardHeader className="text-center p-0">
-            <CardTitle className="text-3xl">Create an Account</CardTitle>
-            <CardDescription>
-                Sign up to start shopping from your local stores.
-            </CardDescription>
-          </CardHeader>
-          <form onSubmit={handleRegister}>
-            <div className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="name">Full Name</Label>
-                <Input
-                  id="name"
-                  placeholder="e.g., John Doe"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
+    <div className="w-full min-h-screen flex items-center justify-center py-12 px-4">
+      <div className="mx-auto grid w-[400px] gap-6">
+         <Link href="/" className="flex items-center justify-center -ml-4 mb-4">
+              <GullyBazaarLogo className="h-28 w-auto" />
+          </Link>
+        <CardHeader className="text-center p-0">
+          <CardTitle className="text-3xl">Create an Account</CardTitle>
+          <CardDescription>
+              Sign up to start shopping from your local stores.
+          </CardDescription>
+        </CardHeader>
+        <form onSubmit={handleRegister}>
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">Full Name</Label>
+              <Input
+                id="name"
+                placeholder="e.g., John Doe"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+             <div className="grid gap-2">
+              <Label htmlFor="phone">Mobile Number</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="10-digit mobile number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+            <div className="grid gap-2 relative">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+              <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+                  onClick={() => setShowPassword(prev => !prev)}
                   disabled={isLoading}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-               <div className="grid gap-2">
-                <Label htmlFor="phone">Mobile Number</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="10-digit mobile number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-              <div className="grid gap-2 relative">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
-                    onClick={() => setShowPassword(prev => !prev)}
-                    disabled={isLoading}
-                >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-              </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Create Account
+              >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
-          </form>
-         <div className="mt-4 text-center text-sm">
-            <p className="text-muted-foreground">Already have an account?&nbsp;</p>
-            <Link href="/login" className="font-semibold text-primary hover:underline">
-                Login
-            </Link>
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create Account
+            </Button>
           </div>
+        </form>
+       <div className="mt-4 text-center text-sm">
+          <p className="text-muted-foreground">Already have an account?&nbsp;</p>
+          <Link href="/login" className="font-semibold text-primary hover:underline">
+              Login
+          </Link>
         </div>
-      </div>
-       <div className="hidden bg-muted lg:block">
-        <Image
-          src="https://images.unsplash.com/photo-1601599561213-832382fd0754?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-          alt="Image of a person shopping"
-          width="1920"
-          height="1080"
-          className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-          data-ai-hint="person shopping"
-        />
       </div>
     </div>
   )
