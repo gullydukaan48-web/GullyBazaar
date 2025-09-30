@@ -100,7 +100,9 @@ export default function SettingsPage() {
         updateUser({
             name: settingsToSave.ownerName,
             email: settingsToSave.ownerEmail,
+            phone: settingsToSave.ownerPhone,
             pincode: settingsToSave.pincode,
+            storeName: settingsToSave.storeName,
         });
     }
 
