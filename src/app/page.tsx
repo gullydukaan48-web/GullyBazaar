@@ -21,7 +21,7 @@ export default function HomePage() {
                 From groceries to gadgets, shop from your trusted local Dukaan — delivered faster than ever with GullyBazaar.
               </h1>
               <p className="max-w-[800px] text-primary font-semibold md:text-xl pt-4">
-                Our mission is simple: empowering every local Dukaan and inviting you, our customers, to support them too.
+                Your local dukaan, now just a tap away.
               </p>
               <div className="pt-4">
                 <Button asChild size="lg">
