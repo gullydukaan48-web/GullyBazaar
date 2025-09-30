@@ -21,7 +21,7 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
     onStatusChange(order.id, 'out_for_delivery', { 
         deliveryPartnerId: user?.id, 
         deliveryPartnerName: user?.name,
-        isAvailable: false,
+        isAvailable: false, // Explicitly set to false
     });
   };
   
@@ -58,13 +58,14 @@ export default function DeliveryPage() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
 
-  // Query for available jobs (isAvailable is true)
-  // This query is now secure. Firestore rules should allow any delivery partner to see these orders.
+  // This is a secure query. Firestore rules can be set up to allow this specific query
+  // for any authenticated delivery partner, without giving them access to all orders.
   const availableJobsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(
       collection(firestore, 'orders'),
-      where('isAvailable', '==', true)
+      where('isAvailable', '==', true),
+      where('deliveryPartnerId', '==', null) // Ensures we only get unassigned jobs
     );
   }, [firestore]);
 
