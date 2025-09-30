@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike } from 'lucide-react';
 import Image from 'next/image';
 
-type Role = 'customer' | 'partner' | 'delivery' | null;
+type Role = 'customer' | 'dukaan' | 'delivery' | null;
 
 function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null>) => void }) {
   return (
@@ -37,7 +37,7 @@ function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, nul
                     <span className='font-normal text-muted-foreground text-xs'>Shop from your local stores.</span>
                 </div>
             </Button>
-            <Button variant="outline" size="lg" className="justify-start h-14 text-left" onClick={() => onSelectRole('partner')}>
+            <Button variant="outline" size="lg" className="justify-start h-14 text-left" onClick={() => onSelectRole('dukaan')}>
                 <Building className="mr-4" />
                 <div className='grid'>
                     <span className='font-semibold'>Dukaan Partner</span>
@@ -209,15 +209,12 @@ function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => voi
 
 
 export default function LoginPage() {
-  const [selectedRole, setSelectedRole] = useState<Exclude<Role, 'admin' | null>>(null);
+  const searchParams = useSearchParams();
+  const initialRole = searchParams.get('role') as Role;
+  const [selectedRole, setSelectedRole] = useState<Role>(initialRole);
 
-  const handleSelectRole = (role: Exclude<Role, null | 'admin'>) => {
-      // Map general 'partner' to 'dukaan' for the form
-      if (role === 'partner') {
-        setSelectedRole('dukaan');
-      } else {
-        setSelectedRole(role);
-      }
+  const handleSelectRole = (role: Exclude<Role, null>) => {
+      setSelectedRole(role);
   };
   
   const handleBack = () => {

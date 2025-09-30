@@ -23,7 +23,7 @@ export default function CartPage() {
   const deliveryFee = 50; // Example delivery fee
   const total = subtotal + deliveryFee;
   
-  const checkoutHref = user ? '/checkout' : '/login?redirect=/checkout';
+  const checkoutHref = user ? '/checkout' : '/login?redirect=/checkout&role=customer';
 
   if (cart.length === 0) {
     return (

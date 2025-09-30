@@ -47,7 +47,7 @@ export default function CheckoutPage() {
   
   useEffect(() => {
     if (!isAuthLoading && !user) {
-        router.push('/login?redirect=/checkout');
+        router.push('/login?redirect=/checkout&role=customer');
     }
   }, [user, isAuthLoading, router]);
 
