@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { IndianRupee, CreditCard, Landmark, CircleDotDashed, Trash2 } from 'lucide-react';
+import { IndianRupee, CreditCard, Landmark, CircleDotDashed, Trash2, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -40,10 +40,16 @@ type ShippingFormData = z.infer<typeof shippingSchema>;
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
-  const { user, addAddress, removeAddress, addOrder } = useAuth();
+  const { user, addAddress, removeAddress, addOrder, isLoading: isAuthLoading } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const [selectedAddress, setSelectedAddress] = useState<number | 'new'>('new');
+  
+  useEffect(() => {
+    if (!isAuthLoading && !user) {
+        router.push('/login?redirect=/checkout');
+    }
+  }, [user, isAuthLoading, router]);
 
 
   const form = useForm<ShippingFormData>({
@@ -135,6 +141,15 @@ export default function CheckoutPage() {
     clearCart();
     setTimeout(() => router.push('/account/orders'), 2000);
   };
+
+  if (isAuthLoading || !user) {
+    return (
+        <div className="container py-12 text-center">
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+            <p className="mt-4 text-lg text-muted-foreground">Loading your details...</p>
+        </div>
+    )
+  }
 
   if (cart.length === 0) {
     return (

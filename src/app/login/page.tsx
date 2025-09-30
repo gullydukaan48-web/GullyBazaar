@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState } from 'react';
@@ -14,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
@@ -64,6 +65,8 @@ function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => voi
   const { login } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,6 +79,11 @@ function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => voi
       }
 
       toast({ title: "Login Successful", description: `Welcome back, ${user.name}!` });
+      
+      if (redirectUrl) {
+          router.push(redirectUrl);
+          return;
+      }
       
       switch(user.type) {
         case 'dukaan':
@@ -217,20 +225,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center py-12">
-      <div className="mx-auto grid w-[380px] gap-6">
-        <div className="grid gap-2 text-center">
-            <Link href="/" className="flex items-center justify-center mb-4">
-              <GullyBazaarLogo className="h-28 w-auto" />
-          </Link>
-        </div>
-
+     <div className="w-full min-h-screen flex items-center justify-center py-12 px-4">
+      <div className="mx-auto grid w-full max-w-[400px] gap-6 text-center">
+        <Link href="/" className="flex items-center justify-center mb-4">
+            <GullyBazaarLogo className="h-28 w-auto" />
+        </Link>
         {!selectedRole ? (
           <RoleSelector onSelectRole={handleSelectRole} />
         ) : (
           <LoginForm userType={selectedRole as UserType} onBack={handleBack} />
         )}
-        
       </div>
     </div>
   )

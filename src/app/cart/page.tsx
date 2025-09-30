@@ -13,13 +13,17 @@ import { Separator } from '@/components/ui/separator';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Label } from '@/components/ui/label';
+import { useAuth } from '@/context/auth-context';
 
 export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { user } = useAuth();
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryFee = 50; // Example delivery fee
   const total = subtotal + deliveryFee;
+  
+  const checkoutHref = user ? '/checkout' : '/login?redirect=/checkout';
 
   if (cart.length === 0) {
     return (
@@ -46,7 +50,7 @@ export default function CartPage() {
             return (
                 <Card key={item.id} className="flex items-center p-4">
                     <div className="relative h-24 w-24 rounded-md overflow-hidden mr-4">
-                        <Image src={imageUrl} alt={item.title} fill className="object-cover" data-ai-hint={item.imageHint} />
+                        <img src={imageUrl} alt={item.title} className="object-cover w-full h-full" data-ai-hint={item.imageHint} />
                     </div>
                     <div className="flex-grow grid gap-1">
                         <h3 className="font-semibold">{item.title}</h3>
@@ -103,7 +107,7 @@ export default function CartPage() {
           </CardContent>
           <CardFooter>
             <Button className="w-full" size="lg" asChild>
-                <Link href="/checkout">Proceed to Checkout</Link>
+                <Link href={checkoutHref}>Proceed to Checkout</Link>
             </Button>
           </CardFooter>
         </Card>
