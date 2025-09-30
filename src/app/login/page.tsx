@@ -217,30 +217,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
-      <div className="flex items-center justify-center py-12">
-        <div className="mx-auto grid w-[380px] gap-6">
-          <div className="grid gap-2 text-center">
-             <Link href="/" className="flex items-center justify-center mb-4">
-                <GullyBazaarLogo className="h-28 w-auto" />
-            </Link>
-          </div>
-
-          {!selectedRole ? (
-            <RoleSelector onSelectRole={handleSelectRole} />
-          ) : (
-            <LoginForm userType={selectedRole as UserType} onBack={handleBack} />
-          )}
-          
+    <div className="w-full min-h-screen flex items-center justify-center py-12">
+      <div className="mx-auto grid w-[380px] gap-6">
+        <div className="grid gap-2 text-center">
+            <Link href="/" className="flex items-center justify-center mb-4">
+              <GullyBazaarLogo className="h-28 w-auto" />
+          </Link>
         </div>
-      </div>
-      <div className="hidden bg-muted lg:block">
-        <img
-          src="https://storage.googleapis.com/project-spark-348216/1719565575294_13054.png"
-          alt="GullyBazaar delivery of groceries to a customer's doorstep"
-          className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-          data-ai-hint="grocery delivery"
-        />
+
+        {!selectedRole ? (
+          <RoleSelector onSelectRole={handleSelectRole} />
+        ) : (
+          <LoginForm userType={selectedRole as UserType} onBack={handleBack} />
+        )}
+        
       </div>
     </div>
   )
