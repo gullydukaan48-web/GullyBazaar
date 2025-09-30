@@ -22,7 +22,6 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
-import { isPincodeServiceable } from '@/lib/pincodes';
 import { useLocation } from '@/context/location-context';
 
 export default function DeliveryPartnerRegisterPage() {
@@ -48,14 +47,7 @@ export default function DeliveryPartnerRegisterPage() {
         toast({ title: 'Please select a vehicle type.', variant: 'destructive' });
         return;
     }
-     if (!isPincodeServiceable(pincode, serviceablePincodes)) {
-        toast({
-            title: "Pincode Not Serviceable",
-            description: "Sorry, we do not currently operate in this area for delivery partners.",
-            variant: "destructive",
-        });
-        return;
-    }
+    
     setIsLoading(true);
 
     try {
