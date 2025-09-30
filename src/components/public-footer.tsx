@@ -12,14 +12,12 @@ export default function PublicFooter() {
               <h3 className="font-bold text-lg">For Dukaan</h3>
               <ul className="grid gap-2 text-muted-foreground">
                 <li><Link href="/register/partner" className="hover:text-primary">Partner With Us</Link></li>
-                <li><Link href="#" className="hover:text-primary">Apps For You</Link></li>
               </ul>
             </div>
             <div className="grid gap-4">
               <h3 className="font-bold text-lg">For Delivery Partner</h3>
               <ul className="grid gap-2 text-muted-foreground">
                 <li><Link href="/register/delivery" className="hover:text-primary">Partner With Us</Link></li>
-                <li><Link href="#" className="hover:text-primary">Apps For You</Link></li>
               </ul>
             </div>
           </div>
