@@ -132,8 +132,8 @@ export default function DukaanRegisterPage() {
           </div>
         </form>
          <div className="mt-4 text-center text-sm">
-          <p className="text-muted-foreground">Already have an account?&nbsp;</p>
-          <Link href="/login" className="font-semibold text-primary hover:underline">
+          Already have an account?{' '}
+          <Link href="/login?role=dukaan" className="font-semibold text-primary hover:underline">
               Login
           </Link>
         </div>
