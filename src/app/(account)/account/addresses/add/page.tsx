@@ -12,12 +12,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { isPincodeServiceable } from '@/lib/pincodes';
 
 const addressSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   address: z.string().min(5, { message: "Address must be at least 5 characters." }),
   city: z.string().min(2, { message: "City must be at least 2 characters." }),
-  pincode: z.string().length(6, { message: "Pincode must be 6 digits." }),
+  pincode: z.string().length(6, { message: "Pincode must be 6 digits." }).refine(isPincodeServiceable, { message: "Sorry, we do not currently service this pincode." }),
   phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
 });
 
@@ -33,7 +34,7 @@ export default function AddAddressPage() {
     defaultValues: {
       name: '',
       address: '',
-      city: '',
+      city: 'Hyderabad',
       pincode: '',
       phone: '',
     },
@@ -91,7 +92,7 @@ export default function AddAddressPage() {
                   <FormItem>
                     <FormLabel>City</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Bangalore" {...field} />
+                      <Input placeholder="e.g., Hyderabad" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -104,7 +105,7 @@ export default function AddAddressPage() {
                   <FormItem>
                     <FormLabel>Pincode</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 560001" {...field} />
+                      <Input placeholder="e.g., 500084" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

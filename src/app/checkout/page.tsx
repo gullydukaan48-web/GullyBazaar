@@ -25,12 +25,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import type { Order, Address } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { products } from '@/lib/data';
+import { isPincodeServiceable } from '@/lib/pincodes';
 
 const shippingSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   address: z.string().min(5, { message: "Address must be at least 5 characters." }),
   city: z.string().min(2, { message: "City must be at least 2 characters." }),
-  pincode: z.string().length(6, { message: "Pincode must be 6 digits." }),
+  pincode: z.string().length(6, { message: "Pincode must be 6 digits." }).refine(isPincodeServiceable, { message: "Sorry, we do not currently service this pincode." }),
   phone: z.string().regex(/^\d{10}$/, { message: "Phone number must be 10 digits." }),
   paymentMethod: z.enum(['cod', 'card', 'upi'], { required_error: 'You need to select a payment method.' }),
   saveAddress: z.boolean().optional(),
@@ -75,6 +76,14 @@ export default function CheckoutPage() {
       setSelectedAddress(index);
       if (index !== 'new' && user?.addresses) {
           const address = user.addresses[index];
+          if (!isPincodeServiceable(address.pincode)) {
+              toast({
+                  title: "Address Not Serviceable",
+                  description: "The selected address is in an area we don't currently serve. Please choose or add a different address.",
+                  variant: "destructive",
+              });
+              // We set the values, but the form will be invalid if they try to submit
+          }
           form.setValue('name', address.name);
           form.setValue('address', address.address);
           form.setValue('city', address.city);
@@ -188,28 +197,32 @@ export default function CheckoutPage() {
                   <div className="grid gap-4">
                     <Label className="font-semibold">Select a saved address</Label>
                     <RadioGroup value={String(selectedAddress)} onValueChange={(val) => handleAddressSelect(val === 'new' ? 'new' : Number(val))} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {user.addresses.map((addr, index) => (
-                           <Label key={index} htmlFor={`address-${index}`} className={cn("flex flex-col p-4 border rounded-lg cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary", selectedAddress === index && "bg-primary/10 border-primary")}>
-                                <div className="flex justify-between items-start">
-                                    <div className="grid gap-1 flex-1">
-                                        <div className="flex items-center gap-2">
-                                            <FormControl>
-                                                <RadioGroupItem value={String(index)} id={`address-${index}`} />
-                                            </FormControl>
-                                            <p className="font-semibold">{addr.name}</p>
+                        {user.addresses.map((addr, index) => {
+                            const isServiceable = isPincodeServiceable(addr.pincode);
+                            return (
+                                <Label key={index} htmlFor={`address-${index}`} className={cn("flex flex-col p-4 border rounded-lg cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary", selectedAddress === index && "bg-primary/10 border-primary", !isServiceable && "cursor-not-allowed bg-muted/50")}>
+                                    <div className="flex justify-between items-start">
+                                        <div className="grid gap-1 flex-1">
+                                            <div className="flex items-center gap-2">
+                                                <FormControl>
+                                                    <RadioGroupItem value={String(index)} id={`address-${index}`} disabled={!isServiceable} />
+                                                </FormControl>
+                                                <p className={cn("font-semibold", !isServiceable && "text-muted-foreground")}>{addr.name}</p>
+                                            </div>
+                                            <div className={cn("text-sm text-muted-foreground pl-6", !isServiceable && "text-destructive/80")}>
+                                                <p>{addr.address}</p>
+                                                <p>{addr.city}, {addr.pincode}</p>
+                                                <p>Phone: {addr.phone}</p>
+                                                {!isServiceable && <p className="font-semibold mt-1">Pincode not serviceable</p>}
+                                            </div>
                                         </div>
-                                        <div className="text-sm text-muted-foreground pl-6">
-                                            <p>{addr.address}</p>
-                                            <p>{addr.city}, {addr.pincode}</p>
-                                            <p>Phone: {addr.phone}</p>
-                                        </div>
+                                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive -mr-2" onClick={(e) => handleDeleteAddress(e, index)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
                                     </div>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive -mr-2" onClick={(e) => handleDeleteAddress(e, index)}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            </Label>
-                        ))}
+                                </Label>
+                            )
+                        })}
                          <Label htmlFor="address-new" className={cn("flex items-center gap-4 p-4 border rounded-lg cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary", selectedAddress === 'new' && "bg-primary/10 border-primary")}>
                             <FormControl>
                                 <RadioGroupItem value="new" id="address-new" />
@@ -256,7 +269,7 @@ export default function CheckoutPage() {
                             <FormItem>
                             <FormLabel>City</FormLabel>
                             <FormControl>
-                                <Input placeholder="Bangalore" {...field} />
+                                <Input placeholder="Hyderabad" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -269,7 +282,7 @@ export default function CheckoutPage() {
                             <FormItem>
                             <FormLabel>Pincode</FormLabel>
                             <FormControl>
-                                <Input placeholder="560001" {...field} />
+                                <Input placeholder="500084" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
