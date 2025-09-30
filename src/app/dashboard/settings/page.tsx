@@ -41,7 +41,7 @@ export default function SettingsPage() {
   React.useEffect(() => {
     // Sync local state if the context provides new initial data
     // This happens when the user data is loaded from Firestore
-    if (user && JSON.stringify(settings) !== JSON.stringify(localSettings)) {
+    if (user) {
         const newInitialSettings = {
             ...settings, // Keep local UI settings
             ownerName: user.name,
