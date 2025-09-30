@@ -147,6 +147,7 @@ export default function SettingsPage() {
               <Textarea
                 id="storeAddress"
                 value={localSettings.storeAddress} onChange={handleInputChange}
+                placeholder="e.g. 123 Main St, Kondapur, Hyderabad, Telangana 500084"
               />
             </div>
             
