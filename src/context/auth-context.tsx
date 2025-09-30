@@ -74,6 +74,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         orders: [],
         cart: [],
     };
+    
+    // SERVER-SIDE LOGIC NEEDED:
+    // When a user of type 'dukaan' is created or updates their pincode, a Cloud Function
+    // should trigger to update the 'publicConfig/serviceablePincodes' document.
+    // This function would read all 'dukaan' users, collect unique pincodes, and
+    // write them to the public document. This is crucial for the dynamic serviceability feature.
 
     try {
         await setDoc(userDocRef, newUser);

@@ -1,10 +1,10 @@
 
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useFirebase } from '@/firebase/provider';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import type { User } from '@/lib/types';
+import { doc, getDoc } from 'firebase/firestore';
 
 interface LocationContextType {
   pincode: string | null;
@@ -22,23 +22,24 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [isPincodeLoading, setIsPincodeLoading] = useState(true);
   const { firestore } = useFirebase();
 
-  // Fetch all unique pincodes from dukaan partners
+  // Fetch serviceable pincodes from a public document
   useEffect(() => {
     if (!firestore) return;
 
-    const fetchDukaanPincodes = async () => {
+    const fetchServiceablePincodes = async () => {
       setIsPincodeLoading(true);
       try {
-        const q = query(collection(firestore, 'users'), where('type', '==', 'dukaan'));
-        const querySnapshot = await getDocs(q);
-        const pincodes = new Set<string>();
-        querySnapshot.forEach((doc) => {
-          const user = doc.data() as User;
-          if (user.pincode) {
-            pincodes.add(user.pincode);
-          }
-        });
-        setServiceablePincodes(Array.from(pincodes));
+        const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
+        const docSnap = await getDoc(configDocRef);
+
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          // Assuming the document has a field 'pincodes' which is an array of strings
+          setServiceablePincodes(data.pincodes || []);
+        } else {
+          console.warn("Serviceable pincodes document not found. No areas will be serviceable.");
+          setServiceablePincodes([]);
+        }
       } catch (error) {
         console.error("Failed to fetch serviceable pincodes:", error);
       } finally {
@@ -46,7 +47,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    fetchDukaanPincodes();
+    fetchServiceablePincodes();
   }, [firestore]);
   
   // Load saved pincode from local storage
