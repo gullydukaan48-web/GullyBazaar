@@ -21,6 +21,7 @@ import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Image from 'next/image';
 
 export default function DeliveryPartnerRegisterPage() {
   const [name, setName] = React.useState('');
@@ -78,18 +79,18 @@ export default function DeliveryPartnerRegisterPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-muted/40 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-            <Link href="/" className="flex justify-center">
-                <GullyBazaarLogo className="h-28 w-auto mx-auto mb-4" />
+    <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
+      <div className="flex items-center justify-center py-12">
+        <div className="mx-auto grid w-[400px] gap-6">
+           <Link href="/" className="flex items-center justify-center -ml-4 mb-4">
+                <GullyBazaarLogo className="h-28 w-auto" />
             </Link>
-            <CardTitle className="text-2xl">Become a Delivery Partner</CardTitle>
+          <CardHeader className="text-center p-0">
+            <CardTitle className="text-3xl">Become a Delivery Partner</CardTitle>
             <CardDescription>
                 Join our fleet and start earning today.
             </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </CardHeader>
           <form onSubmit={handleRegister}>
             <div className="grid gap-4">
               <div className="grid gap-2">
@@ -152,14 +153,24 @@ export default function DeliveryPartnerRegisterPage() {
               </Button>
             </div>
           </form>
-        </CardContent>
-         <CardFooter className="flex justify-center text-sm">
+         <div className="mt-4 text-center text-sm">
             <p className="text-muted-foreground">Already have an account?&nbsp;</p>
             <Link href="/login" className="font-semibold text-primary hover:underline">
                 Login
             </Link>
-        </CardFooter>
-      </Card>
+          </div>
+        </div>
+      </div>
+       <div className="hidden bg-muted lg:block">
+        <Image
+          src="https://images.unsplash.com/photo-1620336224139-fb2206e89f89?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+          alt="Image of a delivery person on a scooter"
+          width="1920"
+          height="1080"
+          className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+          data-ai-hint="delivery scooter"
+        />
+      </div>
     </div>
   )
 }

@@ -20,6 +20,8 @@ import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
+import Image from 'next/image';
+
 
 export default function CustomerRegisterPage() {
   const [name, setName] = React.useState('');
@@ -68,18 +70,18 @@ export default function CustomerRegisterPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-muted/40 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-            <Link href="/" className="flex justify-center">
-                <GullyBazaarLogo className="h-28 w-auto mx-auto mb-4" />
+    <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
+      <div className="flex items-center justify-center py-12">
+        <div className="mx-auto grid w-[400px] gap-6">
+           <Link href="/" className="flex items-center justify-center -ml-4 mb-4">
+                <GullyBazaarLogo className="h-28 w-auto" />
             </Link>
-            <CardTitle className="text-2xl">Create a Customer Account</CardTitle>
+          <CardHeader className="text-center p-0">
+            <CardTitle className="text-3xl">Create an Account</CardTitle>
             <CardDescription>
                 Sign up to start shopping from your local stores.
             </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </CardHeader>
           <form onSubmit={handleRegister}>
             <div className="grid gap-4">
               <div className="grid gap-2">
@@ -144,14 +146,24 @@ export default function CustomerRegisterPage() {
               </Button>
             </div>
           </form>
-        </CardContent>
-         <CardFooter className="flex justify-center text-sm">
+         <div className="mt-4 text-center text-sm">
             <p className="text-muted-foreground">Already have an account?&nbsp;</p>
             <Link href="/login" className="font-semibold text-primary hover:underline">
                 Login
             </Link>
-        </CardFooter>
-      </Card>
+          </div>
+        </div>
+      </div>
+       <div className="hidden bg-muted lg:block">
+        <Image
+          src="https://images.unsplash.com/photo-1601599561213-832382fd0754?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+          alt="Image of a person shopping"
+          width="1920"
+          height="1080"
+          className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+          data-ai-hint="person shopping"
+        />
+      </div>
     </div>
   )
 }
