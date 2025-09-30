@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useSearchParams } from 'next/navigation';
@@ -51,9 +52,6 @@ export default function CategoryClientPage({ category, products }: { category: C
   return (
     <div className="bg-background">
       <div className="container py-8">
-        <Link href="/" className="text-sm text-primary hover:underline mb-6 block">
-          &larr; Back to Home
-        </Link>
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-8 items-start">
           <aside className="w-full md:sticky top-24 self-start hidden md:block">
               <h2 className="text-lg font-semibold text-foreground mb-4">{category.name}</h2>

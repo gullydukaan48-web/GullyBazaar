@@ -72,7 +72,6 @@ function SearchResults() {
 
   return (
     <div className="container py-12">
-      <Link href="/" className="text-sm text-primary hover:underline mb-8 block">&larr; Back to Home</Link>
       
       {query ? (
         <>

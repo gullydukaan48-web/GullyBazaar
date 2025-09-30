@@ -19,7 +19,6 @@ export default function ProductsPage() {
 
   return (
     <div className="container py-12">
-      <Link href="/" className="text-sm text-primary hover:underline mb-4 block">&larr; Back to Home</Link>
       <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-center mb-12 capitalize">
         {title}
       </h1>
