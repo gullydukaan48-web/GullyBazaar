@@ -234,7 +234,7 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="hidden bg-muted lg:block">
-        <Image
+        <img
           src="https://storage.googleapis.com/project-spark-348216/1719565575294_13054.png"
           alt="GullyBazaar delivery of groceries to a customer's doorstep"
           width="1920"
