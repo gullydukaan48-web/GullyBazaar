@@ -101,6 +101,20 @@
         }
       },
       "required": ["id", "customerId", "dukaanId", "date", "status", "items", "total", "shippingAddress"]
+    },
+    "PublicConfig": {
+        "title": "Public Configuration",
+        "description": "Stores public configuration data that is safe for all clients to read.",
+        "type": "object",
+        "properties": {
+            "pincodes": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "An array of all unique, serviceable pincodes based on Dukaan locations."
+            }
+        }
     }
   },
   "auth": {
@@ -126,6 +140,12 @@
             "$ref": "#/entities/Order"
         },
         "description": "Stores all orders from all dukaans. Security rules will manage access."
+    },
+    "/publicConfig/serviceablePincodes": {
+        "schema": {
+            "$ref": "#/entities/PublicConfig"
+        },
+        "description": "A publicly readable document containing the list of all active service pincodes. This should be updated by a server-side function when dukaans are added or updated."
     }
   }
 }
