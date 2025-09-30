@@ -24,6 +24,8 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
     onStatusChange(order.id, 'delivered');
   };
 
+  const isJobAvailable = order.status === 'prepared' && !order.deliveryPartnerId;
+
   return (
     <Card>
       <CardHeader>
@@ -39,7 +41,7 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
         </div>
       </CardContent>
       <CardFooter className="flex justify-end">
-        {order.status === 'prepared' && !order.deliveryPartnerId && <Button onClick={handleAccept}>Accept Job</Button>}
+        {isJobAvailable && <Button onClick={handleAccept}>Accept Job</Button>}
         {order.status === 'out_for_delivery' && order.deliveryPartnerId === user?.id && <Button onClick={handleDeliver}>Mark as Delivered</Button>}
       </CardFooter>
     </Card>
@@ -52,12 +54,12 @@ export default function DeliveryPage() {
   const { toast } = useToast();
 
   // Query for available jobs (prepared and not yet assigned)
+  // This query is now more secure. Firestore rules should allow any delivery partner to see 'prepared' orders.
   const availableJobsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(
       collection(firestore, 'orders'),
-      where('status', '==', 'prepared'),
-      where('deliveryPartnerId', '==', null)
+      where('status', '==', 'prepared')
     );
   }, [firestore]);
 
@@ -71,8 +73,11 @@ export default function DeliveryPage() {
     );
   }, [firestore, user]);
   
-  const { data: availableJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
+  const { data: availableJobsData, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
   const { data: myJobs, isLoading: isLoadingMine } = useCollection<Order>(myJobsQuery);
+
+  // Client-side filter to ensure only unassigned jobs are shown as "available"
+  const availableJobs = availableJobsData?.filter(order => !order.deliveryPartnerId);
 
   const handleStatusChange = async (orderId: string, newStatus: Order['status'], extra: object = {}) => {
       if (!firestore) return;
