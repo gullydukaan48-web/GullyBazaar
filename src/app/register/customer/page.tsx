@@ -21,12 +21,14 @@ import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
+import { isPincodeServiceable } from '@/lib/pincodes';
 
 
 export default function CustomerRegisterPage() {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [phone, setPhone] = React.useState('');
+  const [pincode, setPincode] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -37,6 +39,14 @@ export default function CustomerRegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isPincodeServiceable(pincode)) {
+        toast({
+            title: "Pincode Not Serviceable",
+            description: "Sorry, we do not currently operate in this area.",
+            variant: "destructive",
+        });
+        return;
+    }
     setIsLoading(true);
     
     try {
@@ -44,6 +54,7 @@ export default function CustomerRegisterPage() {
             name,
             email,
             phone,
+            pincode,
             type: 'customer',
         };
 
@@ -114,6 +125,17 @@ export default function CustomerRegisterPage() {
                 placeholder="10-digit mobile number"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+             <div className="grid gap-2">
+              <Label htmlFor="pincode">Pincode</Label>
+              <Input
+                id="pincode"
+                placeholder="6-digit pincode"
+                value={pincode}
+                onChange={(e) => setPincode(e.target.value)}
                 required
                 disabled={isLoading}
               />

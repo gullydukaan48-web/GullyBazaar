@@ -27,6 +27,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSettings } from '@/context/settings-context';
 import type { Settings } from '@/context/settings-context';
 import { useAuth } from '@/context/auth-context';
+import { isPincodeServiceable } from '@/lib/pincodes';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -78,6 +79,14 @@ export default function SettingsPage() {
   }
 
   const handleSaveChanges = () => {
+    if (localSettings.pincode && !isPincodeServiceable(localSettings.pincode)) {
+        toast({
+            title: "Pincode Not Serviceable",
+            description: "Sorry, we do not currently operate in this area.",
+            variant: "destructive",
+        });
+        return;
+    }
     // Make sure numbers are numbers, not empty strings
     const settingsToSave = {
       ...localSettings,
@@ -87,10 +96,11 @@ export default function SettingsPage() {
     setSettings(settingsToSave);
 
     // Sync with auth context
-    if (user && user.type === 'vendor') {
+    if (user && user.type === 'dukaan') {
         updateUser({
             name: settingsToSave.ownerName,
             email: settingsToSave.ownerEmail,
+            pincode: settingsToSave.pincode,
         });
     }
 
@@ -142,12 +152,18 @@ export default function SettingsPage() {
                 value={localSettings.storeDescription} onChange={handleInputChange}
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="storeAddress">Full Address</Label>
-              <Textarea
-                id="storeAddress"
-                value={localSettings.storeAddress} onChange={handleInputChange}
-              />
+             <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="storeAddress">Full Address</Label>
+                    <Textarea
+                        id="storeAddress"
+                        value={localSettings.storeAddress} onChange={handleInputChange}
+                    />
+                </div>
+                 <div className="grid gap-2">
+                    <Label htmlFor="pincode">Dukaan Pincode</Label>
+                    <Input id="pincode" value={localSettings.pincode} onChange={handleInputChange} placeholder="6-digit pincode" />
+                </div>
             </div>
             
           </CardContent>

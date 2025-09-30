@@ -9,6 +9,7 @@ export interface Settings {
   storeTagline: string;
   storeDescription: string;
   storeAddress: string;
+  pincode: string;
   instagramUrl: string;
   facebookUrl: string;
   twitterUrl: string;
@@ -34,6 +35,7 @@ const initialSettings: Settings = {
   storeTagline: "",
   storeDescription: "",
   storeAddress: "",
+  pincode: "",
   instagramUrl: "",
   facebookUrl: "",
   twitterUrl: "",

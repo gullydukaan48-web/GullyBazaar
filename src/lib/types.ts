@@ -139,6 +139,7 @@ export type User = {
   name: string;
   email: string;
   phone?: string;
+  pincode?: string;
   type: UserType;
   // Vehicle details for delivery partners
   vehicleType?: 'bike' | 'scooter' | 'bicycle';

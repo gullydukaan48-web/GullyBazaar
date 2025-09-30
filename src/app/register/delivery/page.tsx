@@ -22,11 +22,13 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
+import { isPincodeServiceable } from '@/lib/pincodes';
 
 export default function DeliveryPartnerRegisterPage() {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [phone, setPhone] = React.useState('');
+  const [pincode, setPincode] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const [vehicleType, setVehicleType] = React.useState<'bike' | 'scooter' | 'bicycle' | ''>('');
@@ -44,6 +46,14 @@ export default function DeliveryPartnerRegisterPage() {
         toast({ title: 'Please select a vehicle type.', variant: 'destructive' });
         return;
     }
+     if (!isPincodeServiceable(pincode)) {
+        toast({
+            title: "Pincode Not Serviceable",
+            description: "Sorry, we do not currently operate in this area for delivery partners.",
+            variant: "destructive",
+        });
+        return;
+    }
     setIsLoading(true);
 
     try {
@@ -51,6 +61,7 @@ export default function DeliveryPartnerRegisterPage() {
             name,
             email,
             phone,
+            pincode,
             type: 'delivery',
             vehicleType: vehicleType,
             licensePlate,
@@ -105,6 +116,10 @@ export default function DeliveryPartnerRegisterPage() {
                   <Label htmlFor="phone">Mobile Number</Label>
                   <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required disabled={isLoading} />
               </div>
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="pincode">Service Pincode</Label>
+                <Input id="pincode" value={pincode} onChange={(e) => setPincode(e.target.value)} required disabled={isLoading} placeholder="6-digit pincode" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
