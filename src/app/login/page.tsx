@@ -167,7 +167,7 @@ export default function LoginPage() {
   return (
     <div className="container py-12 flex flex-col items-center justify-center gap-6">
       <Link href="/">
-        <GullyBazaarLogo className="h-24" />
+        <GullyBazaarLogo className="h-28" />
       </Link>
       <Tabs defaultValue="customer" className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-4">

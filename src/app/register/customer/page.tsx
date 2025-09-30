@@ -72,7 +72,7 @@ export default function CustomerRegisterPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
             <Link href="/" className="flex justify-center">
-                <GullyBazaarLogo className="h-20 w-auto mx-auto mb-4" />
+                <GullyBazaarLogo className="h-24 w-auto mx-auto mb-4" />
             </Link>
             <CardTitle className="text-2xl">Create a Customer Account</CardTitle>
             <CardDescription>

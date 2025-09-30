@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
             <Link href="/" className="flex justify-center">
-                <GullyBazaarLogo className="h-20 w-auto mx-auto mb-4" />
+                <GullyBazaarLogo className="h-24 w-auto mx-auto mb-4" />
             </Link>
           <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>
