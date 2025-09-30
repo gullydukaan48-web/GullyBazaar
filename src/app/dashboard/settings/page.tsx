@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useRef } from 'react';
@@ -38,23 +39,25 @@ export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
-    // Sync local state if the user context provides new initial data
-    if (user && !settings.ownerName) {
+    // Sync local state if the context provides new initial data
+    // This happens when the user data is loaded from Firestore
+    if (user && JSON.stringify(settings) !== JSON.stringify(localSettings)) {
         const newInitialSettings = {
-            ...settings,
+            ...settings, // Keep local UI settings
             ownerName: user.name,
             ownerEmail: user.email,
-            ownerPhone: user.phone,
-            pincode: user.pincode,
+            ownerPhone: user.phone || '',
+            pincode: user.pincode || '',
             storeName: user.storeName || '',
         };
-        setLocalSettings(newInitialSettings);
-        setSettings(newInitialSettings);
-    } else {
-        setLocalSettings(settings);
+        
+        // Only update if there's a difference to prevent loops
+        if (JSON.stringify(newInitialSettings) !== JSON.stringify(localSettings)) {
+          setLocalSettings(newInitialSettings);
+        }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings, user]);
+  }, [user, settings]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -98,10 +101,11 @@ export default function SettingsPage() {
       ...localSettings,
       deliveryRadius: Number(localSettings.deliveryRadius) || 0,
       deliveryFee: Number(localSettings.deliveryFee) || 0,
-    }
+    };
+    // Save to local storage (UI state)
     setSettings(settingsToSave);
 
-    // Sync with auth context
+    // Sync core user details with auth context and Firestore
     if (user && user.type === 'dukaan') {
         updateUser({
             name: settingsToSave.ownerName,
@@ -120,7 +124,20 @@ export default function SettingsPage() {
   };
   
   const handleCancel = () => {
-    setLocalSettings(settings);
+    // Revert local changes back to the master settings from context
+    if (user) {
+       const masterSettings = {
+            ...settings, // Keep local UI settings
+            ownerName: user.name,
+            ownerEmail: user.email,
+            ownerPhone: user.phone || '',
+            pincode: user.pincode || '',
+            storeName: user.storeName || '',
+        };
+        setLocalSettings(masterSettings);
+    } else {
+        setLocalSettings(settings);
+    }
   }
 
   const avatar = localSettings.avatar;
@@ -324,3 +341,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+    

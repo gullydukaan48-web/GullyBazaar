@@ -13,7 +13,7 @@ import {
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, addDoc, collection } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, addDoc, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 
@@ -38,6 +38,25 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// This function should be triggered server-side (e.g., via a Cloud Function)
+// for security and scalability in a production app. For this prototype,
+// we'll call it from the client after a Dukaan user is created or updated.
+async function updateServiceablePincodes(firestore: any) {
+  if (!firestore) return;
+  const dukaansQuery = query(collection(firestore, "users"), where("type", "==", "dukaan"));
+  const querySnapshot = await getDocs(dukaansQuery);
+  const pincodes = new Set<string>();
+  querySnapshot.forEach((doc) => {
+    const user = doc.data() as User;
+    if (user.pincode) {
+      pincodes.add(user.pincode);
+    }
+  });
+
+  const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
+  await setDoc(configDocRef, { pincodes: Array.from(pincodes) }, { merge: true });
+}
 
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -74,16 +93,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         orders: [],
         cart: [],
     };
-    
-    // SERVER-SIDE LOGIC NEEDED:
-    // When a user of type 'dukaan' is created or updates their pincode, a Cloud Function
-    // should trigger to update the 'publicConfig/serviceablePincodes' document.
-    // This function would read all 'dukaan' users, collect unique pincodes, and
-    // write them to the public document. This is crucial for the dynamic serviceability feature.
 
     try {
         await setDoc(userDocRef, newUser);
         setUser(newUser); // Set the local user state
+        
+        if (newUser.type === 'dukaan') {
+            // After creating a new dukaan, update the public pincode list
+            await updateServiceablePincodes(firestore);
+        }
+
     } catch (serverError) {
         const permissionError = new FirestorePermissionError({
             path: userDocRef.path,
@@ -240,10 +259,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   const updateUser = async (details: Partial<User>) => {
     if (user && firestore) {
+        const wasDukaan = user.type === 'dukaan';
+        const oldPincode = user.pincode;
+
         const updatedUser = { ...user, ...details };
         const userDocRef = doc(firestore, 'users', user.id);
         await updateDoc(userDocRef, details);
         setUser(updatedUser);
+
+        // If the user is a dukaan and their pincode changed, update the public list
+        if (wasDukaan && details.pincode && details.pincode !== oldPincode) {
+            await updateServiceablePincodes(firestore);
+        }
     }
   }
 
@@ -262,3 +289,5 @@ export function useAuth() {
   }
   return context;
 }
+
+    
