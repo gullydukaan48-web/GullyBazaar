@@ -5,7 +5,7 @@ export default function PublicFooter() {
   return (
     <footer className="border-t bg-card">
       <div className="container py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-center md:text-left">
+        <div className="flex flex-col md:flex-row gap-8 text-center md:text-left justify-around">
             <div className="grid gap-4">
               <h3 className="font-bold text-lg">For Dukaan</h3>
               <ul className="grid gap-2 text-muted-foreground">
