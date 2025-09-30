@@ -22,7 +22,6 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
-import { useLocation } from '@/context/location-context';
 
 export default function DeliveryPartnerRegisterPage() {
   const [name, setName] = React.useState('');
@@ -38,7 +37,6 @@ export default function DeliveryPartnerRegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { register } = useAuth();
-  const { serviceablePincodes } = useLocation();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +110,7 @@ export default function DeliveryPartnerRegisterPage() {
               </div>
             </div>
             <div className="grid gap-2">
-                <Label htmlFor="pincode">Service Pincode</Label>
+                <Label htmlFor="pincode">Primary Service Pincode</Label>
                 <Input id="pincode" value={pincode} onChange={(e) => setPincode(e.target.value)} required disabled={isLoading} placeholder="6-digit pincode" />
             </div>
             <div className="grid grid-cols-2 gap-4">

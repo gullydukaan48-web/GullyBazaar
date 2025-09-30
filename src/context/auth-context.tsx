@@ -13,7 +13,7 @@ import {
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, addDoc, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, arrayUnion, addDoc, collection, getDocs, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 
@@ -39,37 +39,32 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// This function should be triggered server-side (e.g., via a Cloud Function)
-// for security and scalability in a production app. For this prototype,
-// we'll call it from the client to simulate the backend logic.
-// This is the AI logic that makes the service area dynamic.
-async function updateServiceablePincodes(firestore: any) {
+// This function simulates a server-side update.
+// In a production app, this would be a Cloud Function triggered by a Dukaan user document update.
+async function updateServiceablePincodes(firestore: any, pincode: string) {
   if (!firestore) return;
   
+  const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
+  
   try {
-    const dukaansQuery = query(collection(firestore, "users"), where("type", "==", "dukaan"));
-    const querySnapshot = await getDocs(dukaansQuery);
-    const pincodes = new Set<string>();
-    querySnapshot.forEach((doc) => {
-      const user = doc.data() as User;
-      if (user.pincode) {
-        pincodes.add(user.pincode);
-      }
+    // Atomically add the new pincode to the array of serviceable pincodes.
+    // arrayUnion prevents duplicates.
+    await updateDoc(configDocRef, {
+      pincodes: arrayUnion(pincode)
     });
-
-    const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
-    // This overwrites the document with the fresh list of pincodes.
-    // In a real app, security rules should restrict this write to a trusted server/admin role.
-    await setDoc(configDocRef, { pincodes: Array.from(pincodes) });
-
-    console.log('Successfully updated serviceable pincodes:', Array.from(pincodes));
-
+    console.log(`Pincode ${pincode} added to serviceable list.`);
   } catch (e) {
+    // If the document doesn't exist, create it.
+    if ((e as any).code === 'not-found') {
+      try {
+        await setDoc(configDocRef, { pincodes: [pincode] });
+        console.log(`Created serviceable pincodes list with pincode: ${pincode}`);
+      } catch (createError) {
+        console.error("Failed to create serviceable pincodes document:", createError);
+      }
+    } else {
       console.error("Failed to update serviceable pincodes:", e);
-      // In a real app with proper rules, this should only fail if the server function has an error.
-      // We will allow it to fail silently on the client for this prototype if rules aren't set up.
-      // The developer would need to ensure `publicConfig/serviceablePincodes` is writable by the user
-      // for this simulation to work, which is not recommended for production.
+    }
   }
 }
 
@@ -114,8 +109,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(newUser); // Set the local user state
         
         // If a new Dukaan is created, trigger the pincode update.
-        if (newUser.type === 'dukaan') {
-            await updateServiceablePincodes(firestore);
+        if (newUser.type === 'dukaan' && newUser.pincode) {
+            await updateServiceablePincodes(firestore, newUser.pincode);
+        }
+        if (newUser.type === 'delivery' && newUser.pincode) {
+          // You might want to add delivery partner pincodes to a separate list
+          // or handle them differently depending on business logic.
+          // For now, we assume they operate within dukaan-defined pincodes.
         }
 
     } catch (serverError) {
@@ -155,7 +155,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 
                 setUser(userData);
             } else {
-                console.log("User authenticated but profile document not found. It might be in the process of being created.");
+                 const isKnownAdmin = fbUser.email === 'admin@gullybazaar.com';
+                 if (isKnownAdmin) {
+                    const adminDetails = { 
+                        name: 'Admin', 
+                        email: fbUser.email!,
+                        phone: '',
+                        pincode: '',
+                        type: 'admin' as UserType 
+                    };
+                    await createUserProfile(fbUser, adminDetails);
+                 } else {
+                    console.log("User authenticated but profile document not found. It might be in the process of being created.");
+                 }
             }
         } else {
             setFirebaseUser(null);
@@ -202,6 +214,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const userData = { id: userDoc.id, ...userDoc.data() } as User;
         // User data (and cart) will be loaded by the onAuthStateChanged effect
         return userData;
+    } else {
+        // Special case for admin login if profile doesn't exist yet
+        if (email === 'admin@gullybazaar.com') {
+             const adminDetails = { 
+                name: 'Admin', 
+                email: email,
+                phone: '',
+                pincode: '',
+                type: 'admin' as UserType 
+            };
+            await createUserProfile(userCredential.user, adminDetails);
+            return (await getDoc(userDocRef)).data() as User;
+        }
     }
 
     throw new Error('User data not found in Firestore.');
@@ -284,7 +309,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // If the user is a dukaan and their pincode changed, trigger the public list update
         if (wasDukaan && details.pincode && details.pincode !== oldPincode) {
-            await updateServiceablePincodes(firestore);
+            await updateServiceablePincodes(firestore, details.pincode);
         }
     }
   }
@@ -304,4 +329,3 @@ export function useAuth() {
   }
   return context;
 }
-

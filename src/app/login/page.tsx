@@ -19,10 +19,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike } from 'lucide-react';
+import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, Shield } from 'lucide-react';
 import Image from 'next/image';
 
-type Role = 'customer' | 'dukaan' | 'delivery' | null;
+type Role = 'customer' | 'dukaan' | 'delivery' | 'admin' | null;
 
 function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null>) => void }) {
   return (
@@ -49,6 +49,13 @@ function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, nul
                  <div className='grid'>
                     <span className='font-semibold'>Delivery Partner</span>
                     <span className='font-normal text-muted-foreground text-xs'>View and manage your deliveries.</span>
+                </div>
+            </Button>
+            <Button variant="outline" size="lg" className="justify-start h-14 text-left" onClick={() => onSelectRole('admin')}>
+                <Shield className="mr-4" />
+                 <div className='grid'>
+                    <span className='font-semibold'>Admin</span>
+                    <span className='font-normal text-muted-foreground text-xs'>Manage the GullyBazaar platform.</span>
                 </div>
             </Button>
         </div>
@@ -90,10 +97,10 @@ function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => voi
           router.push('/dashboard');
           break;
         case 'admin':
-          router.push('/admin');
+          router.push('/admin/dashboard');
           break;
         case 'delivery':
-          router.push('/delivery'); // This route doesn't exist yet, but for future use
+          router.push('/delivery');
           break;
         case 'customer':
         default:

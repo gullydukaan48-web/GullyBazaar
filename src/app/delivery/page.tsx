@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useMemo } from 'react';
@@ -17,7 +16,6 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
   const { user } = useAuth();
   
   const handleAccept = () => {
-    // When accepting, we set the delivery partner ID, name, and mark as unavailable
     onStatusChange(order.id, 'out_for_delivery', { 
         deliveryPartnerId: user?.id, 
         deliveryPartnerName: user?.name,
@@ -29,7 +27,7 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
     onStatusChange(order.id, 'delivered');
   };
 
-  const isJobAvailable = order.isAvailable === true && !order.deliveryPartnerId;
+  const isJobAvailable = order.status === 'prepared' && !order.deliveryPartnerId;
 
   return (
     <Card>
@@ -60,8 +58,7 @@ export default function DeliveryPage() {
 
   const availableJobsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // This query is now more specific. A security rule can be written to allow reads for any 'delivery' user
-    // on documents where `status` is 'prepared'.
+    // Securely query for orders that are prepared and available for pickup.
     return query(
       collection(firestore, 'orders'),
       where('status', '==', 'prepared')
@@ -81,9 +78,9 @@ export default function DeliveryPage() {
   const { data: preparedJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
   const { data: myJobs, isLoading: isLoadingMine } = useCollection<Order>(myJobsQuery);
 
-  // Client-side filter to ensure jobs aren't already taken
+  // Client-side filter to ensure jobs aren't already taken by another partner
   const availableJobs = useMemo(() => {
-    return preparedJobs?.filter(job => job.isAvailable && !job.deliveryPartnerId) || [];
+    return preparedJobs?.filter(job => !job.deliveryPartnerId) || [];
   }, [preparedJobs]);
 
 
