@@ -18,10 +18,10 @@ export function GullyBazaarLogo({ className }: { className?: string }) {
           `}
         </style>
       </defs>
-      <g fill="currentColor">
+      <g>
         {/* Shopping Bag Icon */}
-        <path d="M20,30 L80,30 L85,75 L15,75 Z" />
-        <path d="M35,28 C35,15 65,15 65,28" stroke="currentColor" strokeWidth="6" fill="none" />
+        <path d="M20,30 L80,30 L85,75 L15,75 Z" fill="#C77DFF" />
+        <path d="M35,28 C35,15 65,15 65,28" stroke="#C77DFF" strokeWidth="6" fill="none" />
       </g>
       {/* Text */}
       <text
@@ -30,7 +30,7 @@ export function GullyBazaarLogo({ className }: { className?: string }) {
         textAnchor="middle"
         className="gullybazaar-font"
         fontSize="16"
-        fill="currentColor"
+        fill="#333333"
       >
         GullyBazaar
       </text>
