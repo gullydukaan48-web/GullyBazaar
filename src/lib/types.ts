@@ -1,4 +1,5 @@
 
+
 export type StatusHistory = {
   status: Order['status'];
   timestamp: string; // ISO date string
@@ -10,6 +11,7 @@ export type Order = {
   customerName: string; // Denormalized for easy display
   dukaanId: string;
   deliveryPartnerId?: string;
+  deliveryPartnerName?: string;
   items: CartItem[];
   total: number;
   status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'rejected';

@@ -18,13 +18,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal, Loader2 } from "lucide-react"
+import { MoreHorizontal, Loader2, Check, X, Truck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useAuth, useFirebase } from "@/context/auth-context"
 import { useCollection } from "@/firebase"
-import { collection, query, where, doc, updateDoc } from "firebase/firestore"
+import { collection, query, where, doc, updateDoc, arrayUnion } from "firebase/firestore"
 import { useMemo } from "react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -43,15 +43,17 @@ export default function OrderList() {
   const handleStatusChange = async (orderId: string, newStatus: Order["status"]) => {
     if (!firestore) return;
     const orderRef = doc(firestore, "orders", orderId);
+    const order = orders?.find(o => o.id === orderId);
+    if (!order) return;
+    
     try {
         await updateDoc(orderRef, { 
             status: newStatus,
-            // In a real app, you would use serverTimestamp here
-            statusHistory: [...(orders?.find(o => o.id === orderId)?.statusHistory || []), { status: newStatus, timestamp: new Date().toISOString() }]
+            statusHistory: arrayUnion({ status: newStatus, timestamp: new Date().toISOString() })
         });
         toast({
             title: "Order Updated",
-            description: `Order #${orderId} has been marked as ${newStatus.replace(/_/g, ' ')}.`,
+            description: `Order #${orderId.slice(-6).toUpperCase()} has been marked as ${newStatus.replace(/_/g, ' ')}.`,
         });
     } catch (error) {
         console.error("Error updating order status:", error);
@@ -117,24 +119,32 @@ export default function OrderList() {
             <TableCell className="text-center">
               {order.status === 'placed' ? (
                 <div className="flex justify-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleStatusChange(order.id, 'rejected')} className="text-destructive hover:border-destructive/80 hover:text-destructive">Reject</Button>
-                    <Button size="sm" onClick={() => handleStatusChange(order.id, 'confirmed')}>Accept</Button>
+                    <Button variant="outline" size="sm" onClick={() => handleStatusChange(order.id, 'rejected')} className="text-destructive hover:border-destructive/80 hover:text-destructive">
+                        <X className="mr-2 h-4 w-4" /> Reject
+                    </Button>
+                    <Button size="sm" onClick={() => handleStatusChange(order.id, 'confirmed')}>
+                        <Check className="mr-2 h-4 w-4" /> Accept
+                    </Button>
                 </div>
+              ) : order.status === 'confirmed' ? (
+                 <Button size="sm" onClick={() => handleStatusChange(order.id, 'prepared')}>
+                    Mark as Prepared
+                </Button>
               ) : (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" disabled={order.status === 'cancelled' || order.status === 'rejected' || order.status === 'delivered'}>
                       <MoreHorizontal className="h-4 w-4" />
                       <span className="sr-only">Order Actions</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem>View Details</DropdownMenuItem>
-                    {order.status === 'confirmed' && (
-                        <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'prepared')}>Mark as Prepared</DropdownMenuItem>
-                    )}
                     {order.status === 'prepared' && (
-                        <DropdownMenuItem onSelect={() => handleStatusChange(order.id, 'out_for_delivery')}>Assign for Delivery</DropdownMenuItem>
+                        <DropdownMenuItem disabled>
+                            <Truck className="mr-2 h-4 w-4" />
+                            Awaiting Delivery Partner
+                        </DropdownMenuItem>
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>

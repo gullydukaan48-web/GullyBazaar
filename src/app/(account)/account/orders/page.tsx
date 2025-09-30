@@ -11,11 +11,11 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Package, Loader2 } from 'lucide-react';
-import React, { useMemo } from 'react';
+import { Package, Loader2, CheckCircle, CircleDot, Truck, ShoppingCart, User, MapPin } from 'lucide-react';
+import React, { useMemo, useEffect } from 'react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import Invoice from '@/components/invoice';
-import type { Order } from '@/lib/types';
+import type { Order, StatusHistory } from '@/lib/types';
 import { useSettings } from '@/context/settings-context';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
@@ -30,9 +30,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { useCollection } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-
+import { useCollection, useDoc } from '@/firebase';
+import { collection, query, where, doc, onSnapshot } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 function OrderActions({ order }: { order: Order }) {
     const { addVariantToCart } = useCart();
@@ -109,29 +115,120 @@ function OrderActions({ order }: { order: Order }) {
     );
 }
 
+const statusIcons = {
+    placed: <ShoppingCart className="h-5 w-5" />,
+    confirmed: <CheckCircle className="h-5 w-5" />,
+    prepared: <Package className="h-5 w-5" />,
+    out_for_delivery: <Truck className="h-5 w-5" />,
+    delivered: <User className="h-5 w-5" />,
+    cancelled: <X className="h-5 w-5 text-destructive" />,
+    rejected: <X className="h-5 w-5 text-destructive" />,
+};
 
-function OrderCard({ order, settings }: { order: Order, settings: any }) {
+const statusDescriptions = {
+    placed: "Your order has been placed and is waiting for confirmation from the store.",
+    confirmed: "The store has confirmed your order and will start preparing it soon.",
+    prepared: "Your order is prepared and is waiting for a delivery partner to be assigned.",
+    out_for_delivery: "A delivery partner has picked up your order and is on their way.",
+    delivered: "Your order has been delivered.",
+    cancelled: "Your order has been cancelled.",
+    rejected: "The store has rejected your order. Any payment made will be refunded.",
+};
+
+
+function OrderStatusTracker({ statusHistory, currentStatus }: { statusHistory: StatusHistory[], currentStatus: Order['status'] }) {
+    const statuses: Order['status'][] = ['placed', 'confirmed', 'prepared', 'out_for_delivery', 'delivered'];
+    const currentIndex = statuses.indexOf(currentStatus);
+    
+    if (currentStatus === 'cancelled' || currentStatus === 'rejected') {
+        return <div className="text-center text-destructive font-semibold p-4">Order {currentStatus}</div>;
+    }
+
+    return (
+        <div className="flex justify-between items-center py-4 px-2">
+            <TooltipProvider>
+            {statuses.map((status, index) => {
+                const isActive = index <= currentIndex;
+                const historyEntry = statusHistory.find(h => h.status === status);
+                return (
+                    <React.Fragment key={status}>
+                        <Tooltip>
+                            <TooltipTrigger>
+                                <div className="flex flex-col items-center gap-2">
+                                    <div className={cn(
+                                        "h-10 w-10 rounded-full flex items-center justify-center text-muted-foreground bg-muted",
+                                        isActive && "bg-primary text-primary-foreground"
+                                    )}>
+                                        {statusIcons[status]}
+                                    </div>
+                                    <p className={cn("text-xs text-muted-foreground", isActive && "text-primary font-semibold")}>
+                                        {status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                    </p>
+                                </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p className="max-w-xs">{statusDescriptions[status]}</p>
+                                {historyEntry && <p className="text-xs text-muted-foreground mt-1">{new Date(historyEntry.timestamp).toLocaleString()}</p>}
+                            </TooltipContent>
+                        </Tooltip>
+                        {index < statuses.length - 1 && (
+                             <div className={cn("flex-1 h-1 bg-muted", isActive && currentIndex > index && "bg-primary")}></div>
+                        )}
+                    </React.Fragment>
+                )
+            })}
+            </TooltipProvider>
+        </div>
+    );
+}
+
+function OrderCard({ order: initialOrder }: { order: Order }) {
+    const { firestore } = useFirebase();
+    const { toast } = useToast();
+    const { data: order, isLoading } = useDoc<Order>(firestore ? doc(firestore, 'orders', initialOrder.id) : null);
+    
+    useEffect(() => {
+        if (order && initialOrder.status !== order.status) {
+            toast({
+                title: 'Order Status Updated',
+                description: `Order #${order.id.slice(-6).toUpperCase()} is now ${order.status.replace(/_/g, ' ')}.`,
+            });
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [order, toast]);
+
+    const displayOrder = order || initialOrder;
+
+    if (isLoading && !order) {
+        return (
+            <Card className="min-h-[200px] flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </Card>
+        )
+    }
+
     return (
         <Card>
           <CardHeader>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div>
-                    <CardTitle className="text-lg">Order #{order.id.slice(-6).toUpperCase()}</CardTitle>
-                    <CardDescription>Placed on {new Date(order.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</CardDescription>
+                    <CardTitle className="text-lg">Order #{displayOrder.id.slice(-6).toUpperCase()}</CardTitle>
+                    <CardDescription>Placed on {new Date(displayOrder.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</CardDescription>
                 </div>
                  <div className="flex items-center gap-4">
-                    <Badge variant="secondary" className="capitalize">{order.status.replace(/_/g, ' ')}</Badge>
-                    <span className="font-bold text-lg">₹{order.total.toFixed(2)}</span>
+                    <Badge variant="secondary" className="capitalize">{displayOrder.status.replace(/_/g, ' ')}</Badge>
+                    <span className="font-bold text-lg">₹{displayOrder.total.toFixed(2)}</span>
                 </div>
             </div>
           </CardHeader>
           <CardContent>
+            <OrderStatusTracker statusHistory={displayOrder.statusHistory} currentStatus={displayOrder.status} />
             <Accordion type="single" collapsible>
                 <AccordionItem value="item-1">
-                    <AccordionTrigger>View Items ({order.items.length})</AccordionTrigger>
+                    <AccordionTrigger>View Items ({displayOrder.items.length})</AccordionTrigger>
                     <AccordionContent>
                         <div className="grid gap-4 pt-4">
-                            {order.items.map(item => {
+                            {displayOrder.items.map(item => {
                                 const placeholderImage = PlaceHolderImages.find(img => img.id === item.image);
                                 const imageUrl = placeholderImage?.imageUrl || 'https://placehold.co/100x100';
 
@@ -152,19 +249,32 @@ function OrderCard({ order, settings }: { order: Order, settings: any }) {
                     </AccordionContent>
                 </AccordionItem>
                  <AccordionItem value="item-2">
-                    <AccordionTrigger>Shipping Details</AccordionTrigger>
+                    <AccordionTrigger>Shipping & Delivery Details</AccordionTrigger>
                     <AccordionContent>
-                         <div className="grid gap-1 text-sm text-muted-foreground pt-4">
-                            <p className="font-semibold text-foreground">{order.shippingAddress.name}</p>
-                            <p>{order.shippingAddress.address}</p>
-                            <p>{order.shippingAddress.city}, {order.shippingAddress.pincode}</p>
-                            <p>Phone: {order.shippingAddress.phone}</p>
-                        </div>
+                         <div className="grid md:grid-cols-2 gap-4 pt-4">
+                            <div className="grid gap-1 text-sm text-muted-foreground">
+                                <h4 className="font-semibold text-foreground mb-1">Shipping Address</h4>
+                                <p className="font-semibold text-foreground">{displayOrder.shippingAddress.name}</p>
+                                <p>{displayOrder.shippingAddress.address}</p>
+                                <p>{displayOrder.shippingAddress.city}, {displayOrder.shippingAddress.pincode}</p>
+                                <p>Phone: {displayOrder.shippingAddress.phone}</p>
+                            </div>
+                             <div className="grid gap-1 text-sm text-muted-foreground">
+                                {displayOrder.deliveryPartnerName ? (
+                                    <>
+                                        <h4 className="font-semibold text-foreground mb-1">Delivery Partner</h4>
+                                        <p>{displayOrder.deliveryPartnerName}</p>
+                                    </>
+                                ) : (
+                                     <h4 className="font-semibold text-foreground mb-1">Delivery Partner</h4>
+                                )}
+                            </div>
+                         </div>
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
           </CardContent>
-           <OrderActions order={order} />
+           <OrderActions order={displayOrder} />
         </Card>
     )
 }
@@ -210,7 +320,7 @@ export default function OrdersPage() {
     <div className="grid gap-6">
        <h1 className="text-2xl font-bold">My Orders</h1>
       {sortedOrders.map((order) => (
-        <OrderCard key={order.id} order={order} settings={settings} />
+        <OrderCard key={order.id} order={order} />
       ))}
     </div>
   );
