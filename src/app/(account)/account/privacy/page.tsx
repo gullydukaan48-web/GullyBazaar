@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         </CardHeader>
         <CardContent className="grid gap-6">
             <p className="text-muted-foreground">
-                At GullyDukaan, we are committed to protecting your privacy. This Privacy Policy outlines how we collect, use, disclose, and safeguard your information when you visit our website.
+                At GullyBazaar, we are committed to protecting your privacy. This Privacy Policy outlines how we collect, use, disclose, and safeguard your information when you visit our website.
             </p>
             <Separator />
             {privacySections.map((section, index) => (
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
              <div className="grid gap-3">
                 <h3 className="text-lg font-semibold">Contact Us</h3>
                 <p className="text-muted-foreground">
-                    If you have any questions or concerns about our Privacy Policy, please contact us at <a href="mailto:support@gullydukaan.com" className="text-primary hover:underline">support@gullydukaan.com</a>.
+                    If you have any questions or concerns about our Privacy Policy, please contact us at <a href="mailto:support@gullybazaar.com" className="text-primary hover:underline">support@gullybazaar.com</a>.
                 </p>
             </div>
         </CardContent>

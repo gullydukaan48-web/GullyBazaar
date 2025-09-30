@@ -1,6 +1,7 @@
+
 import { cn } from "@/lib/utils";
 
-export function GullyDukaanLogo({ className }: { className?: string }) {
+export function GullyBazaarLogo({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -35,7 +36,7 @@ export function GullyDukaanLogo({ className }: { className?: string }) {
       </g>
       
       {/* Text */}
-      <text x="35" y="100" className="gully-font" fontSize="16" fill="#003D40" letterSpacing="1">GULLYDUKAAN</text>
+      <text x="38" y="100" className="gully-font" fontSize="16" fill="#003D40" letterSpacing="1">GULLYBAZAAR</text>
       <text x="43" y="112" className="delivery-font" fontSize="7" fill="#C55A11">DELIVERY IN 60 MINUTES</text>
     </svg>
   );

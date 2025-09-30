@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
+import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -72,7 +72,7 @@ function LoginForm({ userType }: { userType: UserType }) {
 
   const getPlaceholderEmail = () => {
     switch(userType) {
-        case 'admin': return 'admin@gullydukaan.com';
+        case 'admin': return 'admin@gullybazaar.com';
         case 'dukaan': return 'partner@example.com';
         case 'delivery': return 'delivery@example.com';
         case 'customer': return 'customer@example.com';
@@ -167,7 +167,7 @@ export default function LoginPage() {
   return (
     <div className="container py-12 flex flex-col items-center justify-center gap-6">
       <Link href="/">
-        <GullyDukaanLogo className="h-24" />
+        <GullyBazaarLogo className="h-24" />
       </Link>
       <Tabs defaultValue="customer" className="w-full max-w-md">
         <TabsList className="grid w-full grid-cols-4">

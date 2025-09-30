@@ -26,7 +26,7 @@ export default function PublicFooter() {
       </div>
       <div className="bg-muted/50">
         <div className="container flex flex-col items-center justify-center gap-4 py-6 md:h-24 md:flex-row md:py-0">
-            <p className="text-center text-sm leading-loose text-muted-foreground">&copy; 2024 GullyDukaan. All rights reserved.</p>
+            <p className="text-center text-sm leading-loose text-muted-foreground">&copy; 2024 GullyBazaar. All rights reserved.</p>
         </div>
       </div>
     </footer>

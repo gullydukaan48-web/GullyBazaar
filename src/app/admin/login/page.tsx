@@ -14,13 +14,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
+import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = React.useState('admin@gullydukaan.com');
+  const [email, setEmail] = React.useState('admin@gullybazaar.com');
   const [password, setPassword] = React.useState('password'); // Demo password
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
             <Link href="/" className="flex justify-center">
-                <GullyDukaanLogo className="h-20 w-auto mx-auto mb-4" />
+                <GullyBazaarLogo className="h-20 w-auto mx-auto mb-4" />
             </Link>
           <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>
@@ -71,7 +71,7 @@ export default function AdminLoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@gullydukaan.com"
+                  placeholder="admin@gullybazaar.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required

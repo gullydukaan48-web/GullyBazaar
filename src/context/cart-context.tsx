@@ -22,7 +22,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Load cart from localStorage on initial render
     try {
-      const savedCart = localStorage.getItem('gullydukaan-cart');
+      const savedCart = localStorage.getItem('gullybazaar-cart');
       if (savedCart) {
         setCart(JSON.parse(savedCart));
       }
@@ -34,7 +34,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Save cart to localStorage whenever it changes
     try {
-        localStorage.setItem('gullydukaan-cart', JSON.stringify(cart));
+        localStorage.setItem('gullybazaar-cart', JSON.stringify(cart));
     } catch (error) {
         console.error("Failed to save cart to localStorage", error);
     }

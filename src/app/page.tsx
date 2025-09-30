@@ -19,7 +19,7 @@ export default function HomePage() {
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                    From groceries to gadgets, shop from your trusted local Dukaan — delivered faster than ever with GullyDukaan.
+                    From groceries to gadgets, shop from your trusted local Dukaan — delivered faster than ever with GullyBazaar.
                   </h1>
                   <p className="max-w-[800px] text-primary font-semibold md:text-xl pt-4">
                     Our mission is simple: empowering every local Dukaan and inviting you, our customers, to support them too.

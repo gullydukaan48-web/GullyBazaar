@@ -187,7 +187,7 @@ export default function SettingsPage() {
                   <Label htmlFor="routeWebsiteOrders" className="flex flex-col space-y-1">
                     <span>Route Website Orders</span>
                     <span className="font-normal leading-snug text-muted-foreground">
-                        Enable this to route orders from your personal website to the GullyDukaan dashboard. Requires setup.
+                        Enable this to route orders from your personal website to the GullyBazaar dashboard. Requires setup.
                     </span>
                   </Label>
                   <Switch id="routeWebsiteOrders" checked={localSettings.routeWebsiteOrders} onCheckedChange={(c) => handleSwitchChange('routeWebsiteOrders', c)} />

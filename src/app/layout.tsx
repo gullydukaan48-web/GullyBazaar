@@ -9,7 +9,7 @@ import { SettingsProvider } from '@/context/settings-context';
 import { AuthProvider, useAuth } from '@/context/auth-context';
 import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
-import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
+import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search, LayoutDashboard } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -200,7 +200,7 @@ function PublicHeader() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-20 items-center justify-between gap-4">
             <Link href="/" className="flex items-center space-x-2 shrink-0 mr-4">
-                <GullyDukaanLogo className="h-10 w-auto text-primary" />
+                <GullyBazaarLogo className="h-10 w-auto text-primary" />
             </Link>
             
             <div className="flex-1 hidden md:block">

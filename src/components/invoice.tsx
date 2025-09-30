@@ -10,7 +10,7 @@ import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Download } from 'lucide-react';
-import { GullyDukaanLogo } from './ui/gullydukaan-logo';
+import { GullyBazaarLogo } from './ui/gullybazaar-logo';
 
 interface InvoiceProps {
   order: CustomerOrder;
@@ -50,7 +50,7 @@ const Invoice: React.FC<InvoiceProps> = ({ order, settings }) => {
         <div ref={invoiceRef} className="p-8">
             <header className="flex justify-between items-center pb-6 border-b">
                 <div>
-                    <GullyDukaanLogo className="h-16" />
+                    <GullyBazaarLogo className="h-16" />
                     <p className="text-muted-foreground text-sm mt-2">{settings.storeAddress}</p>
                 </div>
                 <div className="text-right">

@@ -23,7 +23,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { useAuth } from '@/context/auth-context';
-import { GullyDukaanLogo } from '@/components/ui/gullydukaan-logo';
+import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,8 +107,8 @@ export default function DashboardLayout({
               href="/"
               className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
             >
-              <GullyDukaanLogo className="h-4 w-4 transition-all group-hover:scale-110" />
-              <span className="sr-only">GullyDukaan</span>
+              <GullyBazaarLogo className="h-4 w-4 transition-all group-hover:scale-110" />
+              <span className="sr-only">GullyBazaar</span>
             </Link>
             {navItems.map((item) => (
               <NavLink key={item.href} item={item} pathname={pathname} />
