@@ -17,12 +17,12 @@ import { useRouter } from 'next/navigation';
 import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, UserCog } from 'lucide-react';
+import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike } from 'lucide-react';
 import Image from 'next/image';
 
 type Role = 'customer' | 'partner' | 'delivery' | 'admin' | null;
 
-function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null>) => void }) {
+function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null | 'admin'>) => void }) {
   return (
     <div>
         <CardTitle className="text-2xl mb-2">Welcome Back!</CardTitle>
@@ -47,13 +47,6 @@ function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, nul
                  <div className='grid'>
                     <span className='font-semibold'>Delivery Partner</span>
                     <span className='font-normal text-muted-foreground text-xs'>View and manage your deliveries.</span>
-                </div>
-            </Button>
-            <Button variant="outline" size="lg" className="justify-start h-14 text-left" onClick={() => onSelectRole('admin')}>
-                <UserCog className="mr-4" />
-                 <div className='grid'>
-                    <span className='font-semibold'>Admin</span>
-                    <span className='font-normal text-muted-foreground text-xs'>Access the administration panel.</span>
                 </div>
             </Button>
         </div>
@@ -207,9 +200,9 @@ function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => voi
 
 
 export default function LoginPage() {
-  const [selectedRole, setSelectedRole] = useState<Role>(null);
+  const [selectedRole, setSelectedRole] = useState<Exclude<Role, 'admin' | null>>(null);
 
-  const handleSelectRole = (role: Exclude<Role, null>) => {
+  const handleSelectRole = (role: Exclude<Role, null | 'admin'>) => {
       // Map general 'partner' to 'dukaan' for the form
       if (role === 'partner') {
         setSelectedRole('dukaan');
