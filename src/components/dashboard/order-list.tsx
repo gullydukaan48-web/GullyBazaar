@@ -46,11 +46,18 @@ export default function OrderList() {
     const order = orders?.find(o => o.id === orderId);
     if (!order) return;
     
+    // Add isAvailable flag when marking as prepared
+    const updateData: any = { 
+        status: newStatus,
+        statusHistory: arrayUnion({ status: newStatus, timestamp: new Date().toISOString() })
+    };
+
+    if (newStatus === 'prepared') {
+        updateData.isAvailable = true;
+    }
+
     try {
-        await updateDoc(orderRef, { 
-            status: newStatus,
-            statusHistory: arrayUnion({ status: newStatus, timestamp: new Date().toISOString() })
-        });
+        await updateDoc(orderRef, updateData);
         toast({
             title: "Order Updated",
             description: `Order #${orderId.slice(-6).toUpperCase()} has been marked as ${newStatus.replace(/_/g, ' ')}.`,

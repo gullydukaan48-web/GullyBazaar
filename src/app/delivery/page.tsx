@@ -1,14 +1,15 @@
 
+
 'use client';
 
-import React from 'react';
-import { useAuth, useFirebase, useMemoFirebase } from '@/firebase';
-import { useCollection } from '@/firebase';
+import React, { useMemo } from 'react';
+import { useAuth } from '@/context/auth-context';
+import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import type { Order } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Bike, X } from 'lucide-react';
+import { Loader2, Bike } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -16,15 +17,19 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
   const { user } = useAuth();
   
   const handleAccept = () => {
-    // When accepting, we set the delivery partner ID and name
-    onStatusChange(order.id, 'out_for_delivery', { deliveryPartnerId: user?.id, deliveryPartnerName: user?.name });
+    // When accepting, we set the delivery partner ID, name, and mark as unavailable
+    onStatusChange(order.id, 'out_for_delivery', { 
+        deliveryPartnerId: user?.id, 
+        deliveryPartnerName: user?.name,
+        isAvailable: false,
+    });
   };
   
   const handleDeliver = () => {
     onStatusChange(order.id, 'delivered');
   };
 
-  const isJobAvailable = order.status === 'prepared' && !order.deliveryPartnerId;
+  const isJobAvailable = order.isAvailable === true && !order.deliveryPartnerId;
 
   return (
     <Card>
@@ -53,13 +58,13 @@ export default function DeliveryPage() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
 
-  // Query for available jobs (prepared and not yet assigned)
-  // This query is now more secure. Firestore rules should allow any delivery partner to see 'prepared' orders.
+  // Query for available jobs (isAvailable is true)
+  // This query is now secure. Firestore rules should allow any delivery partner to see these orders.
   const availableJobsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(
       collection(firestore, 'orders'),
-      where('status', '==', 'prepared')
+      where('isAvailable', '==', true)
     );
   }, [firestore]);
 
@@ -73,11 +78,9 @@ export default function DeliveryPage() {
     );
   }, [firestore, user]);
   
-  const { data: availableJobsData, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
+  const { data: availableJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
   const { data: myJobs, isLoading: isLoadingMine } = useCollection<Order>(myJobsQuery);
 
-  // Client-side filter to ensure only unassigned jobs are shown as "available"
-  const availableJobs = availableJobsData?.filter(order => !order.deliveryPartnerId);
 
   const handleStatusChange = async (orderId: string, newStatus: Order['status'], extra: object = {}) => {
       if (!firestore) return;

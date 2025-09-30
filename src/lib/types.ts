@@ -18,6 +18,7 @@ export type Order = {
   statusHistory: StatusHistory[];
   date: string; // ISO date string
   shippingAddress: Address;
+  isAvailable?: boolean; // New field for available jobs
 };
 
 export type Variant = {
