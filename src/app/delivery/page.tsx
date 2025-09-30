@@ -8,7 +8,7 @@ import { collection, query, where, doc, updateDoc, arrayUnion } from 'firebase/f
 import type { Order } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Bike, AlertTriangle } from 'lucide-react';
+import { Loader2, Bike, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
