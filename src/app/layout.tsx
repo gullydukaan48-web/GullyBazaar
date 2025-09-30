@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type {Metadata} from 'next';
@@ -11,7 +12,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search, LayoutDashboard } from 'lucide-react';
+import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search, LayoutDashboard, Loader2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import SearchBar from '@/components/search-bar';
@@ -29,8 +30,9 @@ import { LocationProvider, useLocation } from '@/context/location-context';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -257,6 +259,90 @@ function LocationSelector() {
     )
 }
 
+function MobileLocationHandler() {
+  const isMobile = useIsMobile();
+  const { setPincode, isServiceable, pincode } = useLocation();
+  const [isChecking, setIsChecking] = useState(false);
+  const { toast } = useToast();
+  const hasRequested = React.useRef(false);
+
+  useEffect(() => {
+    if (isMobile && !pincode && !hasRequested.current) {
+      hasRequested.current = true;
+      if (navigator.geolocation) {
+        setIsChecking(true);
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+            try {
+              const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+              if (!apiKey) throw new Error("Google Maps API key is missing.");
+              
+              const response = await fetch(
+                `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
+              );
+              const data = await response.json();
+
+              if (data.status === 'OK' && data.results[0]) {
+                const addressComponents = data.results[0].address_components;
+                const postalCodeComponent = addressComponents.find((c: any) =>
+                  c.types.includes('postal_code')
+                );
+                
+                if (postalCodeComponent) {
+                  const detectedPincode = postalCodeComponent.long_name;
+                  if (isServiceable(detectedPincode)) {
+                    setPincode(detectedPincode);
+                    toast({
+                      title: "Location Set!",
+                      description: `Service is available in your area (${detectedPincode}).`,
+                    });
+                  } else {
+                    toast({
+                      title: "Area Not Serviceable",
+                      description: `Sorry, we don't currently serve your area (${detectedPincode}).`,
+                      variant: "destructive",
+                    });
+                  }
+                } else {
+                   toast({ title: "Could not detect pincode.", variant: "destructive" });
+                }
+              } else {
+                throw new Error(data.error_message || 'Geocoding failed');
+              }
+            } catch (error) {
+              console.error("Error during reverse geocoding:", error);
+              toast({ title: "Could not get location details.", variant: "destructive" });
+            } finally {
+              setIsChecking(false);
+            }
+          },
+          (error) => {
+            setIsChecking(false);
+            if (error.code === error.PERMISSION_DENIED) {
+               toast({ title: "Location access denied." });
+            } else {
+               toast({ title: "Could not get your location.", variant: "destructive"});
+            }
+          }
+        );
+      }
+    }
+  }, [isMobile, setPincode, isServiceable, toast, pincode]);
+
+  if (isMobile && isChecking) {
+    return (
+        <div className="fixed bottom-4 right-4 z-50 bg-background border rounded-lg shadow-lg p-3 flex items-center gap-3">
+           <Loader2 className="h-5 w-5 animate-spin" />
+           <p className="text-sm">Checking your location...</p>
+        </div>
+    );
+  }
+
+  return null;
+}
+
+
 function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -317,6 +403,7 @@ export default function RootLayout({
             <PublicFooter />
             </div>
             <Toaster />
+            <MobileLocationHandler />
         </AppProviders>
       </body>
     </html>
