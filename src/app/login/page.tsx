@@ -20,9 +20,9 @@ import Link from 'next/link';
 import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike } from 'lucide-react';
 import Image from 'next/image';
 
-type Role = 'customer' | 'partner' | 'delivery' | 'admin' | null;
+type Role = 'customer' | 'partner' | 'delivery' | null;
 
-function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null | 'admin'>) => void }) {
+function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null>) => void }) {
   return (
     <div>
         <CardTitle className="text-2xl mb-2">Welcome Back!</CardTitle>
@@ -235,12 +235,12 @@ export default function LoginPage() {
       </div>
       <div className="hidden bg-muted lg:block">
         <Image
-          src="https://images.unsplash.com/photo-1556742111-a3297a0f4420?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-          alt="Image"
+          src="https://storage.googleapis.com/project-spark-348216/1719565575294_13054.png"
+          alt="GullyBazaar delivery of groceries to a customer's doorstep"
           width="1920"
           height="1080"
           className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-          data-ai-hint="local store"
+          data-ai-hint="grocery delivery"
         />
       </div>
     </div>
