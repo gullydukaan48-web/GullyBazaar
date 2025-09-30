@@ -21,7 +21,7 @@ function OrderCard({ order, onStatusChange }: { order: Order; onStatusChange: (o
     onStatusChange(order.id, 'out_for_delivery', { 
         deliveryPartnerId: user?.id, 
         deliveryPartnerName: user?.name,
-        isAvailable: false, // Explicitly set to false
+        isAvailable: false,
     });
   };
   
@@ -58,18 +58,17 @@ export default function DeliveryPage() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
 
-  // This is a secure query. Firestore rules can be set up to allow this specific query
-  // for any authenticated delivery partner, without giving them access to all orders.
   const availableJobsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
+    // This query is now more specific. A security rule can be written to allow reads for any 'delivery' user
+    // on documents where `status` is 'prepared'.
     return query(
       collection(firestore, 'orders'),
-      where('isAvailable', '==', true),
-      where('deliveryPartnerId', '==', null) // Ensures we only get unassigned jobs
+      where('status', '==', 'prepared')
     );
   }, [firestore]);
 
-  // Query for jobs assigned to the current delivery partner
+  // Query for jobs assigned to the current delivery partner (this is secure)
   const myJobsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
@@ -79,8 +78,13 @@ export default function DeliveryPage() {
     );
   }, [firestore, user]);
   
-  const { data: availableJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
+  const { data: preparedJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
   const { data: myJobs, isLoading: isLoadingMine } = useCollection<Order>(myJobsQuery);
+
+  // Client-side filter to ensure jobs aren't already taken
+  const availableJobs = useMemo(() => {
+    return preparedJobs?.filter(job => job.isAvailable && !job.deliveryPartnerId) || [];
+  }, [preparedJobs]);
 
 
   const handleStatusChange = async (orderId: string, newStatus: Order['status'], extra: object = {}) => {
