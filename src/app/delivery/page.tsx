@@ -56,14 +56,6 @@ export default function DeliveryPage() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
 
-  const availableJobsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(
-      collection(firestore, 'orders'),
-      where('status', '==', 'prepared')
-    );
-  }, [firestore]);
-
   const myJobsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
@@ -73,13 +65,7 @@ export default function DeliveryPage() {
     );
   }, [firestore, user]);
   
-  const { data: preparedJobs, isLoading: isLoadingAvailable } = useCollection<Order>(availableJobsQuery);
   const { data: myJobs, isLoading: isLoadingMine } = useCollection<Order>(myJobsQuery);
-
-  const availableJobs = useMemo(() => {
-    return preparedJobs?.filter(job => !job.deliveryPartnerId) || [];
-  }, [preparedJobs]);
-
 
   const handleStatusChange = async (orderId: string, newStatus: Order['status'], extra: object = {}) => {
       if (!firestore) return;
@@ -101,7 +87,7 @@ export default function DeliveryPage() {
   };
 
 
-  if (isAuthLoading || isLoadingAvailable || isLoadingMine) {
+  if (isAuthLoading || isLoadingMine) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -116,23 +102,17 @@ export default function DeliveryPage() {
             <h1 className="text-2xl font-bold">Welcome, {user?.name}</h1>
         </div>
        
-        <Tabs defaultValue="available" className="w-full">
+        <Tabs defaultValue="my-jobs" className="w-full">
             <TabsList>
-                <TabsTrigger value="available">Available Jobs ({availableJobs?.length || 0})</TabsTrigger>
+                <TabsTrigger value="available">Available Jobs (0)</TabsTrigger>
                 <TabsTrigger value="my-jobs">My Active Jobs ({myJobs?.length || 0})</TabsTrigger>
             </TabsList>
             <TabsContent value="available">
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {availableJobs && availableJobs.length > 0 ? (
-                        availableJobs.map(order => <OrderCard key={order.id} order={order} onStatusChange={handleStatusChange} />)
-                    ) : (
-                        <Card className="col-span-full">
-                            <CardContent className="p-6 text-center text-muted-foreground">
-                                No new delivery jobs available right now. Check back soon!
-                            </CardContent>
-                        </Card>
-                    )}
-                </div>
+                <Card className="col-span-full">
+                    <CardContent className="p-6 text-center text-muted-foreground">
+                        The available jobs feature is currently under development. Please check the "My Active Jobs" tab for assigned deliveries.
+                    </CardContent>
+                </Card>
             </TabsContent>
             <TabsContent value="my-jobs">
                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
