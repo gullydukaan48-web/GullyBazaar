@@ -138,7 +138,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         return fbUser;
 
-    } catch (error) {
+    } catch (error: any) {
+        if (error?.code === 'auth/email-already-in-use') {
+            throw new Error('This email address is already registered. Please login or use a different email.');
+        }
         console.error("Registration Error:", error);
         throw error;
     }
