@@ -11,6 +11,6 @@
  * @param serviceablePincodes The dynamic list of pincodes fetched from the database.
  * @returns True if the pincode is serviceable, false otherwise.
  */
-export function isPincodeServiceable(pincode: string, serviceablePincodes: string[]): boolean {
+export function isPincodeServiceable(pincode: string, serviceablePincodes: readonly string[]): boolean {
     return serviceablePincodes.includes(pincode);
 }

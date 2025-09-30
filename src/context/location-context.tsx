@@ -4,13 +4,13 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useFirebase } from '@/firebase/provider';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 interface LocationContextType {
   pincode: string | null;
   setPincode: (pincode: string | null) => void;
   isServiceable: (pincode: string) => boolean;
-  serviceablePincodes: string[];
+  serviceablePincodes: readonly string[];
   isPincodeLoading: boolean;
 }
 
@@ -18,52 +18,56 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [pincode, setPincodeState] = useState<string | null>(null);
-  const [serviceablePincodes, setServiceablePincodes] = useState<string[]>([]);
+  const [serviceablePincodes, setServiceablePincodes] = useState<readonly string[]>([]);
   const [isPincodeLoading, setIsPincodeLoading] = useState(true);
   const { firestore } = useFirebase();
 
-  // Fetch serviceable pincodes from a public document
+  // Fetch serviceable pincodes from a public document in real-time
   useEffect(() => {
     if (!firestore) return;
+    setIsPincodeLoading(true);
+    
+    const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
 
-    const fetchServiceablePincodes = async () => {
-      setIsPincodeLoading(true);
-      try {
-        const configDocRef = doc(firestore, 'publicConfig', 'serviceablePincodes');
-        const docSnap = await getDoc(configDocRef);
-
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          // Assuming the document has a field 'pincodes' which is an array of strings
-          setServiceablePincodes(data.pincodes || []);
-        } else {
-          console.warn("Serviceable pincodes document not found. No areas will be serviceable.");
-          setServiceablePincodes([]);
+    const unsubscribe = onSnapshot(configDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const pincodes = data.pincodes || [];
+        setServiceablePincodes(pincodes);
+        
+        // After fetching, check if the current pincode from localStorage is still valid
+        const savedPincode = localStorage.getItem('gullybazaar-pincode');
+        if (savedPincode && !pincodes.includes(savedPincode)) {
+          // The previously saved pincode is no longer serviceable, so clear it.
+          setPincode(null);
+        } else if (savedPincode) {
+           setPincodeState(savedPincode);
         }
-      } catch (error) {
-        console.error("Failed to fetch serviceable pincodes:", error);
-      } finally {
-        setIsPincodeLoading(false);
-      }
-    };
 
-    fetchServiceablePincodes();
+      } else {
+        console.warn("Serviceable pincodes document not found. No areas will be serviceable.");
+        setServiceablePincodes([]);
+      }
+       setIsPincodeLoading(false);
+    }, (error) => {
+       console.error("Failed to fetch serviceable pincodes:", error);
+       setIsPincodeLoading(false);
+    });
+
+    return () => unsubscribe(); // Cleanup the real-time listener on unmount
   }, [firestore]);
   
-  // Load saved pincode from local storage
+  // Load initial pincode from local storage, but don't rely on it being valid until checked
   useEffect(() => {
-    // Only set from local storage if service areas are loaded and the pincode is valid
-    if (!isPincodeLoading && serviceablePincodes.length > 0) {
-      try {
-        const savedPincode = localStorage.getItem('gullybazaar-pincode');
-        if (savedPincode && serviceablePincodes.includes(savedPincode)) {
-          setPincodeState(savedPincode);
-        }
-      } catch (error) {
-        console.error("Failed to parse pincode from localStorage", error);
+    try {
+      const savedPincode = localStorage.getItem('gullybazaar-pincode');
+      if (savedPincode) {
+        setPincodeState(savedPincode);
       }
+    } catch (error) {
+      console.error("Failed to parse pincode from localStorage", error);
     }
-  }, [isPincodeLoading, serviceablePincodes]);
+  }, []);
 
   const setPincode = (newPincode: string | null) => {
     setPincodeState(newPincode);
