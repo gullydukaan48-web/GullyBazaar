@@ -8,6 +8,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
+  CardFooter,
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -24,7 +25,7 @@ type Role = 'customer' | 'partner' | 'delivery' | null;
 
 function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null>) => void }) {
   return (
-    <div>
+    <div className="text-center">
         <CardTitle className="text-2xl mb-2">Welcome Back!</CardTitle>
         <CardDescription className="mb-6">Please select your role to continue.</CardDescription>
         <div className="grid gap-4">
@@ -219,8 +220,8 @@ export default function LoginPage() {
     <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
       <div className="flex items-center justify-center py-12">
         <div className="mx-auto grid w-[380px] gap-6">
-          <div className="grid gap-2 text-left">
-             <Link href="/" className="flex items-center -ml-4 mb-4">
+          <div className="grid gap-2 text-center">
+             <Link href="/" className="flex items-center justify-center mb-4">
                 <GullyBazaarLogo className="h-28 w-auto" />
             </Link>
           </div>
