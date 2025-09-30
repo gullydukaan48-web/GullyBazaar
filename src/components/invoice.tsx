@@ -50,7 +50,7 @@ const Invoice: React.FC<InvoiceProps> = ({ order, settings }) => {
         <div ref={invoiceRef} className="p-8">
             <header className="flex justify-between items-center pb-6 border-b">
                 <div>
-                    <GullyBazaarLogo className="h-20" />
+                    <GullyBazaarLogo className="h-24" />
                     <p className="text-muted-foreground text-sm mt-2">{settings.storeAddress}</p>
                 </div>
                 <div className="text-right">
