@@ -4,6 +4,9 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { CartItem, Product, Variant } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from './auth-context';
+import { doc, updateDoc } from 'firebase/firestore';
+import { useFirebase } from '@/firebase';
 
 interface CartContextType {
   cart: CartItem[];
@@ -11,43 +14,79 @@ interface CartContextType {
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
+  isCartLoading: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [isCartLoading, setIsCartLoading] = useState(true);
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const { firestore } = useFirebase();
   const { toast } = useToast();
-
-  useEffect(() => {
-    // Load cart from localStorage on initial render
-    try {
-      const savedCart = localStorage.getItem('gullybazaar-cart');
-      if (savedCart) {
-        setCart(JSON.parse(savedCart));
-      }
-    } catch (error) {
-      console.error("Failed to parse cart from localStorage", error);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Save cart to localStorage whenever it changes
-    try {
-        localStorage.setItem('gullybazaar-cart', JSON.stringify(cart));
-    } catch (error) {
-        console.error("Failed to save cart to localStorage", error);
-    }
-  }, [cart]);
   
+  // Effect to load cart from user data or local storage
+  useEffect(() => {
+    if (isAuthLoading) {
+        setIsCartLoading(true);
+        return;
+    }
+    
+    if (user) {
+        // User is logged in, load cart from Firestore
+        setCart(user.cart || []);
+        setIsCartLoading(false);
+         // Clear local storage cart if user is logged in
+        localStorage.removeItem('gullybazaar-cart-anonymous');
+    } else {
+        // User is not logged in, load cart from local storage
+        try {
+            const savedCart = localStorage.getItem('gullybazaar-cart-anonymous');
+            setCart(savedCart ? JSON.parse(savedCart) : []);
+        } catch (error) {
+            console.error("Failed to parse anonymous cart from localStorage", error);
+            setCart([]);
+        }
+        setIsCartLoading(false);
+    }
+  }, [user, isAuthLoading]);
+  
+  // Function to persist cart changes
+  const updatePersistentCart = async (newCart: CartItem[]) => {
+      if (user && firestore) {
+          // Logged in: update Firestore
+          const userDocRef = doc(firestore, 'users', user.id);
+          try {
+            await updateDoc(userDocRef, { cart: newCart });
+          } catch(e) {
+            console.error("Failed to update cart in Firestore", e);
+            toast({
+                title: "Sync Error",
+                description: "Could not save cart to your account.",
+                variant: "destructive"
+            });
+          }
+      } else {
+          // Not logged in: update local storage
+          try {
+            localStorage.setItem('gullybazaar-cart-anonymous', JSON.stringify(newCart));
+          } catch (error) {
+             console.error("Failed to save anonymous cart to localStorage", error);
+          }
+      }
+  };
+
+
   const addVariantToCart = (product: Product, variant: Variant, quantity: number) => {
     setCart(prevCart => {
       const cartItemId = `${product.id}_${variant.id}`;
       const existingItem = prevCart.find(item => item.id === cartItemId);
       const stock = variant.stock;
 
+      let newCart: CartItem[];
+
       if (existingItem) {
-        // If item already exists, update its quantity
         const newQuantity = existingItem.quantity + quantity;
         if (newQuantity > stock) {
           toast({
@@ -57,13 +96,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
           });
           return prevCart;
         }
-        return prevCart.map(item =>
+        newCart = prevCart.map(item =>
           item.id === cartItemId
             ? { ...item, quantity: newQuantity }
             : item
         );
       } else {
-        // If item doesn't exist, add it to the cart
         if (quantity > stock) {
            toast({
             title: "Not enough stock",
@@ -81,51 +119,59 @@ export function CartProvider({ children }: { children: ReactNode }) {
           color: variant.color,
           price: variant.price,
           mrp: variant.mrp,
-          image: product.images[0] || '', // Use the first image
-          imageHint: product.title, // Add a hint for AI
+          image: product.images[0] || '',
+          imageHint: product.title,
           quantity: quantity,
           stock: variant.stock,
         };
-        return [...prevCart, newItem];
+        newCart = [...prevCart, newItem];
       }
+      updatePersistentCart(newCart);
+      return newCart;
     });
   };
 
   const removeFromCart = (itemId: string) => {
-    setCart(prevCart => prevCart.filter(item => item.id !== itemId));
+    setCart(prevCart => {
+        const newCart = prevCart.filter(item => item.id !== itemId)
+        updatePersistentCart(newCart);
+        return newCart;
+    });
   };
 
   const updateQuantity = (itemId: string, quantity: number) => {
     if (quantity < 1) {
-      // Remove item if quantity is less than 1
       removeFromCart(itemId);
       return;
     }
 
-    setCart(prevCart =>
-      prevCart.map(item => {
-        if (item.id === itemId) {
-          if (quantity > item.stock) {
-            toast({
-              title: "Not enough stock",
-              description: `Only ${item.stock} items available.`,
-              variant: "destructive"
-            });
-            return { ...item, quantity: item.stock };
-          }
-          return { ...item, quantity: quantity };
-        }
-        return item;
-      })
-    );
+    setCart(prevCart => {
+        const newCart = prevCart.map(item => {
+            if (item.id === itemId) {
+                if (quantity > item.stock) {
+                    toast({
+                    title: "Not enough stock",
+                    description: `Only ${item.stock} items available.`,
+                    variant: "destructive"
+                    });
+                    return { ...item, quantity: item.stock };
+                }
+                return { ...item, quantity: quantity };
+            }
+            return item;
+        });
+        updatePersistentCart(newCart);
+        return newCart;
+    });
   };
 
   const clearCart = () => {
     setCart([]);
+    updatePersistentCart([]);
   };
 
   return (
-    <CartContext.Provider value={{ cart, addVariantToCart, removeFromCart, updateQuantity, clearCart }}>
+    <CartContext.Provider value={{ cart, addVariantToCart, removeFromCart, updateQuantity, clearCart, isCartLoading }}>
       {children}
     </CartContext.Provider>
   );

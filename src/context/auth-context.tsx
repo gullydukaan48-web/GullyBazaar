@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { CustomerOrder, Address, User } from '@/lib/types';
+import type { CustomerOrder, Address, User, CartItem } from '@/lib/types';
 import { useFirebase } from '@/firebase/provider';
 import { 
     createUserWithEmailAndPassword, 
@@ -44,9 +44,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  
+  const mergeLocalCartWithUserCart = (localCart: CartItem[], userCart: CartItem[]): CartItem[] => {
+    const combined = [...userCart];
+    localCart.forEach(localItem => {
+        const existingIndex = combined.findIndex(userItem => userItem.id === localItem.id);
+        if (existingIndex !== -1) {
+            // Item exists, update quantity (respecting stock)
+            const newQuantity = combined[existingIndex].quantity + localItem.quantity;
+            combined[existingIndex].quantity = Math.min(newQuantity, combined[existingIndex].stock);
+        } else {
+            // Item doesn't exist, add it
+            combined.push(localItem);
+        }
+    });
+    return combined;
+  };
 
   // This function will be responsible for creating the user profile document in Firestore
-  const createUserProfile = async (fbUser: FirebaseUser, additionalDetails: Omit<User, 'id' | 'addresses' | 'orders'>) => {
+  const createUserProfile = async (fbUser: FirebaseUser, additionalDetails: Omit<User, 'id' | 'addresses' | 'orders' | 'cart'>) => {
     if (!firestore) return;
     const userDocRef = doc(firestore, 'users', fbUser.uid);
     const newUser: User = {
@@ -55,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: fbUser.email || additionalDetails.email, // Ensure email from auth is used
         addresses: [],
         orders: [],
+        cart: [],
     };
 
     try {
@@ -81,11 +98,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const userDocRef = doc(firestore, 'users', fbUser.uid);
             const userDoc = await getDoc(userDocRef);
             if (userDoc.exists()) {
-                setUser({ id: userDoc.id, ...userDoc.data() } as User);
+                let userData = { id: userDoc.id, ...userDoc.data() } as User;
+                
+                // Merge local cart with firestore cart on login
+                const localCartString = localStorage.getItem('gullybazaar-cart-anonymous');
+                if (localCartString) {
+                    const localCart = JSON.parse(localCartString) as CartItem[];
+                    if (localCart.length > 0) {
+                        const mergedCart = mergeLocalCartWithUserCart(localCart, userData.cart || []);
+                        userData.cart = mergedCart;
+                        await updateDoc(userDocRef, { cart: mergedCart });
+                        localStorage.removeItem('gullybazaar-cart-anonymous');
+                    }
+                }
+                
+                setUser(userData);
             } else {
-                // User is authenticated, but no profile exists.
-                // This can happen briefly after registration.
-                // We will let the register function handle profile creation.
                 console.log("User authenticated but profile document not found. It might be in the process of being created.");
             }
         } else {
@@ -111,8 +139,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return fbUser;
 
     } catch (error) {
-        // This will catch errors from createUserWithEmailAndPassword (e.g., email-already-in-use)
-        // or the re-thrown FirestorePermissionError
         console.error("Registration Error:", error);
         throw error;
     }
@@ -130,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (userDoc.exists()) {
         const userData = { id: userDoc.id, ...userDoc.data() } as User;
-        setUser(userData);
+        // User data (and cart) will be loaded by the onAuthStateChanged effect
         return userData;
     }
 
@@ -175,9 +201,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const addOrder = async (order: CustomerOrder) => {
     if (user && firestore) {
         const updatedOrders = [order, ...(user.orders || [])];
+        const updatedUser = { ...user, orders: updatedOrders, cart: [] }; // Clear cart after order
         const userDocRef = doc(firestore, 'users', user.id);
-        await updateDoc(userDocRef, { orders: updatedOrders });
-        setUser({ ...user, orders: updatedOrders });
+        await updateDoc(userDocRef, { orders: updatedOrders, cart: [] });
+        setUser(updatedUser);
     }
   }
 

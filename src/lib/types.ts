@@ -140,4 +140,5 @@ export type User = {
   storeName?: string;
   addresses?: Address[];
   orders?: CustomerOrder[];
+  cart?: CartItem[];
 }
