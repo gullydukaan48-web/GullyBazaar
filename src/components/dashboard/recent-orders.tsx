@@ -47,7 +47,7 @@ export default function RecentOrders() {
               <div className="ml-auto font-medium">+₹{order.total.toFixed(2)}</div>
             </div>
         )) : !isLoading && (
-            <div className="text-center text-muted-foreground">No recent orders.</div>
+            <div className="text-center text-muted-foreground p-8">No recent orders.</div>
         )}
       </CardContent>
     </Card>

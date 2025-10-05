@@ -106,7 +106,7 @@ export default function OrderList() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {sortedOrders && sortedOrders.map((order) => (
+        {sortedOrders && sortedOrders.length > 0 ? sortedOrders.map((order) => (
           <TableRow key={order.id} className={cn(order.status === 'placed' && 'bg-primary/10')}>
             <TableCell>
               <div className="font-medium">{order.customerName}</div>
@@ -158,7 +158,13 @@ export default function OrderList() {
               )}
             </TableCell>
           </TableRow>
-        ))}
+        )) : (
+          <TableRow>
+            <TableCell colSpan={5} className="h-24 text-center">
+              No orders found.
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   );
