@@ -22,8 +22,8 @@ import { MoreHorizontal, Loader2, Check, X, Truck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { useAuth, useFirebase } from "@/context/auth-context"
-import { useCollection } from "@/firebase"
+import { useAuth } from "@/context/auth-context"
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc, updateDoc, arrayUnion } from "firebase/firestore"
 import { useMemo } from "react"
 import { useToast } from "@/hooks/use-toast"
@@ -33,7 +33,7 @@ export default function OrderList() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
 
-  const ordersQuery = useMemo(() => {
+  const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
   }, [firestore, user]);

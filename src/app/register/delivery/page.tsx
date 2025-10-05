@@ -59,14 +59,16 @@ export default function DeliveryPartnerRegisterPage() {
             licensePlate,
         };
 
-        await register(newUserDetails, password);
+        const user = await register(newUserDetails, password);
         
         toast({ 
             title: "Registration Successful", 
             description: "Welcome! Your delivery partner account has been created." 
         });
         
-        router.push('/delivery'); // Redirect to delivery dashboard
+        if (user) {
+            router.push('/delivery');
+        }
 
     } catch (error) {
       if (error instanceof Error) {

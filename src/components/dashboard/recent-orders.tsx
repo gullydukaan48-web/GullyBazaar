@@ -3,8 +3,8 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useAuth, useFirebase } from "@/context/auth-context"
-import { useCollection, useMemoFirebase } from "@/firebase"
+import { useAuth } from "@/context/auth-context"
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
 import type { Order } from "@/lib/types"
 import { collection, query, where, limit, orderBy } from "firebase/firestore"
 import { Loader2 } from "lucide-react"

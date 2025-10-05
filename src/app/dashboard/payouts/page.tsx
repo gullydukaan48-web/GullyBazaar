@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Payout } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { useAuth, useFirebase } from '@/context/auth-context';
-import { useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth } from '@/context/auth-context';
+import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 
 function getStatusBadgeVariant(status: Payout['status']): 'default' | 'secondary' | 'destructive' {

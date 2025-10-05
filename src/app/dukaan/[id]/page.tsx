@@ -1,8 +1,7 @@
 
 'use client';
 
-import { useFirebase } from '@/context/auth-context';
-import { useDoc } from '@/firebase';
+import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useSettings } from '@/context/settings-context';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -58,10 +57,8 @@ const mockReviews = [
 export default function DukaanProfilePage({ params }: { params: { id: string } }) {
   const { firestore } = useFirebase();
 
-  // NOTE: This assumes settings are stored under a 'settings' collection with the user ID.
-  // This is a placeholder. In a real app, you might fetch a public 'dukaanProfile' document.
-  // For now, we'll cast the user doc to settings type for demonstration.
-  const { data: dukaanSettings, isLoading } = useDoc<Settings>(firestore ? doc(firestore, 'users', params.id) : null);
+  const docRef = useMemoFirebase(() => firestore ? doc(firestore, 'users', params.id) : null, [firestore, params.id]);
+  const { data: dukaanSettings, isLoading } = useDoc<Settings>(docRef);
 
   if (isLoading || !dukaanSettings) {
     return (

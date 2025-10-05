@@ -60,14 +60,16 @@ export default function CustomerRegisterPage() {
             type: 'customer',
         };
 
-        await register(newUserDetails, password);
+        const user = await register(newUserDetails, password);
         
         toast({ 
             title: "Registration Successful", 
             description: "Welcome! Your account has been created." 
         });
         
-        router.push('/');
+        if (user) {
+            router.push('/');
+        }
 
     } catch (error) {
       if (error instanceof Error) {

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useAuth, useFirebase } from '@/context/auth-context';
+import { useAuth } from '@/context/auth-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Image from 'next/image';
@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Package, Loader2, CheckCircle, CircleDot, Truck, ShoppingCart, User, MapPin } from 'lucide-react';
+import { Package, Loader2, CheckCircle, CircleDot, Truck, ShoppingCart, User, MapPin, X } from 'lucide-react';
 import React, { useMemo, useEffect } from 'react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import Invoice from '@/components/invoice';
@@ -30,7 +30,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { useCollection, useDoc } from '@/firebase';
+import { useCollection, useDoc, useFirebase, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc, onSnapshot } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import {
@@ -185,7 +185,8 @@ function OrderStatusTracker({ statusHistory, currentStatus }: { statusHistory: S
 function OrderCard({ order: initialOrder }: { order: Order }) {
     const { firestore } = useFirebase();
     const { toast } = useToast();
-    const { data: order, isLoading } = useDoc<Order>(firestore ? doc(firestore, 'orders', initialOrder.id) : null);
+    const docRef = useMemoFirebase(() => firestore ? doc(firestore, 'orders', initialOrder.id) : null, [firestore, initialOrder.id]);
+    const { data: order, isLoading } = useDoc<Order>(docRef);
     
     useEffect(() => {
         if (order && initialOrder.status !== order.status) {
@@ -284,7 +285,7 @@ export default function OrdersPage() {
   const { firestore } = useFirebase();
   const { settings } = useSettings();
 
-  const ordersQuery = useMemo(() => {
+  const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(collection(firestore, "orders"), where("customerId", "==", user.id));
   }, [firestore, user]);

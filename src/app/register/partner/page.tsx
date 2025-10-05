@@ -51,14 +51,16 @@ export default function DukaanRegisterPage() {
             storeName,
         };
 
-        await register(newUserDetails, password);
+        const user = await register(newUserDetails, password);
         
         toast({ 
             title: "Registration Successful", 
             description: "Welcome! Your partner account has been created." 
         });
         
-        router.push('/dashboard');
+        if (user) {
+          router.push('/dashboard');
+        }
 
     } catch (error) {
       if (error instanceof Error) {
