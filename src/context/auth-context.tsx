@@ -13,7 +13,7 @@ import {
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc, arrayUnion, addDoc, collection, getDocs, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, arrayUnion, addDoc, collection } from 'firebase/firestore';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 
@@ -27,7 +27,7 @@ interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (details: Omit<User, 'id'>, password: string) => Promise<FirebaseUser | undefined>;
+  register: (details: Omit<User, 'id' | 'addresses' | 'cart'>, password: string) => Promise<FirebaseUser | undefined>;
   logout: () => Promise<void>;
   addAddress: (address: Address) => Promise<void>;
   updateAddress: (index: number, address: Address) => Promise<void>;
@@ -178,7 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  const register = async (details: Omit<User, 'id'>, password: string): Promise<FirebaseUser | undefined> => {
+  const register = async (details: Omit<User, 'id' | 'addresses' | 'cart'>, password: string): Promise<FirebaseUser | undefined> => {
     if (!auth || !firestore) throw new Error("Firebase not initialized");
     
     try {
@@ -239,10 +239,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const addAddress = async (address: Address) => {
       if (user && firestore) {
-          const updatedAddresses = [...(user.addresses || []), address];
+          const updatedUser = { ...user, addresses: [...(user.addresses || []), address]};
           const userDocRef = doc(firestore, 'users', user.id);
-          await updateDoc(userDocRef, { addresses: updatedAddresses });
-          setUser({ ...user, addresses: updatedAddresses });
+          await updateDoc(userDocRef, { addresses: updatedUser.addresses });
+          setUser(updatedUser);
       }
   }
   

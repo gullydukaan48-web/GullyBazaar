@@ -138,6 +138,6 @@ export type User = {
   licensePlate?: string;
   // Store name for dukaan partners
   storeName?: string;
-  addresses?: Address[];
-  cart?: CartItem[];
+  addresses: Address[];
+  cart: CartItem[];
 }
