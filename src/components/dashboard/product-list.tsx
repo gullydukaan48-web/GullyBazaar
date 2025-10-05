@@ -534,10 +534,7 @@ export default function ProductList() {
   
   const productsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
-    // Create the public products collection path
-    const publicProductsPath = `products`;
-    // Query to get products from the public collection that match the dukaanId
-    return query(collection(firestore, publicProductsPath), where("dukaanId", "==", user.id));
+    return query(collection(firestore, "products"), where("dukaanId", "==", user.id));
   }, [user, firestore]);
   
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
@@ -562,6 +559,7 @@ export default function ProductList() {
     if (!firestore || !user) return;
 
     const productWithDukaanId = { ...productData, dukaanId: user.id };
+    
     // Save to the user's private collection
     const userProductRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
     // Also save to the top-level public products collection
