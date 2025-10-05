@@ -1,4 +1,7 @@
 
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
@@ -51,11 +54,20 @@ const privacySections = [
 ];
 
 export default function PrivacyPage() {
+  const [lastUpdated, setLastUpdated] = useState('');
+
+  useEffect(() => {
+    // This ensures the date is only rendered on the client, avoiding a hydration mismatch.
+    setLastUpdated(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+  }, []);
+
   return (
     <Card>
         <CardHeader>
             <CardTitle className="text-2xl">Account Privacy</CardTitle>
-            <CardDescription>Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</CardDescription>
+            <CardDescription>
+                {lastUpdated ? `Last updated: ${lastUpdated}` : 'Loading...'}
+            </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
             <p className="text-muted-foreground">
