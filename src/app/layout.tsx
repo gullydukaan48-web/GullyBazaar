@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/sheet';
 import PublicFooter from '@/components/public-footer';
 import { useRouter } from 'next/navigation';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { LocationProvider, useLocation } from '@/context/location-context';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
@@ -275,8 +275,8 @@ function MobileLocationHandler() {
 
   useEffect(() => {
     // Safely get API key on client
-    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || null;
-    if (key) {
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    if (key && key !== 'YOUR_GOOGLE_MAPS_API_KEY_HERE') {
       setApiKey(key);
     }
   }, []);
