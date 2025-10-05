@@ -24,7 +24,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Product, ProductDetails, Promotion, Variant } from "@/lib/types"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
   Dialog,
   DialogContent,
@@ -156,7 +155,6 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
           variants,
         }
         onSave(newProductData);
-        // The onSave will trigger the close and reset.
     } catch(error) {
         console.error("Failed to upload files or save product:", error);
         toast({
@@ -560,9 +558,7 @@ export default function ProductList() {
     const publicProductRef = doc(firestore, 'products', productWithDukaanId.id);
     
     const isEditing = !!editingProduct;
-    const operation = isEditing ? 'update' : 'create';
 
-    // Use the non-blocking fire-and-forget pattern
     setDocumentNonBlocking(userProductRef, productWithDukaanId, { merge: true });
     setDocumentNonBlocking(publicProductRef, productWithDukaanId, { merge: true });
 
@@ -675,3 +671,5 @@ export default function ProductList() {
     </>
   )
 }
+
+    
