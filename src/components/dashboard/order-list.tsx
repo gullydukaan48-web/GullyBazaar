@@ -25,7 +25,6 @@ import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/auth-context"
 import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc, updateDoc, arrayUnion } from "firebase/firestore"
-import { useMemo } from "react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function OrderList() {
