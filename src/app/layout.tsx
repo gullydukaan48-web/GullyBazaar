@@ -265,7 +265,13 @@ function MobileLocationHandler() {
   const [isChecking, setIsChecking] = useState(false);
   const { toast } = useToast();
   const hasRequested = React.useRef(false);
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const [apiKey, setApiKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Client-side only: retrieve API key
+    setApiKey(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || null);
+  }, []);
+
 
   useEffect(() => {
     if (isMobile && !pincode && !hasRequested.current && apiKey) {
