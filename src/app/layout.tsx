@@ -274,18 +274,15 @@ function MobileLocationHandler() {
   const [apiKey, setApiKey] = useState<string | null>(null);
 
   useEffect(() => {
-    // Safely get API key on client
     const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
     if (key && key !== 'YOUR_GOOGLE_MAPS_API_KEY_HERE') {
       setApiKey(key);
     }
   }, []);
 
-
   useEffect(() => {
-    // Only run if on mobile, no pincode is set, hasn't run before, and API key is loaded
     if (isMobile && !pincode && !hasRequested.current && apiKey) {
-      hasRequested.current = true; // Prevents re-running
+      hasRequested.current = true;
       if (navigator.geolocation) {
         setIsChecking(true);
         navigator.geolocation.getCurrentPosition(
@@ -296,12 +293,10 @@ function MobileLocationHandler() {
                 `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
               );
               const data = await response.json();
-
               if (data.status === 'OK' && data.results[0]) {
                 const postalCodeComponent = data.results[0].address_components.find((c: any) =>
                   c.types.includes('postal_code')
                 );
-                
                 if (postalCodeComponent) {
                   const detectedPincode = postalCodeComponent.long_name;
                   if (isServiceable(detectedPincode)) {
@@ -318,11 +313,11 @@ function MobileLocationHandler() {
                     });
                   }
                 } else {
-                   toast({ title: "Could not detect pincode.", variant: "destructive" });
+                  toast({ title: "Could not detect pincode.", variant: "destructive" });
                 }
               } else {
-                 console.error("Geocoding API error:", data.error_message || data.status);
-                 toast({ title: "Could not get location details.", description: data.error_message || 'Please check API key permissions.', variant: "destructive" });
+                console.error("Geocoding API error:", data.error_message || data.status);
+                toast({ title: "Could not get location details.", description: data.error_message || 'Please check API key permissions.', variant: "destructive" });
               }
             } catch (error) {
               console.error("Error during reverse geocoding fetch:", error);
@@ -334,12 +329,12 @@ function MobileLocationHandler() {
           (error) => {
             setIsChecking(false);
             if (error.code === error.PERMISSION_DENIED) {
-               toast({ title: "Location access denied.", description: "You can set your pincode manually." });
+              toast({ title: "Location access denied.", description: "You can set your pincode manually." });
             } else {
-               toast({ title: "Could not get your location.", variant: "destructive"});
+              toast({ title: "Could not get your location.", variant: "destructive" });
             }
           },
-          { timeout: 10000 } // Add a timeout for the request
+          { timeout: 10000 }
         );
       }
     }
@@ -347,13 +342,12 @@ function MobileLocationHandler() {
 
   if (isMobile && isChecking) {
     return (
-        <div className="fixed bottom-4 right-4 z-50 bg-background border rounded-lg shadow-lg p-3 flex items-center gap-3">
-           <Loader2 className="h-5 w-5 animate-spin" />
-           <p className="text-sm">Checking your location...</p>
-        </div>
+      <div className="fixed bottom-4 right-4 z-50 bg-background border rounded-lg shadow-lg p-3 flex items-center gap-3">
+        <Loader2 className="h-5 w-5 animate-spin" />
+        <p className="text-sm">Checking your location...</p>
+      </div>
     );
   }
-
   return null;
 }
 
