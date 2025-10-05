@@ -265,9 +265,10 @@ function MobileLocationHandler() {
   const [isChecking, setIsChecking] = useState(false);
   const { toast } = useToast();
   const hasRequested = React.useRef(false);
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   useEffect(() => {
-    if (isMobile && !pincode && !hasRequested.current) {
+    if (isMobile && !pincode && !hasRequested.current && apiKey) {
       hasRequested.current = true;
       if (navigator.geolocation) {
         setIsChecking(true);
@@ -275,9 +276,6 @@ function MobileLocationHandler() {
           async (position) => {
             const { latitude, longitude } = position.coords;
             try {
-              const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-              if (!apiKey) throw new Error("Google Maps API key is missing.");
-              
               const response = await fetch(
                 `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
               );
@@ -328,7 +326,7 @@ function MobileLocationHandler() {
         );
       }
     }
-  }, [isMobile, setPincode, isServiceable, toast, pincode]);
+  }, [isMobile, setPincode, isServiceable, toast, pincode, apiKey]);
 
   if (isMobile && isChecking) {
     return (
