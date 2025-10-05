@@ -9,30 +9,35 @@
  * Data Structure:
  * - /users/{userId}: Stores user profiles, secured by user ID.
  * - /vendors/{vendorId}: Stores vendor profiles, secured by vendor ID.
- * - /vendors/{vendorId}/products/{productId}: Stores products, secured by vendor ID and product ID.
+ * - /products/{productId}: Stores a denormalized, public-facing list of all products from all vendors. This collection is for read-only access by clients
+ * - /users/{userId}/products/{productId}: Stores products associated with a vendor (dukaan), secured by user ID and product ID. This is the source of truth for a vendor's products
  * - /users/{userId}/orders/{orderId}: Stores orders, secured by user ID and order ID.
  * - /riders/{riderId}: Stores rider profiles, secured by rider ID.
- * - /promotions/{promotionId}: Stores promotions.
+ * - /promotions/{promotionId}: Stores promotions, publicly readable.
  * - /vendors/{vendorId}/payouts/{payoutsId}: Stores payouts, secured by vendor ID and payout ID.
  * - /users/{userId}/notifications/{notificationId}: Stores notifications, secured by user ID and notification ID.
- * - /zones/{zoneId}: Stores zone data.
+ * - /zones/{zoneId}: Stores zone data, publicly readable.
  *
  * Key Security Decisions:
- * - Users can only create, read, update, and delete their own profiles.
- * - Vendors can only create, read, update, and delete their own profiles and associated products and payouts.
- * - Orders are secured under the user's path, ensuring only the user can manage their orders.
+ * - Users can only create, read, update, and delete their own profiles, orders, and notifications.
+ * - Vendors can only create, read, update, and delete their own profiles, products and payouts.
  * - Listing of user or vendor profiles is disallowed to prevent information leakage.
  * - Public read access is granted to promotions and zones.
+ * - The /products/{productId} collection is for read-only access by clients and is populated by a backend process
  *
  * Denormalization for Authorization:
  * - Orders include `customerId` and `vendorId` to avoid `get()` calls to `users` and `vendors` collections.
  * - Products are stored under `vendors/{vendorId}/products/{productId}` to associate them with a vendor.
- * - Payouts are stored under `vendors/{vendorId}/payouts/{payoutId}` to associate them with a vendor.
+ * - Payouts are stored under `vendors/{vendorId}/payoutId` to associate them with a vendor.
  * - Notifications include `userId` to avoid `get()` calls to the `users` collection.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
     /**
      * @description Allows users to manage their own profile.
@@ -49,10 +54,11 @@ service cloud.firestore {
      */
     match /users/{userId} {
       function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+        return isSignedIn() && request.auth.uid == userId;
       }
+
       function isExistingOwner(userId) {
-          return isOwner(userId) && resource != null;
+        return isOwner(userId) && resource != null;
       }
 
       allow get: if isOwner(userId);
@@ -76,45 +82,66 @@ service cloud.firestore {
      * @principle Enforces vendor-ownership for all operations on vendor profiles.
      */
     match /vendors/{vendorId} {
-      function isOwner(vendorId) {
-        return request.auth != null && request.auth.uid == vendorId;
-      }
-      function isExistingOwner(vendorId) {
-          return isOwner(vendorId) && resource != null;
+      function isVendor(vendorId) {
+        return isSignedIn() && request.auth.uid == vendorId;
       }
 
-      allow get: if isOwner(vendorId);
+      function isExistingVendor(vendorId) {
+        return isVendor(vendorId) && resource != null;
+      }
+
+      allow get: if isVendor(vendorId);
       allow list: if false; // Listing vendors is not permitted.
-      allow create: if isOwner(vendorId) && request.resource.data.id == vendorId;
-      allow update: if isExistingOwner(vendorId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(vendorId);
+      allow create: if isVendor(vendorId) && request.resource.data.id == vendorId;
+      allow update: if isExistingVendor(vendorId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingVendor(vendorId);
+    }
+    
+    /**
+     * @description Allows read-only access to products for any user. This collection is populated by a backend process.
+     * @path /products/{productId}
+     * @allow (get) - Any user can read product data.
+     * @allow (list) - Any user can list product data.
+     * @deny (create) - No one can create a new product through client-side rules.
+     * @deny (update) - No one can update product data through client-side rules.
+     * @deny (delete) - No one can delete product data through client-side rules.
+     * @principle Allows public reads with no writes (admin only writes).
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
      * @description Allows vendors to manage their products.
-     * @path /vendors/{vendorId}/products/{productId}
-     * @allow (create) - Vendor with UID 'vendor_abc' can create a product under their profile.
-     * @allow (get) - Vendor with UID 'vendor_abc' can read a product under their profile.
-     * @allow (update) - Vendor with UID 'vendor_abc' can update a product under their profile.
-     * @allow (delete) - Vendor with UID 'vendor_abc' can delete a product under their profile.
-     * @deny (create) - User with UID 'user_xyz' cannot create a product for vendor 'vendor_abc'.
-     * @deny (get) - User with UID 'user_xyz' cannot read a product owned by vendor 'vendor_abc'.
+     * @path /users/{userId}/products/{productId}
+     * @allow (create) - Vendor with UID 'user_abc' can create a product under their profile.
+     * @allow (get) - Vendor with UID 'user_abc' can read a product under their profile.
+     * @allow (update) - Vendor with UID 'user_abc' can update a product under their profile.
+     * @allow (delete) - Vendor with UID 'user_abc' can delete a product under their profile.
+     * @deny (create) - User with UID 'user_xyz' cannot create a product for vendor 'user_abc'.
+     * @deny (get) - User with UID 'user_xyz' cannot read a product owned by vendor 'user_abc'.
      * @deny (update) - User with UID 'user_xyz' cannot update a product owned by vendor 'vendor_abc'.
      * @deny (delete) - User with UID 'user_xyz' cannot delete a product owned by vendor 'vendor_abc'.
      * @principle Enforces vendor-ownership for all operations on products.
      */
-    match /vendors/{vendorId}/products/{productId} {
-      function isVendor(vendorId) {
-        return request.auth != null && request.auth.uid == vendorId;
+    match /users/{userId}/products/{productId} {
+      function isVendor(userId) {
+        return isSignedIn() && request.auth.uid == userId;
       }
-      function isExistingVendor(vendorId) {
-        return isVendor(vendorId) && resource != null;
+
+      function isExistingVendor(userId) {
+        return isVendor(userId) && resource != null;
       }
-      allow get: if isVendor(vendorId);
-      allow list: if isVendor(vendorId);
-      allow create: if isVendor(vendorId) && request.resource.data.vendorId == vendorId;
-      allow update: if isExistingVendor(vendorId) && request.resource.data.vendorId == vendorId;
-      allow delete: if isExistingVendor(vendorId);
+
+      allow get: if isVendor(userId);
+      allow list: if isVendor(userId);
+      allow create: if isVendor(userId) && request.resource.data.vendorId == userId;
+      allow update: if isExistingVendor(userId) && request.resource.data.vendorId == userId;
+      allow delete: if isExistingVendor(userId);
     }
 
     /**
@@ -132,11 +159,13 @@ service cloud.firestore {
      */
     match /users/{userId}/orders/{orderId} {
       function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+        return isSignedIn() && request.auth.uid == userId;
       }
+
       function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
+
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.customerId == userId;
@@ -158,17 +187,19 @@ service cloud.firestore {
      * @principle Enforces rider-ownership for all operations on rider profiles.
      */
     match /riders/{riderId} {
-      function isOwner(riderId) {
-        return request.auth != null && request.auth.uid == riderId;
+      function isRider(riderId) {
+        return isSignedIn() && request.auth.uid == riderId;
       }
-      function isExistingOwner(riderId) {
-        return isOwner(riderId) && resource != null;
+
+      function isExistingRider(riderId) {
+        return isRider(riderId) && resource != null;
       }
-      allow get: if isOwner(riderId);
+
+      allow get: if isRider(riderId);
       allow list: if false; // Listing riders is not permitted.
-      allow create: if isOwner(riderId) && request.resource.data.id == riderId;
-      allow update: if isExistingOwner(riderId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(riderId);
+      allow create: if isRider(riderId) && request.resource.data.id == riderId;
+      allow update: if isExistingRider(riderId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingRider(riderId);
     }
 
     /**
@@ -204,11 +235,13 @@ service cloud.firestore {
      */
     match /vendors/{vendorId}/payouts/{payoutId} {
       function isVendor(vendorId) {
-        return request.auth != null && request.auth.uid == vendorId;
+        return isSignedIn() && request.auth.uid == vendorId;
       }
+
       function isExistingVendor(vendorId) {
         return isVendor(vendorId) && resource != null;
       }
+
       allow get: if isVendor(vendorId);
       allow list: if isVendor(vendorId);
       allow create: if isVendor(vendorId) && request.resource.data.vendorId == vendorId;
@@ -231,11 +264,13 @@ service cloud.firestore {
      */
     match /users/{userId}/notifications/{notificationId} {
       function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+        return isSignedIn() && request.auth.uid == userId;
       }
+
       function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
+
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
