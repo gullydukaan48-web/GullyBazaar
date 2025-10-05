@@ -1,6 +1,6 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import OrderList from "@/components/admin/order-list-all";
+import AllOrderList from "@/components/admin/order-list-all";
 
 export default function AllOrdersPage() {
     return (
@@ -10,7 +10,7 @@ export default function AllOrdersPage() {
                 <CardDescription>View and manage all orders across the platform.</CardDescription>
             </CardHeader>
             <CardContent>
-                <OrderList />
+                <AllOrderList />
             </CardContent>
         </Card>
     )

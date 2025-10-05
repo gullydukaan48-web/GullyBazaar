@@ -64,7 +64,7 @@ export default function AllOrderList() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {sortedOrders && sortedOrders.map((order) => (
+        {sortedOrders && sortedOrders.length > 0 ? sortedOrders.map((order) => (
           <TableRow key={order.id}>
             <TableCell className="font-medium">{order.id.slice(-6).toUpperCase()}</TableCell>
             <TableCell>{order.customerName}</TableCell>
@@ -79,7 +79,13 @@ export default function AllOrderList() {
             </TableCell>
             <TableCell className="text-right">₹{order.total.toFixed(2)}</TableCell>
           </TableRow>
-        ))}
+        )) : (
+            <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                    No orders found.
+                </TableCell>
+            </TableRow>
+        )}
       </TableBody>
     </Table>
   );
