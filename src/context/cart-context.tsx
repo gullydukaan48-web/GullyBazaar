@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -80,6 +81,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addVariantToCart = (product: Product, variant: Variant, quantity: number) => {
     setCart(prevCart => {
+      // Check if cart contains items from another dukaan
+      if (prevCart.length > 0 && prevCart[0].dukaanId !== product.dukaanId) {
+          toast({
+              title: "Cannot Mix Items",
+              description: "You can only order from one store at a time. Please clear your cart to add items from this store.",
+              variant: "destructive",
+          });
+          return prevCart;
+      }
+      
       const cartItemId = `${product.id}_${variant.id}`;
       const existingItem = prevCart.find(item => item.id === cartItemId);
       const stock = variant.stock;
@@ -123,6 +134,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           imageHint: product.title,
           quantity: quantity,
           stock: variant.stock,
+          dukaanId: product.dukaanId,
         };
         newCart = [...prevCart, newItem];
       }

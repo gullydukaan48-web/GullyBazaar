@@ -1,16 +1,32 @@
 
+
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { categories } from '@/lib/data-categories';
-import { products } from '@/lib/data';
 import { ProductCard } from '@/components/product-card';
 import { Button } from '@/components/ui/button';
+import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
+import type { Product } from '@/lib/types';
+import { collection, limit, query } from 'firebase/firestore';
+import { Loader2 } from 'lucide-react';
 
 const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
 
 
 export default function HomePage() {
-  const trendingProducts = products.slice(0, 5);
+  const { firestore } = useFirebase();
+
+  // Note: This query fetches from a top-level 'products' collection.
+  // This needs to be populated, perhaps by a Cloud Function that aggregates
+  // products from all dukaans. For now, it will likely be empty.
+  const trendingProductsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'products'), limit(5));
+  }, [firestore]);
+
+  const { data: trendingProducts, isLoading } = useCollection<Product>(trendingProductsQuery);
 
   return (
     <>
@@ -62,11 +78,23 @@ export default function HomePage() {
        <section className="w-full py-8 md:py-12 bg-muted/20">
         <div className="container px-4 md:px-6">
            <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-4xl text-center mb-8">Trending Products</h2>
-           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+           {isLoading && (
+             <div className="flex justify-center p-8">
+               <Loader2 className="h-10 w-10 animate-spin" />
+             </div>
+           )}
+           {trendingProducts && trendingProducts.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
               {trendingProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
-           </div>
+            </div>
+           )}
+           {!isLoading && (!trendingProducts || trendingProducts.length === 0) && (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">No trending products available at the moment.</p>
+              </div>
+           )}
         </div>
       </section>
     </>

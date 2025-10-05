@@ -32,6 +32,7 @@ export type Variant = {
 
 export type Product = {
   id: string;
+  dukaanId?: string; // To know which store it belongs to
   title: string;
   description: string;
   category: string;
@@ -114,6 +115,7 @@ export type CartItem = {
     imageHint: string;
     quantity: number;
     stock: number;
+    dukaanId?: string; // To know which store it belongs to
 }
 
 export type Address = {

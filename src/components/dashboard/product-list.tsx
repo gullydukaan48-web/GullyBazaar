@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { products as initialProducts, promotions as initialPromotions } from "@/lib/data"
+import { promotions as initialPromotions } from "@/lib/data"
 import type { Product, ProductDetails, Promotion, Variant } from "@/lib/types"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
@@ -54,6 +54,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { ScrollArea } from "../ui/scroll-area"
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { cn } from "@/lib/utils"
+import { useAuth, useFirebase } from "@/context/auth-context"
+import { useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, where, doc, setDoc, deleteDoc } from "firebase/firestore"
+import { useToast } from "@/hooks/use-toast"
+import { Loader2 } from "lucide-react"
 
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
@@ -484,7 +489,17 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
 }
 
 export default function ProductList() {
-  const [products, setProducts] = React.useState<Product[]>(initialProducts)
+  const { user } = useAuth();
+  const { firestore } = useFirebase();
+  const { toast } = useToast();
+  
+  const productsQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return collection(firestore, 'users', user.id, 'products');
+  }, [user, firestore]);
+  
+  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
   const [promotions, setPromotions] = React.useState<Promotion[]>(initialPromotions);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
@@ -501,13 +516,20 @@ export default function ProductList() {
     setIsDialogOpen(true)
   }
 
-  const handleSaveProduct = (product: Product) => {
-    if (editingProduct) {
-      setProducts(products.map(p => p.id === product.id ? product : p))
-    } else {
-      setProducts([product, ...products])
+  const handleSaveProduct = async (productData: Product) => {
+    if (!firestore || !user) return;
+
+    const productWithDukaanId = { ...productData, dukaanId: user.id };
+    const productRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
+    
+    try {
+        await setDoc(productRef, productWithDukaanId, { merge: true });
+        toast({ title: productData.id === editingProduct?.id ? "Product Updated" : "Product Added" });
+        handleCancel();
+    } catch (error) {
+        console.error("Error saving product: ", error);
+        toast({ title: "Error saving product", variant: "destructive" });
     }
-    handleCancel()
   }
 
   const handleDeleteRequest = (product: Product) => {
@@ -515,9 +537,16 @@ export default function ProductList() {
     setDeleteConfirmationOpen(true);
   };
 
-  const handleDeleteProduct = () => {
-    if (productToDelete) {
-      setProducts(products.filter(p => p.id !== productToDelete.id));
+  const handleDeleteProduct = async () => {
+    if (productToDelete && firestore && user) {
+      const productRef = doc(firestore, 'users', user.id, 'products', productToDelete.id);
+      try {
+        await deleteDoc(productRef);
+        toast({ title: "Product Deleted" });
+      } catch (error) {
+        console.error("Error deleting product: ", error);
+        toast({ title: "Error deleting product", variant: "destructive" });
+      }
     }
     setDeleteConfirmationOpen(false);
     setProductToDelete(null);
@@ -528,15 +557,17 @@ export default function ProductList() {
     setEditingProduct(null)
   }
 
-  const handleMarkOutOfStock = (productToToggle: Product) => {
-    const updatedProducts = products.map(p => {
-      if (p.id === productToToggle.id) {
-        const newVariants = p.variants.map(v => ({ ...v, stock: 0 }));
-        return { ...p, variants: newVariants };
-      }
-      return p;
-    });
-    setProducts(updatedProducts);
+  const handleMarkOutOfStock = async (productToToggle: Product) => {
+    if (!firestore || !user) return;
+    const updatedVariants = productToToggle.variants.map(v => ({ ...v, stock: 0 }));
+    const productRef = doc(firestore, 'users', user.id, 'products', productToToggle.id);
+    try {
+        await setDoc(productRef, { variants: updatedVariants }, { merge: true });
+        toast({ title: "Product marked as out of stock." });
+    } catch (error) {
+        console.error("Error marking out of stock: ", error);
+        toast({ title: "Error updating stock", variant: "destructive" });
+    }
   };
 
   return (
@@ -562,11 +593,24 @@ export default function ProductList() {
               </Button>
             </DialogTrigger>
           </div>
-          <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} promotions={promotions} onEdit={handleEdit} onDelete={handleDeleteRequest} onMarkOutOfStock={handleMarkOutOfStock} />
-            ))}
-          </div>
+          {isLoading && (
+            <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-12 w-12 animate-spin" />
+            </div>
+          )}
+          {!isLoading && products && products.length > 0 && (
+            <div className="grid gap-4 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} promotions={promotions} onEdit={handleEdit} onDelete={handleDeleteRequest} onMarkOutOfStock={handleMarkOutOfStock} />
+              ))}
+            </div>
+          )}
+          {!isLoading && (!products || products.length === 0) && (
+            <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                <h3 className="text-lg font-semibold">No Products Found</h3>
+                <p className="text-muted-foreground mt-2">Get started by adding your first product.</p>
+            </div>
+          )}
         </div>
         <DialogContent className="sm:max-w-4xl">
           <ProductForm product={editingProduct} onSave={handleSaveProduct} onCancel={handleCancel} />

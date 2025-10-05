@@ -23,7 +23,6 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Order, Address } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { products } from '@/lib/data';
 import { isPincodeServiceable } from '@/lib/pincodes';
 import { useLocation } from '@/context/location-context';
 
@@ -112,7 +111,7 @@ export default function CheckoutPage() {
   
   const onSubmit = (data: ShippingFormData) => {
     
-    if (user) {
+    if (user && cart.length > 0) {
         if (selectedAddress === 'new' && data.saveAddress) {
             const newAddress: Address = {
                 name: data.name,
@@ -130,16 +129,21 @@ export default function CheckoutPage() {
             }
         }
         
-        // In a real app, you'd have a system to determine the dukaanId.
-        // For now, we'll hardcode a mock dukaanId.
-        // This assumes the first product in the `products` data is from the dukaan we want.
-        const MOCK_DUKAAN_ID = "9z4a9s7L5w3rY2qX1oP0N8mK"; // This should be a valid dukaan user ID from your mock data
+        // All items in cart should have the same dukaanId
+        const dukaanId = cart[0].dukaanId;
+        if (!dukaanId) {
+            toast({
+                title: "Order Error",
+                description: "Could not determine the store for this order. Please try again.",
+                variant: "destructive"
+            });
+            return;
+        }
         
-        const newOrder: Order = {
-            id: `ORD${Date.now()}`,
+        const newOrder: Omit<Order, 'id'> = {
             customerId: user.id,
             customerName: user.name,
-            dukaanId: MOCK_DUKAAN_ID,
+            dukaanId: dukaanId,
             date: new Date().toISOString(),
             status: 'placed',
             statusHistory: [{ status: 'placed', timestamp: new Date().toISOString() }],

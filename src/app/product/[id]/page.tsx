@@ -6,40 +6,65 @@ import { useState } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { products } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Star, Minus, Plus } from 'lucide-react';
-import type { Variant } from '@/lib/types';
+import { Star, Minus, Plus, Loader2 } from 'lucide-react';
+import type { Product, Variant } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
+import { useDoc, useFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const { cart, addVariantToCart, updateQuantity } = useCart();
   const { toast } = useToast();
-  const product = products.find((p) => p.id === params.id);
+  const { firestore } = useFirebase();
 
-  const [selectedVariant, setSelectedVariant] = useState<Variant | undefined>(product?.variants[0]);
+  // This is not ideal as it doesn't know which user has the product.
+  // In a real app, the product ID might be `dukaanId_productId` or
+  // you might need to query for the product.
+  // For now, we assume a top-level `products` collection.
+  const productRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'products', params.id);
+  }, [firestore, params.id]);
+
+  const { data: product, isLoading } = useDoc<Product>(productRef);
+
+  const [selectedVariant, setSelectedVariant] = useState<Variant | undefined>(undefined);
   const [quantity, setQuantity] = useState(1);
+  
+  React.useEffect(() => {
+    if (product && product.variants.length > 0 && !selectedVariant) {
+        setSelectedVariant(product.variants[0]);
+    }
+  }, [product, selectedVariant]);
+
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto max-w-5xl py-12 flex justify-center">
+        <Loader2 className="h-16 w-16 animate-spin" />
+      </div>
+    );
+  }
 
   if (!product) {
     notFound();
   }
   
-  // Set default variant if none is selected
-  if (!selectedVariant && product.variants.length > 0) {
-    setSelectedVariant(product.variants[0]);
-  }
-
-
-  if (!product || !selectedVariant) {
+  if (!selectedVariant) {
     // This can happen if a product has no variants.
-    // You might want to handle this case differently.
-    notFound();
+    // Or if product is loading.
+     return (
+      <div className="container mx-auto max-w-5xl py-12 flex justify-center">
+        <Loader2 className="h-16 w-16 animate-spin" />
+      </div>
+    );
   }
   
   const cartItemId = `${product.id}_${selectedVariant.id}`;
