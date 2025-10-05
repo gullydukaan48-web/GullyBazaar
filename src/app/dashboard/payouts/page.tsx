@@ -30,7 +30,7 @@ export default function PayoutsPage() {
 
   const payoutsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, 'payouts'), where('dukaanId', '==', user.id));
+    return query(collection(firestore, 'payouts'), where('vendorId', '==', user.id));
   }, [firestore, user]);
 
   const { data: payouts, isLoading } = useCollection<Payout>(payoutsQuery);

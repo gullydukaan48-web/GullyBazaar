@@ -289,62 +289,60 @@ function MobileLocationHandler() {
   }, []);
 
   useEffect(() => {
-    if (isMobile && !pincode && !hasRequested.current && apiKey) {
+    if (isMobile && !pincode && !hasRequested.current && apiKey && navigator.geolocation) {
       hasRequested.current = true;
-      if (navigator.geolocation) {
-        setIsChecking(true);
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            const { latitude, longitude } = position.coords;
-            try {
-              const response = await fetch(
-                `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
+      setIsChecking(true);
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          try {
+            const response = await fetch(
+              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
+            );
+            const data = await response.json();
+            if (data.status === 'OK' && data.results[0]) {
+              const postalCodeComponent = data.results[0].address_components.find((c: any) =>
+                c.types.includes('postal_code')
               );
-              const data = await response.json();
-              if (data.status === 'OK' && data.results[0]) {
-                const postalCodeComponent = data.results[0].address_components.find((c: any) =>
-                  c.types.includes('postal_code')
-                );
-                if (postalCodeComponent) {
-                  const detectedPincode = postalCodeComponent.long_name;
-                  if (isServiceable(detectedPincode)) {
-                    setPincode(detectedPincode);
-                    toast({
-                      title: "Location Set!",
-                      description: `Service is available in your area (${detectedPincode}).`,
-                    });
-                  } else {
-                    toast({
-                      title: "Area Not Serviceable",
-                      description: `Sorry, we don't currently serve your area (${detectedPincode}).`,
-                      variant: "destructive",
-                    });
-                  }
+              if (postalCodeComponent) {
+                const detectedPincode = postalCodeComponent.long_name;
+                if (isServiceable(detectedPincode)) {
+                  setPincode(detectedPincode);
+                  toast({
+                    title: "Location Set!",
+                    description: `Service is available in your area (${detectedPincode}).`,
+                  });
                 } else {
-                  toast({ title: "Could not detect pincode.", variant: "destructive" });
+                  toast({
+                    title: "Area Not Serviceable",
+                    description: `Sorry, we don't currently serve your area (${detectedPincode}).`,
+                    variant: "destructive",
+                  });
                 }
               } else {
-                console.error("Geocoding API error:", data.error_message || data.status);
-                toast({ title: "Could not get location details.", description: data.error_message || 'Please check API key permissions.', variant: "destructive" });
+                toast({ title: "Could not detect pincode.", variant: "destructive" });
               }
-            } catch (error) {
-              console.error("Error during reverse geocoding fetch:", error);
-              toast({ title: "Could not get location details.", variant: "destructive" });
-            } finally {
-              setIsChecking(false);
-            }
-          },
-          (error) => {
-            setIsChecking(false);
-            if (error.code === error.PERMISSION_DENIED) {
-              toast({ title: "Location access denied.", description: "You can set your pincode manually." });
             } else {
-              toast({ title: "Could not get your location.", variant: "destructive" });
+              console.error("Geocoding API error:", data.error_message || data.status);
+              toast({ title: "Could not get location details.", description: data.error_message || 'Please check API key permissions.', variant: "destructive" });
             }
-          },
-          { timeout: 10000 }
-        );
-      }
+          } catch (error) {
+            console.error("Error during reverse geocoding fetch:", error);
+            toast({ title: "Could not get location details.", variant: "destructive" });
+          } finally {
+            setIsChecking(false);
+          }
+        },
+        (error) => {
+          setIsChecking(false);
+          if (error.code === error.PERMISSION_DENIED) {
+            toast({ title: "Location access denied.", description: "You can set your pincode manually." });
+          } else {
+            toast({ title: "Could not get your location.", variant: "destructive" });
+          }
+        },
+        { timeout: 10000 }
+      );
     }
   }, [isMobile, setPincode, isServiceable, toast, pincode, apiKey]);
 

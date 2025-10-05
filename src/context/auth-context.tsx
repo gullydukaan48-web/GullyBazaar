@@ -1,15 +1,13 @@
 
-
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Order, Address, User, CartItem } from '@/lib/types';
-import { useFirebase } from '@/firebase/provider';
+import { useFirebase, useUser as useFirebaseUser } from '@/firebase/provider'; // Corrected import
 import { 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     signOut,
-    onAuthStateChanged,
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
@@ -71,8 +69,8 @@ async function updateServiceablePincodes(firestore: any, pincode: string) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { auth, firestore } = useFirebase();
+  const { user: fbUser, isUserLoading: isAuthLoading } = useFirebaseUser();
   const [user, setUser] = useState<User | null>(null);
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   
   const mergeLocalCartWithUserCart = (localCart: CartItem[], userCart: CartItem[]): CartItem[] => {
@@ -129,12 +127,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!auth || !firestore) return;
-
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+    if (isAuthLoading || !firestore) {
         setIsLoading(true);
+        return;
+    }
+
+    const handleUserChange = async () => {
         if (fbUser) {
-            setFirebaseUser(fbUser);
             const userDocRef = doc(firestore, 'users', fbUser.uid);
             const userDoc = await getDoc(userDocRef);
             if (userDoc.exists()) {
@@ -169,14 +168,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                  }
             }
         } else {
-            setFirebaseUser(null);
             setUser(null);
         }
         setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [auth, firestore]);
+    }
+    
+    handleUserChange();
+  }, [fbUser, isAuthLoading, firestore]);
 
   const register = async (details: Omit<User, 'id' | 'addresses' | 'cart'>, password: string): Promise<FirebaseUser | undefined> => {
     if (!auth || !firestore) throw new Error("Firebase not initialized");
@@ -224,7 +222,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 type: 'admin' as UserType 
             };
             await createUserProfile(userCredential.user, adminDetails);
-            return (await getDoc(userDocRef)).data() as User;
+            const newUserDoc = await getDoc(userDocRef);
+            return { id: newUserDoc.id, ...newUserDoc.data() } as User;
         }
     }
 
@@ -307,7 +306,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, firebaseUser, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
+    <AuthContext.Provider value={{ user, firebaseUser: fbUser, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

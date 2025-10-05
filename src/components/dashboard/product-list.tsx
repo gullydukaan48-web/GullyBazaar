@@ -59,7 +59,7 @@ import { collection, query, where, doc, setDoc, deleteDoc } from "firebase/fires
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
-import { errorEmitter, FirestorePermissionError } from "@/firebase"
+import { errorEmitter, FirestorePermissionError, setDocumentNonBlocking } from "@/firebase"
 
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
@@ -156,15 +156,15 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
           variants,
         }
         onSave(newProductData);
+        // The onSave will trigger the close and reset.
     } catch(error) {
-        console.error("Failed to upload files:", error);
+        console.error("Failed to upload files or save product:", error);
         toast({
-            title: "Upload Failed",
-            description: "There was an error uploading media files. Please check your network and storage rules.",
+            title: "Save Failed",
+            description: "There was an error uploading media or saving the product. Please check your network and storage rules.",
             variant: "destructive"
         });
-    } finally {
-        setIsUploading(false);
+        setIsUploading(false); // only stop loading on error
     }
   }
 
@@ -551,7 +551,7 @@ export default function ProductList() {
     setIsDialogOpen(true)
   }
 
-  const handleSaveProduct = async (productData: Product) => {
+  const handleSaveProduct = (productData: Product) => {
     if (!firestore || !user) return;
 
     const productWithDukaanId = { ...productData, dukaanId: user.id };
@@ -562,29 +562,9 @@ export default function ProductList() {
     const isEditing = !!editingProduct;
     const operation = isEditing ? 'update' : 'create';
 
-    setDoc(userProductRef, productWithDukaanId, { merge: true })
-      .catch(error => {
-        errorEmitter.emit(
-          'permission-error',
-          new FirestorePermissionError({
-            path: userProductRef.path,
-            operation,
-            requestResourceData: productWithDukaanId,
-          })
-        )
-      });
-      
-    setDoc(publicProductRef, productWithDukaanId, { merge: true })
-      .catch(error => {
-        errorEmitter.emit(
-          'permission-error',
-          new FirestorePermissionError({
-            path: publicProductRef.path,
-            operation,
-            requestResourceData: productWithDukaanId,
-          })
-        )
-      });
+    // Use the non-blocking fire-and-forget pattern
+    setDocumentNonBlocking(userProductRef, productWithDukaanId, { merge: true });
+    setDocumentNonBlocking(publicProductRef, productWithDukaanId, { merge: true });
 
     toast({ title: isEditing ? "Product Updated" : "Product Added" });
     handleCancel();
