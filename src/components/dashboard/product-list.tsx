@@ -23,7 +23,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { promotions as initialPromotions } from "@/lib/data"
 import type { Product, ProductDetails, Promotion, Variant } from "@/lib/types"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
@@ -55,7 +54,7 @@ import { ScrollArea } from "../ui/scroll-area"
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/auth-context"
-import { useFirebase, useCollection, useMemoFirebase, useStorage } from "@/firebase"
+import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc, setDoc, deleteDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
@@ -441,19 +440,15 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
           >
             <CarouselContent>
               {product.images.map((imageUrl, index) => {
-                  const image = PlaceHolderImages.find(p => p.imageUrl === imageUrl) || { imageUrl: imageUrl, imageHint: product.title };
                   return (
                     <CarouselItem key={index}>
-                      {image && (
                         <Image
                           alt={product.title}
                           className="aspect-square w-full object-cover"
                           height="300"
-                          src={image.imageUrl}
+                          src={imageUrl}
                           width="300"
-                          data-ai-hint={image.imageHint}
                         />
-                      )}
                     </CarouselItem>
                   )
                 })}
@@ -535,12 +530,12 @@ export default function ProductList() {
   
   const productsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
-    return query(collection(firestore, "products"), where("dukaanId", "==", user.id));
+    return query(collection(firestore, "users", user.id, "products"));
   }, [user, firestore]);
   
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
 
-  const [promotions, setPromotions] = React.useState<Promotion[]>(initialPromotions);
+  const [promotions, setPromotions] = React.useState<Promotion[]>([]);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
   const [deleteConfirmationOpen, setDeleteConfirmationOpen] = React.useState(false)
@@ -561,9 +556,7 @@ export default function ProductList() {
 
     const productWithDukaanId = { ...productData, dukaanId: user.id };
     
-    // Save to the user's private collection
     const userProductRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
-    // Also save to the top-level public products collection
     const publicProductRef = doc(firestore, 'products', productWithDukaanId.id);
     
     const isEditing = !!editingProduct;

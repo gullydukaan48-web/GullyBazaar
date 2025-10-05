@@ -5,10 +5,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Wrapper, Status } from '@googlemaps/react-wrapper';
 import { Loader2 } from 'lucide-react';
 
-const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
-
 const render = (status: Status) => {
-  if (status === Status.FAILURE) return <p>Error loading map</p>;
+  if (status === Status.FAILURE) return <p>Error loading map. Please check the API key and permissions.</p>;
   return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
 };
 
@@ -32,7 +30,7 @@ const MapComponent: React.FC<MapProps> = ({ address, ...options }) => {
   }, [ref, map, options]);
 
   useEffect(() => {
-    if (!geocoder) {
+    if (typeof window.google !== 'undefined' && !geocoder) {
       setGeocoder(new window.google.maps.Geocoder());
     }
   }, [geocoder]);
@@ -58,7 +56,19 @@ const MapComponent: React.FC<MapProps> = ({ address, ...options }) => {
 };
 
 const Map: React.FC<{ address: string }> = ({ address }) => {
-  if (!API_KEY || API_KEY === 'YOUR_GOOGLE_MAPS_API_KEY_HERE') {
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [keyError, setKeyError] = useState<boolean>(false);
+
+  useEffect(() => {
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    if (key && key !== 'YOUR_GOOGLE_MAPS_API_KEY_HERE') {
+      setApiKey(key);
+    } else {
+      setKeyError(true);
+    }
+  }, []);
+
+  if (keyError) {
     return (
         <div className="w-full h-full bg-muted rounded-lg flex items-center justify-center text-center p-4">
             <p className="text-muted-foreground text-sm">Google Maps API Key is missing. Please add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` to your .env file to display the map.</p>
@@ -66,8 +76,12 @@ const Map: React.FC<{ address: string }> = ({ address }) => {
     )
   }
 
+  if (!apiKey) {
+     return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
+  }
+
   return (
-    <Wrapper apiKey={API_KEY} render={render}>
+    <Wrapper apiKey={apiKey} render={render}>
       <MapComponent address={address} />
     </Wrapper>
   );

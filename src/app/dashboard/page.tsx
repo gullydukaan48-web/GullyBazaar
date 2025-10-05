@@ -1,12 +1,41 @@
 
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ShoppingCart, Tag, IndianRupee } from "lucide-react"
+import { ShoppingCart, Tag, IndianRupee, Loader2 } from "lucide-react"
 import SalesChart from "@/components/dashboard/sales-chart";
 import RecentOrders from "@/components/dashboard/recent-orders";
-import { promotions } from "@/lib/data";
+import { useAuth } from "@/context/auth-context";
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import type { Order, Promotion } from "@/lib/types";
 
 export default function DashboardPage() {
-  const activePromotions = promotions.filter(p => p.status === 'active').length;
+  const { user } = useAuth();
+  const { firestore } = useFirebase();
+
+  const ordersQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
+  }, [user, firestore]);
+  
+  const promotionsQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    // Assuming promotions are stored under the user's/dukaan's subcollection
+    // If they are global, this query needs to be adjusted.
+    // For now, this is a placeholder. A real app might have a different structure for promotions.
+    return query(collection(firestore, "promotions"), where("dukaanId", "==", user.id));
+  }, [user, firestore]);
+
+  const { data: orders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
+  const { data: promotions, isLoading: isLoadingPromotions } = useCollection<Promotion>(promotionsQuery);
+  
+  const totalRevenue = orders?.reduce((acc, order) => acc + order.total, 0) || 0;
+  const totalSales = orders?.length || 0;
+  const activePromotions = promotions?.filter(p => p.status === 'active').length || 0;
+  const avgOrderValue = totalSales > 0 ? totalRevenue / totalSales : 0;
+  
+  const isLoading = isLoadingOrders || isLoadingPromotions;
 
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
@@ -19,9 +48,9 @@ export default function DashboardPage() {
               <IndianRupee className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹45,23,189</div>
+              {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <div className="text-2xl font-bold">₹{totalRevenue.toLocaleString('en-IN')}</div>}
               <p className="text-xs text-muted-foreground">
-                +20.1% from last month
+                All-time revenue
               </p>
             </CardContent>
         </Card>
@@ -31,9 +60,9 @@ export default function DashboardPage() {
               <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">+12,234</div>
+               {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <div className="text-2xl font-bold">+{totalSales}</div>}
               <p className="text-xs text-muted-foreground">
-                +19% from last month
+                Total orders placed
               </p>
             </CardContent>
         </Card>
@@ -43,7 +72,7 @@ export default function DashboardPage() {
               <Tag className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{activePromotions}</div>
+              {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <div className="text-2xl font-bold">{activePromotions}</div>}
               <p className="text-xs text-muted-foreground">
                 Currently running
               </p>
@@ -55,9 +84,9 @@ export default function DashboardPage() {
               <IndianRupee className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹3,539.50</div>
+              {isLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <div className="text-2xl font-bold">₹{avgOrderValue.toFixed(2)}</div>}
               <p className="text-xs text-muted-foreground">
-                -2.5% from last month
+                Average across all sales
               </p>
             </CardContent>
         </Card>

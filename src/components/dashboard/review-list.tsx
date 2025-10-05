@@ -1,10 +1,8 @@
 
-
 "use client"
 
 import * as React from "react"
 import { Star, StarHalf, CircleDollarSign, Bot, Loader2, CornerDownRight } from "lucide-react"
-import { reviews as initialReviews } from "@/lib/data"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import Image from "next/image"
@@ -189,7 +187,7 @@ function ReplyDialog({
 }
 
 export default function ReviewList() {
-    const [reviews, setReviews] = React.useState<Review[]>(initialReviews)
+    const [reviews, setReviews] = React.useState<Review[]>([])
     const avatars = PlaceHolderImages.filter(p => parseInt(p.id) >= 7);
 
     const handleOfferRefund = (reviewId: string, amount: number) => {
@@ -206,6 +204,15 @@ export default function ReviewList() {
             ? { ...r, replies: [...r.replies, reply] } 
             : r
         ))
+    }
+
+    if (reviews.length === 0) {
+      return (
+        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+            <h3 className="text-lg font-semibold">No Reviews Yet</h3>
+            <p className="text-muted-foreground mt-2">When customers leave reviews, they will appear here.</p>
+        </div>
+      )
     }
 
     return (

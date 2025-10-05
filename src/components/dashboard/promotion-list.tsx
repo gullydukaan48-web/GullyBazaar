@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
-import { promotions as initialPromotions } from "@/lib/data"
 import type { Promotion } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -93,7 +92,7 @@ function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion 
 
 
 export default function PromotionList() {
-    const [promotions, setPromotions] = React.useState<Promotion[]>(initialPromotions);
+    const [promotions, setPromotions] = React.useState<Promotion[]>([]);
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
     const [editingPromotion, setEditingPromotion] = React.useState<Promotion | null>(null);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = React.useState(false);
@@ -206,6 +205,13 @@ export default function PromotionList() {
                             </TableCell>
                         </TableRow>
                     ))}
+                     {promotions.length === 0 && (
+                        <TableRow>
+                            <TableCell colSpan={4} className="h-24 text-center">
+                                No promotions found.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
             <DialogContent className="sm:max-w-[480px]">

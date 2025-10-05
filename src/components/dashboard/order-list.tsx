@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import * as React from "react"
@@ -23,7 +22,7 @@ import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/auth-context"
-import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
+import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc, updateDoc, arrayUnion } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 
@@ -42,10 +41,7 @@ export default function OrderList() {
   const handleStatusChange = async (orderId: string, newStatus: Order["status"]) => {
     if (!firestore) return;
     const orderRef = doc(firestore, "orders", orderId);
-    const order = orders?.find(o => o.id === orderId);
-    if (!order) return;
     
-    // Add isAvailable flag when marking as prepared
     const updateData: any = { 
         status: newStatus,
         statusHistory: arrayUnion({ status: newStatus, timestamp: new Date().toISOString() })
