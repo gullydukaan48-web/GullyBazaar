@@ -54,9 +54,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { ScrollArea } from "../ui/scroll-area"
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { cn } from "@/lib/utils"
-import { useAuth, useFirebase } from "@/context/auth-context"
-import { useCollection, useMemoFirebase } from "@/firebase"
+import { useAuth } from "@/context/auth-context"
+import { useFirebase, useCollection, useMemoFirebase, useStorage } from "@/firebase"
 import { collection, query, where, doc, setDoc, deleteDoc } from "firebase/firestore"
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
 
@@ -67,6 +68,10 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
   const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
   const [videos, setVideos] = React.useState<(string | File)[]>(product?.videos || [])
+  const [isUploading, setIsUploading] = React.useState(false);
+  const { storage } = useFirebase();
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   const handleMediaChange = (e: React.ChangeEvent<HTMLInputElement>, mediaType: 'image' | 'video') => {
     if (e.target.files) {
@@ -117,19 +122,50 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
     setVariants(variants.filter((_, i) => i !== index));
   };
 
+  const uploadFile = async (file: File, productId: string): Promise<string> => {
+    if (!storage || !user) throw new Error("Storage service not available.");
+    const filePath = `products/${user.id}/${productId}/${file.name}_${Date.now()}`;
+    const fileRef = ref(storage, filePath);
+    await uploadBytes(fileRef, file);
+    return await getDownloadURL(fileRef);
+  };
 
-  const handleSubmit = () => {
-    const newProductData: Product = {
-      id: product?.id || `prod_${Date.now()}`,
-      title,
-      description,
-      category: product?.category || "Uncategorized",
-      images: images.map(img => typeof img === 'string' ? img : URL.createObjectURL(img)),
-      videos: videos.map(vid => typeof vid === 'string' ? vid : URL.createObjectURL(vid)),
-      details,
-      variants,
+  const handleSubmit = async () => {
+    setIsUploading(true);
+    toast({ title: "Saving product...", description: "Please wait while we upload media files." });
+
+    const productId = product?.id || `prod_${Date.now()}`;
+    
+    try {
+        const imageUrls = await Promise.all(
+            images.map(img => (typeof img === 'string' ? Promise.resolve(img) : uploadFile(img, productId)))
+        );
+
+        const videoUrls = await Promise.all(
+            videos.map(vid => (typeof vid === 'string' ? Promise.resolve(vid) : uploadFile(vid, productId)))
+        );
+
+        const newProductData: Product = {
+          id: productId,
+          title,
+          description,
+          category: product?.category || "Uncategorized",
+          images: imageUrls,
+          videos: videoUrls,
+          details,
+          variants,
+        }
+        onSave(newProductData);
+    } catch(error) {
+        console.error("Failed to upload files or save product:", error);
+        toast({
+            title: "Save Failed",
+            description: "There was an error uploading media or saving the product.",
+            variant: "destructive"
+        });
+    } finally {
+        setIsUploading(false);
     }
-    onSave(newProductData);
   }
 
   return (
@@ -208,16 +244,16 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
                         <div className="grid gap-3">
                             <Label htmlFor="images">Images (up to 5)</Label>
                              <div className="flex items-center gap-2">
-                                <Input id="images" type="file" accept="image/*" multiple onChange={(e) => handleMediaChange(e, 'image')} className="hidden" />
-                                <Label htmlFor="images" className="cursor-pointer flex items-center gap-2 border rounded-md px-3 py-2 text-sm hover:bg-muted">
+                                <Input id="images" type="file" accept="image/*" multiple onChange={(e) => handleMediaChange(e, 'image')} className="hidden" disabled={images.length >= 5} />
+                                <Label htmlFor="images" className={cn("cursor-pointer flex items-center gap-2 border rounded-md px-3 py-2 text-sm hover:bg-muted", images.length >= 5 && "cursor-not-allowed opacity-50")}>
                                     <Upload className="h-4 w-4" />
-                                    <span>{images.length > 0 ? `Replace Images` : `Add Images`}</span>
+                                    <span>{images.length > 0 ? `Add More` : `Add Images`}</span>
                                 </Label>
                             </div>
                             <div className="grid grid-cols-3 gap-2">
                                 {images.map((img, index) => (
                                     <div key={index} className="relative group">
-                                        <Image src={typeof img === 'string' ? (PlaceHolderImages.find(p => p.id === img)?.imageUrl || img) : URL.createObjectURL(img)} alt={`Product image ${index + 1}`} width={100} height={100} className="rounded-md object-cover w-full aspect-square" />
+                                        <Image src={typeof img === 'string' ? img : URL.createObjectURL(img)} alt={`Product image ${index + 1}`} width={100} height={100} className="rounded-md object-cover w-full aspect-square" />
                                         <Button variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => removeMedia(index, 'image')}>
                                             <X className="h-4 w-4" />
                                         </Button>
@@ -228,10 +264,10 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
                         <div className="grid gap-3">
                             <Label htmlFor="videos">Videos (up to 5)</Label>
                             <div className="flex items-center gap-2">
-                                <Input id="videos" type="file" accept="video/*" multiple onChange={(e) => handleMediaChange(e, 'video')} className="hidden" />
-                                <Label htmlFor="videos" className="cursor-pointer flex items-center gap-2 border rounded-md px-3 py-2 text-sm hover:bg-muted">
+                                <Input id="videos" type="file" accept="video/*" multiple onChange={(e) => handleMediaChange(e, 'video')} className="hidden" disabled={videos.length >= 5} />
+                                <Label htmlFor="videos" className={cn("cursor-pointer flex items-center gap-2 border rounded-md px-3 py-2 text-sm hover:bg-muted", videos.length >= 5 && "cursor-not-allowed opacity-50")}>
                                     <Video className="h-4 w-4" />
-                                    <span>{videos.length > 0 ? `Replace Videos` : `Add Videos`}</span>
+                                    <span>{videos.length > 0 ? `Add More` : `Add Videos`}</span>
                                 </Label>
                             </div>
                             <div className="grid grid-cols-3 gap-2">
@@ -335,8 +371,11 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
         </div>
       </ScrollArea>
       <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button onClick={handleSubmit}>Save Product</Button>
+        <Button variant="outline" onClick={onCancel} disabled={isUploading}>Cancel</Button>
+        <Button onClick={handleSubmit} disabled={isUploading}>
+            {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Save Product
+        </Button>
       </DialogFooter>
     </>
   )
@@ -400,8 +439,8 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
             onMouseLeave={plugin.current.play}
           >
             <CarouselContent>
-              {product.images.map((imageId, index) => {
-                  const image = imageId.startsWith('blob:') ? { imageUrl: imageId, imageHint: product.title } : PlaceHolderImages.find(p => p.id === imageId);
+              {product.images.map((imageUrl, index) => {
+                  const image = PlaceHolderImages.find(p => p.imageUrl === imageUrl) || { imageUrl: imageUrl, imageHint: product.title };
                   return (
                     <CarouselItem key={index}>
                       {image && (
@@ -495,7 +534,10 @@ export default function ProductList() {
   
   const productsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
-    return collection(firestore, 'users', user.id, 'products');
+    // Create the public products collection path
+    const publicProductsPath = `products`;
+    // Query to get products from the public collection that match the dukaanId
+    return query(collection(firestore, publicProductsPath), where("dukaanId", "==", user.id));
   }, [user, firestore]);
   
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
@@ -520,10 +562,14 @@ export default function ProductList() {
     if (!firestore || !user) return;
 
     const productWithDukaanId = { ...productData, dukaanId: user.id };
-    const productRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
+    // Save to the user's private collection
+    const userProductRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
+    // Also save to the top-level public products collection
+    const publicProductRef = doc(firestore, 'products', productWithDukaanId.id);
     
     try {
-        await setDoc(productRef, productWithDukaanId, { merge: true });
+        await setDoc(userProductRef, productWithDukaanId, { merge: true });
+        await setDoc(publicProductRef, productWithDukaanId, { merge: true });
         toast({ title: productData.id === editingProduct?.id ? "Product Updated" : "Product Added" });
         handleCancel();
     } catch (error) {
@@ -539,9 +585,11 @@ export default function ProductList() {
 
   const handleDeleteProduct = async () => {
     if (productToDelete && firestore && user) {
-      const productRef = doc(firestore, 'users', user.id, 'products', productToDelete.id);
+      const userProductRef = doc(firestore, 'users', user.id, 'products', productToDelete.id);
+      const publicProductRef = doc(firestore, 'products', productToDelete.id);
       try {
-        await deleteDoc(productRef);
+        await deleteDoc(userProductRef);
+        await deleteDoc(publicProductRef);
         toast({ title: "Product Deleted" });
       } catch (error) {
         console.error("Error deleting product: ", error);
@@ -560,9 +608,11 @@ export default function ProductList() {
   const handleMarkOutOfStock = async (productToToggle: Product) => {
     if (!firestore || !user) return;
     const updatedVariants = productToToggle.variants.map(v => ({ ...v, stock: 0 }));
-    const productRef = doc(firestore, 'users', user.id, 'products', productToToggle.id);
+    const userProductRef = doc(firestore, 'users', user.id, 'products', productToToggle.id);
+    const publicProductRef = doc(firestore, 'products', productToToggle.id);
     try {
-        await setDoc(productRef, { variants: updatedVariants }, { merge: true });
+        await setDoc(userProductRef, { variants: updatedVariants }, { merge: true });
+        await setDoc(publicProductRef, { variants: updatedVariants }, { merge: true });
         toast({ title: "Product marked as out of stock." });
     } catch (error) {
         console.error("Error marking out of stock: ", error);
