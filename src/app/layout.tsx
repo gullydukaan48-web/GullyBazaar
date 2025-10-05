@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type {Metadata} from 'next';
@@ -12,7 +11,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search, LayoutDashboard, Loader2 } from 'lucide-react';
+import { ShoppingCart, User, MapPin, ChevronDown, LogOut, Package, Map, CreditCard, HelpCircle, Shield, Search, LayoutDashboard, Loader2, Bell } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import SearchBar from '@/components/search-bar';
@@ -124,6 +123,15 @@ function AuthArea() {
                       <Link href="/account/orders">
                           <Package className="mr-2 h-4 w-4" />
                           <span>My Orders</span>
+                      </Link>
+                  </DropdownMenuItem>
+                   <DropdownMenuItem asChild>
+                      <Link href="/account/notifications" className="justify-between">
+                          <span>
+                            <Bell className="mr-2 h-4 w-4 inline-block" />
+                            Notifications
+                          </span>
+                          {user.hasUnreadNotifications && <Badge variant="destructive" className="w-2 h-2 p-0"/>}
                       </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

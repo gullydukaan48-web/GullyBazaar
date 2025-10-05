@@ -1,12 +1,15 @@
 
-import { IndianRupee } from 'lucide-react';
+'use client';
+
+import { IndianRupee, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { payouts } from '@/lib/data';
 import type { Payout } from '@/lib/types';
 import { cn } from '@/lib/utils';
-
+import { useAuth, useFirebase } from '@/context/auth-context';
+import { useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 
 function getStatusBadgeVariant(status: Payout['status']): 'default' | 'secondary' | 'destructive' {
   switch (status) {
@@ -22,9 +25,24 @@ function getStatusBadgeVariant(status: Payout['status']): 'default' | 'secondary
 }
 
 export default function PayoutsPage() {
-  const totalEarnings = payouts.filter(p => p.status === 'completed').reduce((sum, p) => sum + p.amount, 0);
-  const pendingPayouts = payouts.filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0);
-  const lastPayout = payouts.find(p => p.status === 'completed');
+  const { user } = useAuth();
+  const { firestore } = useFirebase();
+
+  const payoutsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'payouts'), where('dukaanId', '==', user.id));
+  }, [firestore, user]);
+
+  const { data: payouts, isLoading } = useCollection<Payout>(payoutsQuery);
+  
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="h-12 w-12 animate-spin" /></div>
+  }
+
+  const totalEarnings = payouts?.filter(p => p.status === 'completed').reduce((sum, p) => sum + p.amount, 0) || 0;
+  const pendingPayouts = payouts?.filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0) || 0;
+  const lastPayout = payouts?.filter(p => p.status === 'completed').sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+
 
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8">
@@ -80,9 +98,9 @@ export default function PayoutsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {payouts.map((payout) => (
+              {payouts && payouts.length > 0 ? payouts.map((payout) => (
                 <TableRow key={payout.id}>
-                  <TableCell className="font-medium">{payout.id}</TableCell>
+                  <TableCell className="font-medium">{payout.id.slice(-6).toUpperCase()}</TableCell>
                   <TableCell>{new Date(payout.date).toLocaleDateString()}</TableCell>
                   <TableCell>{payout.method}</TableCell>
                   <TableCell>
@@ -92,7 +110,11 @@ export default function PayoutsPage() {
                   </TableCell>
                   <TableCell className="text-right">₹{payout.amount.toLocaleString()}</TableCell>
                 </TableRow>
-              ))}
+              )) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center h-24">No payouts found.</TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

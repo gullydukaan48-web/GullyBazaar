@@ -1,94 +1,133 @@
 
-
 'use client';
 
 import { Suspense } from 'react';
 import { useSearchParams, useRouter, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { products } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { categories as allCategories } from '@/lib/data-categories';
 import type { Product } from '@/lib/types';
-import React from 'react';
+import React, { useState, useMemo } from 'react';
+import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit } from 'firebase/firestore';
+import { Loader2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
-
-function searchProducts(query: string): Product[] {
-  if (!query) {
-    return [];
-  }
-
-  const lowercasedQuery = query.toLowerCase();
-  const queryWords = lowercasedQuery.split(' ').filter(w => w.length > 0);
-
-  const filteredProducts = products.map(product => {
-    let score = 0;
-    const productText = `
-      ${product.title.toLowerCase()} 
-      ${product.description.toLowerCase()} 
-      ${product.category.toLowerCase()} 
-      ${product.details ? Object.values(product.details).join(' ').toLowerCase() : ''}
-    `;
-
-    queryWords.forEach(word => {
-      if (productText.includes(word)) {
-        score++;
-      }
-    });
-
-    return { product, score };
-  })
-  .filter(item => item.score > 0)
-  .sort((a, b) => b.score - a.score)
-  .map(item => item.product);
-
-  return filteredProducts;
-}
 
 
 function SearchResults() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const query = searchParams.get('q');
+  const queryParam = searchParams.get('q');
   
-  if (query) {
-    const lowercasedQuery = query.toLowerCase();
+  const { firestore } = useFirebase();
+
+  // Redirect if query matches a category/subcategory exactly
+  if (queryParam) {
+    const lowercasedQuery = queryParam.toLowerCase();
     
-    // Check for category/subcategory matches for redirect
-    const matchingCategory = allCategories.find(c => c.name.toLowerCase().includes(lowercasedQuery));
-    if (matchingCategory && matchingCategory.name.toLowerCase() === lowercasedQuery) {
+    const matchingCategory = allCategories.find(c => c.name.toLowerCase() === lowercasedQuery);
+    if (matchingCategory) {
       redirect(`/category/${matchingCategory.slug}`);
     }
 
     for (const category of allCategories) {
-      const matchingSubcategory = category.subcategories.find(sub => sub.toLowerCase().includes(lowercasedQuery));
-      if (matchingSubcategory && matchingSubcategory.toLowerCase() === lowercasedQuery) {
+      const matchingSubcategory = category.subcategories.find(sub => sub.toLowerCase() === lowercasedQuery);
+      if (matchingSubcategory) {
         redirect(`/category/${category.slug}?subcategory=${slugify(matchingSubcategory)}`);
       }
     }
   }
 
-  const filteredProducts = searchProducts(query || '');
+  // --- Firestore Search ---
+  // A real search would use a dedicated service like Algolia/Elasticsearch.
+  // Firestore's querying is limited. We'll do a basic "start with" query.
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore || !queryParam) return null;
+    return query(
+        collection(firestore, "products"), 
+        where('title', '>=', queryParam),
+        where('title', '<=', queryParam + '\uf8ff'),
+        limit(20)
+    );
+  }, [firestore, queryParam]);
+
+  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
+  const [sortOption, setSortOption] = useState(searchParams.get('sort') || 'relevance');
+
+  const sortedProducts = useMemo(() => {
+    if (!products) return [];
+    const sorted = [...products];
+    switch (sortOption) {
+        case 'price_asc':
+            sorted.sort((a, b) => (a.variants[0]?.price || 0) - (b.variants[0]?.price || 0));
+            break;
+        case 'price_desc':
+            sorted.sort((a, b) => (b.variants[0]?.price || 0) - (a.variants[0]?.price || 0));
+            break;
+        case 'rating':
+             sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            break;
+        case 'relevance':
+        default:
+            // The default Firestore query order acts as our "relevance"
+            break;
+    }
+    return sorted;
+  }, [products, sortOption]);
 
   return (
     <div className="container py-12">
       
-      {query ? (
+      {queryParam ? (
         <>
-          <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-center mb-4">
-            Search results for "{query}"
-          </h1>
-          <p className="text-center text-muted-foreground mb-12">
-            {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} found.
-          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">
+                Search results for "{queryParam}"
+              </h1>
+              {!isLoading && (
+                <p className="text-muted-foreground mt-2">
+                  {sortedProducts.length} {sortedProducts.length === 1 ? 'product' : 'products'} found.
+                </p>
+              )}
+            </div>
+             <div className="flex items-center gap-2">
+                <Label htmlFor="sort" className="text-sm">Sort by:</Label>
+                <Select value={sortOption} onValueChange={setSortOption}>
+                    <SelectTrigger id="sort" className="w-40">
+                        <SelectValue placeholder="Sort" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="relevance">Relevance</SelectItem>
+                        <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                        <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                        <SelectItem value="rating">Top Rated</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+          </div>
+          
 
-          {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8">
-              {filteredProducts.map((product) => (
+          {isLoading && (
+            <div className="text-center py-16">
+              <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+              <p className="mt-4 text-lg text-muted-foreground">Searching for products...</p>
+            </div>
+          )}
+
+          {!isLoading && sortedProducts.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8">
+              {sortedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
-          ) : (
+          )}
+
+          {!isLoading && sortedProducts.length === 0 && (
             <div className="text-center py-16">
               <p className="text-lg text-muted-foreground">No products found matching your search.</p>
             </div>
@@ -110,7 +149,11 @@ function SearchResults() {
 
 export default function SearchPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={
+          <div className="container py-12 text-center">
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+          </div>
+        }>
             <SearchResults />
         </Suspense>
     )
