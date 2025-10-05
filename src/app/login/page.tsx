@@ -51,13 +51,6 @@ function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, nul
                     <span className='font-normal text-muted-foreground text-xs'>View and manage your deliveries.</span>
                 </div>
             </Button>
-            <Button variant="outline" size="lg" className="justify-start h-14 text-left" onClick={() => onSelectRole('admin')}>
-                <Shield className="mr-4" />
-                 <div className='grid'>
-                    <span className='font-semibold'>Admin</span>
-                    <span className='font-normal text-muted-foreground text-xs'>Manage the GullyBazaar platform.</span>
-                </div>
-            </Button>
         </div>
     </div>
   );
