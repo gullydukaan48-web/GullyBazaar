@@ -1,151 +1,659 @@
-
 {
   "entities": {
     "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
-      "description": "Represents a user of the application.",
       "type": "object",
+      "description": "Represents a user in the GullyDukaan application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "The user's unique ID from Firebase Auth."
+          "description": "Unique identifier for the user entity."
         },
-        "name": {
+        "displayName": {
           "type": "string",
           "description": "The user's display name."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The user's email address."
         },
         "phone": {
           "type": "string",
           "description": "The user's phone number."
         },
-        "type": {
+        "email": {
           "type": "string",
-          "enum": ["customer", "dukaan", "delivery", "admin"],
-          "description": "The type of user."
+          "description": "The user's email address.",
+          "format": "email"
         },
-        "storeName": {
-            "type": "string",
-            "description": "The name of the store for 'dukaan' type users."
-        },
-        "vehicleType": {
-            "type": "string",
-            "enum": ["bike", "scooter", "bicycle"],
-            "description": "The vehicle type for 'delivery' type users."
-        },
-        "licensePlate": {
-            "type": "string",
-            "description": "The license plate for 'delivery' type users."
+        "role": {
+          "type": "string",
+          "description": "The user's role (customer, vendor, rider, or admin)."
         },
         "addresses": {
-            "type": "array",
-            "description": "A list of saved addresses for the user."
+          "type": "array",
+          "description": "Array of user addresses.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user was created.",
+          "format": "date-time"
+        },
+        "kycStatus": {
+          "type": "string",
+          "description": "The user's KYC (Know Your Customer) status (pending, verified, or rejected)."
         }
       },
-      "required": ["id", "name", "email", "type"]
+      "required": [
+        "id",
+        "displayName",
+        "role",
+        "createdAt"
+      ]
     },
-    "Order": {
-      "title": "Order",
-      "description": "Represents an order placed by a customer.",
+    "Vendor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vendor",
       "type": "object",
+      "description": "Represents a vendor in the GullyDukaan application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "The unique ID for the order."
+          "description": "Unique identifier for the vendor entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the vendor."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "The name of the vendor's store."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the vendor's store."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The vendor's phone number."
+        },
+        "images": {
+          "type": "array",
+          "description": "Array of image URLs associated with the vendor.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "categories": {
+          "type": "array",
+          "description": "Array of categories the vendor belongs to.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "workingHours": {
+          "type": "string",
+          "description": "The vendor's working hours."
+        },
+        "payoutInfo": {
+          "type": "string",
+          "description": "The vendor's payout information."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates whether the vendor is active."
+        },
+        "rating": {
+          "type": "number",
+          "description": "The vendor's rating."
+        },
+        "holdDays": {
+          "type": "number",
+          "description": "Number of hold days for reserved stock policy."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "storeName",
+        "location",
+        "phone"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product in the GullyDukaan application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product entity."
+        },
+        "vendorId": {
+          "type": "string",
+          "description": "Reference to Vendor. (Relationship: Vendor 1:N Product)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the product."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "mrp": {
+          "type": "number",
+          "description": "The Maximum Retail Price of the product."
+        },
+        "sku": {
+          "type": "string",
+          "description": "The Stock Keeping Unit of the product."
+        },
+        "images": {
+          "type": "array",
+          "description": "Array of image URLs associated with the product.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "description": "Array of tags associated with the product.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "description": "Array of product variants.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isReturnable": {
+          "type": "boolean",
+          "description": "Indicates whether the product is returnable."
+        },
+        "isTryAtHomeEligible": {
+          "type": "boolean",
+          "description": "Indicates whether the product is eligible for try at home."
+        },
+        "isExclusiveSingleUnit": {
+          "type": "boolean",
+          "description": "Indicates whether the product is an exclusive single unit."
+        }
+      },
+      "required": [
+        "id",
+        "vendorId",
+        "title",
+        "price",
+        "sku"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order in the GullyDukaan application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order entity."
         },
         "customerId": {
           "type": "string",
-          "description": "The ID of the customer who placed the order."
+          "description": "Reference to User (Customer). (Relationship: User 1:N Order)"
         },
-        "customerName": {
-            "type": "string",
-            "description": "The name of the customer."
-        },
-        "dukaanId": {
+        "vendorId": {
           "type": "string",
-          "description": "The ID of the dukaan fulfilling the order."
-        },
-        "deliveryPartnerId": {
-          "type": "string",
-          "description": "The ID of the delivery partner assigned to the order."
-        },
-        "date": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The ISO string date when the order was placed."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["placed", "confirmed", "prepared", "out_for_delivery", "delivered", "cancelled", "rejected"],
-          "description": "The current status of the order."
-        },
-        "statusHistory": {
-            "type": "array",
-            "description": "A log of status changes."
+          "description": "Reference to Vendor. (Relationship: Vendor 1:N Order)"
         },
         "items": {
           "type": "array",
-          "description": "The items included in the order."
+          "description": "Array of items in the order.",
+          "items": {
+            "type": "string"
+          }
         },
         "total": {
           "type": "number",
-          "description": "The total cost of the order."
+          "description": "The total amount of the order."
         },
-        "shippingAddress": {
-          "type": "object",
-          "description": "The shipping address for the order."
+        "status": {
+          "type": "string",
+          "description": "The status of the order (placed, confirmed, prepared, out_for_delivery, delivered, return_pending, returned, cancelled)."
+        },
+        "riderId": {
+          "type": "string",
+          "description": "Reference to Rider. (Relationship: Rider 1:N Order)"
+        },
+        "timestamps": {
+          "type": "string",
+          "description": "Timestamps associated with the order (placedAt, confirmedAt, pickedAt, deliveredAt)."
+        },
+        "paymentInfo": {
+          "type": "string",
+          "description": "Payment information for the order."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "description": "Delivery address for the order."
+        },
+        "ETA": {
+          "type": "string",
+          "description": "Estimated Time of Arrival for the order.",
+          "format": "date-time"
+        },
+        "reservationTTL": {
+          "type": "string",
+          "description": "Time-to-Live for the reservation.",
+          "format": "date-time"
         }
       },
-      "required": ["id", "customerId", "dukaanId", "date", "status", "items", "total", "shippingAddress"]
+      "required": [
+        "id",
+        "customerId",
+        "vendorId",
+        "total",
+        "status"
+      ]
     },
-    "PublicConfig": {
-        "title": "Public Configuration",
-        "description": "Stores public configuration data that is safe for all clients to read.",
-        "type": "object",
-        "properties": {
-            "pincodes": {
-                "type": "array",
-                "items": {
-                    "type": "string"
-                },
-                "description": "An array of all unique, serviceable pincodes based on Dukaan locations."
-            }
+    "Rider": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Rider",
+      "type": "object",
+      "description": "Represents a rider in the GullyDukaan application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the rider entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the rider."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The rider's phone number."
+        },
+        "vehicleType": {
+          "type": "string",
+          "description": "The type of vehicle the rider uses."
+        },
+        "liveLocation": {
+          "type": "string",
+          "description": "The rider's live location."
+        },
+        "status": {
+          "type": "string",
+          "description": "The rider's status (available, busy, offline)."
+        },
+        "currentOrders": {
+          "type": "array",
+          "description": "Array of order IDs the rider is currently assigned to.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "earnings": {
+          "type": "number",
+          "description": "The rider's earnings."
+        },
+        "kycStatus": {
+          "type": "string",
+          "description": "The rider's KYC status."
         }
+      },
+      "required": [
+        "id",
+        "name",
+        "phone",
+        "vehicleType",
+        "status"
+      ]
+    },
+    "Promotion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Promotion",
+      "type": "object",
+      "description": "Represents a promotion in the GullyDukaan application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the promotion entity."
+        },
+        "code": {
+          "type": "string",
+          "description": "The promotion code."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of promotion."
+        },
+        "value": {
+          "type": "number",
+          "description": "The value of the promotion."
+        },
+        "rules": {
+          "type": "string",
+          "description": "The rules for the promotion."
+        },
+        "validFrom": {
+          "type": "string",
+          "description": "Timestamp indicating when the promotion is valid from.",
+          "format": "date-time"
+        },
+        "validTo": {
+          "type": "string",
+          "description": "Timestamp indicating when the promotion is valid to.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "type",
+        "value",
+        "validFrom",
+        "validTo"
+      ]
+    },
+    "Payout": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payout",
+      "type": "object",
+      "description": "Represents a payout in the GullyDukaan application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the payout entity."
+        },
+        "vendorId": {
+          "type": "string",
+          "description": "Reference to Vendor. (Relationship: Vendor 1:N Payout)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the payout."
+        },
+        "commission": {
+          "type": "number",
+          "description": "The commission amount."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the payout (pending, paid, failed)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the payout was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "vendorId",
+        "amount",
+        "commission",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification in the GullyDukaan application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Notification)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the notification."
+        },
+        "body": {
+          "type": "string",
+          "description": "The body of the notification."
+        },
+        "data": {
+          "type": "string",
+          "description": "Additional data associated with the notification."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the notification was created.",
+          "format": "date-time"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates whether the notification has been read."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "body",
+        "createdAt",
+        "read"
+      ]
+    },
+    "Zone": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Zone",
+      "type": "object",
+      "description": "Represents a geographical zone within which the GullyDukaan application operates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the zone entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the zone."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city the zone belongs to."
+        },
+        "center": {
+          "type": "string",
+          "description": "Geographical coordinates of the zone's center."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "city",
+        "center"
+      ]
     }
   },
   "auth": {
     "providers": [
-      "password"
+      "password",
+      "anonymous"
     ]
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/User"
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Includes Firebase Auth UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
       },
-      "description": "Stores public profile information for each user."
-    },
-    "/dukaans/{dukaanId}/orders/{orderId}": {
-      "schema": {
-        "$ref": "#/entities/Order"
+      {
+        "path": "/vendors/{vendorId}",
+        "definition": {
+          "entityName": "Vendor",
+          "schema": {
+            "$ref": "#/backend/entities/Vendor"
+          },
+          "description": "Stores vendor profiles.",
+          "params": [
+            {
+              "name": "vendorId",
+              "description": "Unique identifier for the vendor."
+            }
+          ]
+        }
       },
-      "description": "DEPRECATED. Orders for a specific dukaan. Use the top-level /orders collection instead."
-    },
-    "/orders/{orderId}": {
-        "schema": {
-            "$ref": "#/entities/Order"
-        },
-        "description": "Stores all orders from all dukaans. Security rules will manage access."
-    },
-    "/publicConfig/serviceablePincodes": {
-        "schema": {
-            "$ref": "#/entities/PublicConfig"
-        },
-        "description": "A publicly readable document containing the list of all active service pincodes. This should be updated by a server-side function when dukaans are added or updated."
-    }
+      {
+        "path": "/vendors/{vendorId}/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores products associated with a vendor. VendorId is denormalized, removing the need for get() calls in security rules.",
+          "params": [
+            {
+              "name": "vendorId",
+              "description": "The ID of the vendor who owns the product."
+            },
+            {
+              "name": "productId",
+              "description": "Unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores orders placed by a user. Includes customerId and vendorId for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who placed the order (customerId)."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/riders/{riderId}",
+        "definition": {
+          "entityName": "Rider",
+          "schema": {
+            "$ref": "#/backend/entities/Rider"
+          },
+          "description": "Stores rider profiles.",
+          "params": [
+            {
+              "name": "riderId",
+              "description": "Unique identifier for the rider."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/promotions/{promotionId}",
+        "definition": {
+          "entityName": "Promotion",
+          "schema": {
+            "$ref": "#/backend/entities/Promotion"
+          },
+          "description": "Stores promotion data.",
+          "params": [
+            {
+              "name": "promotionId",
+              "description": "Unique identifier for the promotion."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/vendors/{vendorId}/payouts/{payoutId}",
+        "definition": {
+          "entityName": "Payout",
+          "schema": {
+            "$ref": "#/backend/entities/Payout"
+          },
+          "description": "Stores payout information for vendors.  VendorId is denormalized, removing the need for get() calls in security rules.",
+          "params": [
+            {
+              "name": "vendorId",
+              "description": "The ID of the vendor receiving the payout."
+            },
+            {
+              "name": "payoutId",
+              "description": "Unique identifier for the payout."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for users. userId is denormalized for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user receiving the notification."
+            },
+            {
+              "name": "notificationId",
+              "description": "Unique identifier for the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/zones/{zoneId}",
+        "definition": {
+          "entityName": "Zone",
+          "schema": {
+            "$ref": "#/backend/entities/Zone"
+          },
+          "description": "Stores zone data.",
+          "params": [
+            {
+              "name": "zoneId",
+              "description": "Unique identifier for the zone."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure prioritizes authorization independence and QAPs through denormalization and structural segregation. User-owned data (Orders, Notifications) resides under `/users/{userId}` ensuring clear ownership. Vendor-owned data (Products, Payouts) resides under `/vendors/{vendorId}` ensuring clear ownership.\n\n**Authorization Independence:**\n\n*   Orders: The `orders` collection includes `customerId` and `vendorId`, removing the need for `get()` calls to the `users` or `vendors` collections during security rule evaluation. VendorId is used in conjunction with the vendor's UID to simplify security rules.\n*   Products: Products are stored under `vendors/{vendorId}/products/{productId}`, effectively denormalizing the Vendor-Product relationship. The product document inherently carries the vendor's identity.\n*   Notifications: The `notifications` collection includes the `userId`, making it self-contained for authorization.\n\n**Structural Segregation:**\n\n*   Different data types are stored in separate collections to allow for specific security rules.\n*   User profiles are stored in the `/users` collection.\n*   Vendor profiles are stored in the `/vendors` collection.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure supports secure `list` operations. For example, listing products is done via `/vendors/{vendorId}/products`, which allows for rules that check if the requesting user is authorized to view products of that vendor based on the vendorId.\n\n**Invariants:**\n\n*   Timestamps can be enforced using server-side timestamps and security rules to prevent client-side manipulation.\n*   Ownership is clearly defined through the path structure (e.g., orders under `/users/{userId}`)."
   }
 }

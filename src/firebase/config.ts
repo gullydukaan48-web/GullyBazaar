@@ -1,8 +1,8 @@
 export const firebaseConfig = {
-  "projectId": "studio-1711892341-ccd17",
-  "appId": "1:872048688091:web:2dc728c3b510c8cdbfc5fe",
-  "apiKey": "AIzaSyBHfQHyYHCNhw86gb6MRasdnwSxMbvvYck",
-  "authDomain": "studio-1711892341-ccd17.firebaseapp.com",
+  "projectId": "studio-5719848943-3053d",
+  "appId": "1:253436737211:web:e1b345316b7a6f53399b9e",
+  "apiKey": "AIzaSyDdd367dXKF78MTZ6jKywG0P_yGlME6UxM",
+  "authDomain": "studio-5719848943-3053d.firebaseapp.com",
   "measurementId": "",
-  "messagingSenderId": "872048688091"
+  "messagingSenderId": "253436737211"
 };
