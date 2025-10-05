@@ -22,9 +22,7 @@ export default function DashboardPage() {
   const promotionsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
     // Assuming promotions are stored under the user's/dukaan's subcollection
-    // If they are global, this query needs to be adjusted.
-    // For now, this is a placeholder. A real app might have a different structure for promotions.
-    return query(collection(firestore, "promotions"), where("dukaanId", "==", user.id));
+    return query(collection(firestore, 'users', user.id, 'promotions'));
   }, [user, firestore]);
 
   const { data: orders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
