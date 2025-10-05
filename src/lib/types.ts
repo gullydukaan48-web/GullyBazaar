@@ -124,15 +124,6 @@ export type Address = {
     phone: string;
 }
 
-export type CustomerOrder = {
-    id: string;
-    date: string;
-    status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled';
-    items: CartItem[];
-    total: number;
-    shippingAddress: Address;
-}
-
 export type UserType = 'customer' | 'dukaan' | 'delivery' | 'admin';
 
 export type User = {
@@ -148,6 +139,5 @@ export type User = {
   // Store name for dukaan partners
   storeName?: string;
   addresses?: Address[];
-  orders?: CustomerOrder[];
   cart?: CartItem[];
 }

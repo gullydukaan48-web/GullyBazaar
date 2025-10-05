@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // This function will be responsible for creating the user profile document in Firestore
-  const createUserProfile = async (fbUser: FirebaseUser, additionalDetails: Omit<User, 'id' | 'addresses' | 'orders' | 'cart'>) => {
+  const createUserProfile = async (fbUser: FirebaseUser, additionalDetails: Omit<User, 'id' | 'addresses' | 'cart'>) => {
     if (!firestore) return;
     const userDocRef = doc(firestore, 'users', fbUser.uid);
     const newUser: User = {
@@ -100,7 +100,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ...additionalDetails,
         email: fbUser.email || additionalDetails.email, // Ensure email from auth is used
         addresses: [],
-        orders: [],
         cart: [],
     };
 
@@ -285,15 +284,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
     if (user && firestore) {
       const orderRef = doc(firestore, 'orders', orderId);
-      await updateDoc(orderRef, { status: status });
-      // The customer's order page should ideally be listening to the order doc directly.
-      // The optimistic update below is a temporary solution.
-      if (user.orders) {
-          const updatedOrders = user.orders.map(order => 
-            order.id === orderId ? { ...order, status: status } : order
-          );
-          setUser({ ...user, orders: updatedOrders });
-      }
+      await updateDoc(orderRef, { status: status, statusHistory: arrayUnion({ status, timestamp: new Date().toISOString() }) });
     }
   };
   

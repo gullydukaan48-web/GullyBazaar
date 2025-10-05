@@ -93,7 +93,7 @@ export default function DeliveryPage() {
        
         <Tabs defaultValue="my-jobs" className="w-full">
             <TabsList>
-                <TabsTrigger value="available">Available Jobs (0)</TabsTrigger>
+                <TabsTrigger value="available">Available Jobs</TabsTrigger>
                 <TabsTrigger value="my-jobs">My Active Jobs ({myJobs?.length || 0})</TabsTrigger>
             </TabsList>
             <TabsContent value="available">
