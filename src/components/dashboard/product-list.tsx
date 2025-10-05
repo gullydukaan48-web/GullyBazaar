@@ -58,9 +58,8 @@ import { collection, query, doc, setDoc, deleteDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
-import { errorEmitter, FirestorePermissionError, setDocumentNonBlocking } from "@/firebase"
 
-function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => void, onCancel: () => void }) {
+function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => Promise<void>, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
   const [variants, setVariants] = React.useState<Variant[]>(product?.variants || [{ id: `var_${Date.now()}`, size: '', color: '', stock: 0, price: 0, mrp: 0 }])
@@ -154,7 +153,7 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
           details,
           variants,
         }
-        onSave(newProductData);
+        await onSave(newProductData);
     } catch(error) {
         console.error("Failed to upload files or save product:", error);
         toast({
@@ -162,7 +161,8 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
             description: "There was an error uploading media or saving the product. Please check your network and storage rules.",
             variant: "destructive"
         });
-        setIsUploading(false); // only stop loading on error
+    } finally {
+        setIsUploading(false);
     }
   }
 
@@ -549,21 +549,29 @@ export default function ProductList() {
     setIsDialogOpen(true)
   }
 
-  const handleSaveProduct = (productData: Product) => {
+  const handleSaveProduct = async (productData: Product) => {
     if (!firestore || !user) return;
 
+    const isEditing = !!editingProduct;
     const productWithDukaanId = { ...productData, dukaanId: user.id };
     
     const userProductRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
     const publicProductRef = doc(firestore, 'products', productWithDukaanId.id);
     
-    const isEditing = !!editingProduct;
-
-    setDocumentNonBlocking(userProductRef, productWithDukaanId, { merge: true });
-    setDocumentNonBlocking(publicProductRef, productWithDukaanId, { merge: true });
-
-    toast({ title: isEditing ? "Product Updated" : "Product Added" });
-    handleCancel();
+    try {
+        await setDoc(userProductRef, productWithDukaanId, { merge: true });
+        await setDoc(publicProductRef, productWithDukaanId, { merge: true });
+        toast({ title: isEditing ? "Product Updated" : "Product Added" });
+        handleCancel(); // Close dialog on success
+    } catch (error) {
+        console.error("Error saving product: ", error);
+        toast({
+            title: "Error saving product",
+            description: "Please check your Firestore security rules and network connection.",
+            variant: "destructive"
+        });
+        // Do not close the dialog on error, so the user can retry
+    }
   }
 
   const handleDeleteRequest = (product: Product) => {
