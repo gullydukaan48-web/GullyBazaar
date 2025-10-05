@@ -54,7 +54,7 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/com
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/auth-context"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, where, doc, setDoc, deleteDoc } from "firebase/firestore"
+import { collection, query, doc, setDoc, deleteDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
@@ -671,5 +671,3 @@ export default function ProductList() {
     </>
   )
 }
-
-    
