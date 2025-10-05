@@ -18,12 +18,12 @@ const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replac
 export default function HomePage() {
   const { firestore } = useFirebase();
 
-  // Note: This query fetches from a top-level 'products' collection.
-  // This needs to be populated, perhaps by a Cloud Function that aggregates
-  // products from all dukaans. For now, it will likely be empty.
+  // This query fetches from a top-level 'products' collection which is intended for public access.
+  // In a real application, this collection would be populated by a backend process
+  // that aggregates products from all dukaans.
   const trendingProductsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'products'), limit(5));
+    return query(collection(firestore, 'products'), limit(10));
   }, [firestore]);
 
   const { data: trendingProducts, isLoading } = useCollection<Product>(trendingProductsQuery);

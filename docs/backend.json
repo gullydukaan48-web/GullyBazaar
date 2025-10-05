@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -526,17 +527,33 @@
         }
       },
       {
-        "path": "/vendors/{vendorId}/products/{productId}",
+        "path": "/products/{productId}",
         "definition": {
           "entityName": "Product",
           "schema": {
             "$ref": "#/backend/entities/Product"
           },
-          "description": "Stores products associated with a vendor. VendorId is denormalized, removing the need for get() calls in security rules.",
+          "description": "Stores a denormalized, public-facing list of all products from all vendors. This collection is for read-only access by clients and is populated by a backend process.",
           "params": [
             {
-              "name": "vendorId",
-              "description": "The ID of the vendor who owns the product."
+              "name": "productId",
+              "description": "Unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores products associated with a vendor (dukaan). This is the source of truth for a vendor's products.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the dukaan."
             },
             {
               "name": "productId",
@@ -654,6 +671,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure prioritizes authorization independence and QAPs through denormalization and structural segregation. User-owned data (Orders, Notifications) resides under `/users/{userId}` ensuring clear ownership. Vendor-owned data (Products, Payouts) resides under `/vendors/{vendorId}` ensuring clear ownership.\n\n**Authorization Independence:**\n\n*   Orders: The `orders` collection includes `customerId` and `vendorId`, removing the need for `get()` calls to the `users` or `vendors` collections during security rule evaluation. VendorId is used in conjunction with the vendor's UID to simplify security rules.\n*   Products: Products are stored under `vendors/{vendorId}/products/{productId}`, effectively denormalizing the Vendor-Product relationship. The product document inherently carries the vendor's identity.\n*   Notifications: The `notifications` collection includes the `userId`, making it self-contained for authorization.\n\n**Structural Segregation:**\n\n*   Different data types are stored in separate collections to allow for specific security rules.\n*   User profiles are stored in the `/users` collection.\n*   Vendor profiles are stored in the `/vendors` collection.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure supports secure `list` operations. For example, listing products is done via `/vendors/{vendorId}/products`, which allows for rules that check if the requesting user is authorized to view products of that vendor based on the vendorId.\n\n**Invariants:**\n\n*   Timestamps can be enforced using server-side timestamps and security rules to prevent client-side manipulation.\n*   Ownership is clearly defined through the path structure (e.g., orders under `/users/{userId}`)."
+    "reasoning": "The Firestore structure prioritizes authorization independence and QAPs through denormalization and structural segregation. User-owned data (Orders, Notifications) resides under `/users/{userId}` ensuring clear ownership. Vendor-owned data (Products, Payouts) resides under `/vendors/{vendorId}` ensuring clear ownership.\n\n**Authorization Independence:**\n\n*   Orders: The `orders` collection includes `customerId` and `vendorId`, removing the need for `get()` calls to the `users` or `vendors` collections during security rule evaluation. VendorId is used in conjunction with the vendor's UID to simplify security rules.\n*   Products: Products are stored under `vendors/{vendorId}/products/{productId}`, effectively denormalizing the Vendor-Product relationship. The product document inherently carries the vendor's identity.\n*   Notifications: The `notifications` collection includes the `userId`, making it self-contained for authorization.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure supports secure `list` operations. For example, listing products is done via `/vendors/{vendorId}/products`, which allows for rules that check if the requesting user is authorized to view products of that vendor based on the vendorId.\n\n**Invariants:**\n\n*   Timestamps can be enforced using server-side timestamps and security rules to prevent client-side manipulation.\n*   Ownership is clearly defined through the path structure (e.g., orders under `/users/{userId}`)."
   }
 }
