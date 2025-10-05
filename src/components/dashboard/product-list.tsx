@@ -589,7 +589,3 @@ export default function ProductList() {
     </>
   )
 }
-
-    
-
-    

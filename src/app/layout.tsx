@@ -21,6 +21,8 @@ import { Badge } from '@/components/ui/badge';
 import {
   Sheet,
   SheetContent,
+  SheetHeader,
+  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import PublicFooter from '@/components/public-footer';
@@ -197,7 +199,10 @@ function MobileSearchSheet() {
                 </Button>
             </SheetTrigger>
             <SheetContent side="top" className="p-4">
-                <SearchBar />
+               <SheetHeader>
+                 <SheetTitle className="sr-only">Search</SheetTitle>
+               </SheetHeader>
+               <SearchBar />
             </SheetContent>
         </Sheet>
     )
@@ -230,13 +235,14 @@ function LocationSelector() {
     return (
         <Popover>
             <PopoverTrigger asChild>
-                 <Button variant="ghost" className="hidden sm:flex items-center gap-2 text-left h-auto">
+                 <Button variant="ghost" className="flex items-center gap-2 text-left h-auto">
                     <MapPin className="w-5 h-5 text-primary" />
                     <div className="hidden lg:grid gap-0.5">
                         <p className="font-bold text-sm">Delivering to</p>
                         <p className="text-xs text-muted-foreground">{pincode ? `${pincode}, Hyderabad` : 'Hyderabad, Telangana'}</p>
                     </div>
                     <ChevronDown className="w-4 h-4 text-muted-foreground hidden lg:block" />
+                    <span className="sr-only lg:hidden">Change Location</span>
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-80">
@@ -268,14 +274,18 @@ function MobileLocationHandler() {
   const [apiKey, setApiKey] = useState<string | null>(null);
 
   useEffect(() => {
-    // Client-side only: retrieve API key
-    setApiKey(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || null);
+    // Safely get API key on client
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || null;
+    if (key) {
+      setApiKey(key);
+    }
   }, []);
 
 
   useEffect(() => {
+    // Only run if on mobile, no pincode is set, hasn't run before, and API key is loaded
     if (isMobile && !pincode && !hasRequested.current && apiKey) {
-      hasRequested.current = true;
+      hasRequested.current = true; // Prevents re-running
       if (navigator.geolocation) {
         setIsChecking(true);
         navigator.geolocation.getCurrentPosition(
@@ -288,8 +298,7 @@ function MobileLocationHandler() {
               const data = await response.json();
 
               if (data.status === 'OK' && data.results[0]) {
-                const addressComponents = data.results[0].address_components;
-                const postalCodeComponent = addressComponents.find((c: any) =>
+                const postalCodeComponent = data.results[0].address_components.find((c: any) =>
                   c.types.includes('postal_code')
                 );
                 
@@ -312,10 +321,11 @@ function MobileLocationHandler() {
                    toast({ title: "Could not detect pincode.", variant: "destructive" });
                 }
               } else {
-                throw new Error(data.error_message || 'Geocoding failed');
+                 console.error("Geocoding API error:", data.error_message || data.status);
+                 toast({ title: "Could not get location details.", description: data.error_message || 'Please check API key permissions.', variant: "destructive" });
               }
             } catch (error) {
-              console.error("Error during reverse geocoding:", error);
+              console.error("Error during reverse geocoding fetch:", error);
               toast({ title: "Could not get location details.", variant: "destructive" });
             } finally {
               setIsChecking(false);
@@ -324,11 +334,12 @@ function MobileLocationHandler() {
           (error) => {
             setIsChecking(false);
             if (error.code === error.PERMISSION_DENIED) {
-               toast({ title: "Location access denied." });
+               toast({ title: "Location access denied.", description: "You can set your pincode manually." });
             } else {
                toast({ title: "Could not get your location.", variant: "destructive"});
             }
-          }
+          },
+          { timeout: 10000 } // Add a timeout for the request
         );
       }
     }

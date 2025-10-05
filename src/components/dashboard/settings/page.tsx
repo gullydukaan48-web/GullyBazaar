@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState, useRef } from 'react';
@@ -21,6 +22,7 @@ import { User, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -258,6 +260,7 @@ export default function SettingsPage() {
                     </Avatar>
                  </DialogTrigger>
                  <DialogContent className="p-0 border-0 w-auto bg-transparent shadow-none">
+                   <DialogTitle className="sr-only">Owner Avatar Preview</DialogTitle>
                    {avatar && <Image src={avatar} alt="Owner Avatar" width={512} height={512} className="rounded-lg" />}
                  </DialogContent>
                </Dialog>
