@@ -1,9 +1,39 @@
 "use client"
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts"
-import { salesData } from "@/lib/data"
+import type { Order } from "@/lib/types";
 
-export default function SalesChart() {
+// Helper to get month abbreviation
+const getMonthAbbreviation = (date: Date) => {
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return monthNames[date.getMonth()];
+};
+
+// This function processes live order data to generate monthly sales totals
+const processSalesData = (orders: Order[]) => {
+    const monthlySales: { [key: string]: number } = {
+        Jan: 0, Feb: 0, Mar: 0, Apr: 0, May: 0, Jun: 0,
+        Jul: 0, Aug: 0, Sep: 0, Oct: 0, Nov: 0, Dec: 0,
+    };
+
+    orders.forEach(order => {
+        const orderDate = new Date(order.date);
+        const month = getMonthAbbreviation(orderDate);
+        if (month in monthlySales) {
+            monthlySales[month] += order.total;
+        }
+    });
+
+    return Object.entries(monthlySales).map(([month, totalSales]) => ({
+        month,
+        totalSales,
+    }));
+};
+
+
+export default function SalesChart({ orders }: { orders: Order[] }) {
+  const salesData = processSalesData(orders);
+
   return (
     <ResponsiveContainer width="100%" height={350}>
       <BarChart data={salesData}>
@@ -30,6 +60,7 @@ export default function SalesChart() {
             borderRadius: 'var(--radius)',
           }}
           labelStyle={{ color: 'hsl(var(--foreground))' }}
+          formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Total Sales']}
         />
         <Bar dataKey="totalSales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
       </BarChart>

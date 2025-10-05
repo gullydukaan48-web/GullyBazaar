@@ -96,7 +96,7 @@ export default function DashboardPage() {
             <CardDescription>An overview of your monthly sales.</CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
-            <SalesChart />
+            <SalesChart orders={orders || []} />
           </CardContent>
         </Card>
         <RecentOrders />

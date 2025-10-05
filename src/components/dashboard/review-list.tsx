@@ -25,6 +25,9 @@ import { Textarea } from "../ui/textarea"
 import { useToast } from "@/hooks/use-toast"
 import { generateCustomerResponse } from "@/ai/flows/generate-customer-response"
 import { Separator } from "../ui/separator"
+import { useAuth } from "@/context/auth-context"
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
+import { collection, query, where } from "firebase/firestore"
 
 function StarRating({ rating }: { rating: number }) {
     const fullStars = Math.floor(rating);
@@ -187,7 +190,28 @@ function ReplyDialog({
 }
 
 export default function ReviewList() {
-    const [reviews, setReviews] = React.useState<Review[]>([])
+    const { user } = useAuth();
+    const { firestore } = useFirebase();
+
+    // A real app would have a 'reviews' collection, probably as a subcollection of products.
+    // For now, we simulate fetching reviews based on the dukaanId.
+    const reviewsQuery = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        // This is a simplified query. A real implementation might involve querying a 'reviews' 
+        // collection where a 'dukaanId' field is present on each review document.
+        return query(collection(firestore, 'reviews'), where('dukaanId', '==', user.id));
+    }, [user, firestore]);
+
+    const { data: initialReviews, isLoading } = useCollection<Review>(reviewsQuery);
+    const [reviews, setReviews] = React.useState<Review[]>([]);
+
+    React.useEffect(() => {
+        if (initialReviews) {
+            setReviews(initialReviews);
+        }
+    }, [initialReviews]);
+
+
     const avatars = PlaceHolderImages.filter(p => parseInt(p.id) >= 7);
 
     const handleOfferRefund = (reviewId: string, amount: number) => {
@@ -201,9 +225,17 @@ export default function ReviewList() {
     const handleReply = (reviewId: string, reply: ReviewReply) => {
         setReviews(reviews.map(r => 
             r.id === reviewId 
-            ? { ...r, replies: [...r.replies, reply] } 
+            ? { ...r, replies: [...(r.replies || []), reply] } 
             : r
         ))
+    }
+    
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-12 w-12 animate-spin" />
+            </div>
+        )
     }
 
     if (reviews.length === 0) {
@@ -221,7 +253,7 @@ export default function ReviewList() {
                 const avatar = avatars[index % avatars.length];
                 const isEscalation = review.rating <= 3;
                 const refundActionTaken = review.refundStatus && review.refundStatus !== 'none';
-                const hasReplied = review.replies.some(r => r.author === 'vendor');
+                const hasReplied = review.replies && review.replies.some(r => r.author === 'vendor');
 
                 return (
                     <Card key={review.id}>
@@ -242,7 +274,7 @@ export default function ReviewList() {
                                     </div>
                                     <p className="text-sm text-muted-foreground mt-2">{review.comment}</p>
                                     
-                                    {review.replies.map((reply, i) => (
+                                    {review.replies && review.replies.map((reply, i) => (
                                         <div key={i} className="mt-4 ml-6 pl-4 border-l-2">
                                             <div className="flex items-center gap-2">
                                                 <CornerDownRight className="h-4 w-4 text-muted-foreground" />
