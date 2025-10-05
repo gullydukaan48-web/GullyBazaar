@@ -36,10 +36,12 @@ export type Product = {
   title: string;
   description: string;
   category: string;
-  images: string[];
-  videos?: string[];
+  images: string[]; // These will now be GCS URLs
+  videos?: string[]; // These will now be GCS URLs
   details?: ProductDetails;
   variants: Variant[];
+  rating?: number; // Add rating to product
+  reviewCount?: number; // Add review count
 };
 
 export type ProductDetails = {
@@ -100,6 +102,7 @@ export type Payout = {
   amount: number;
   status: 'completed' | 'pending' | 'failed';
   method: string;
+  orderIds: string[];
 };
 
 export type CartItem = {
@@ -138,8 +141,21 @@ export type User = {
   // Vehicle details for delivery partners
   vehicleType?: 'bike' | 'scooter' | 'bicycle';
   licensePlate?: string;
+  liveLocation?: { latitude: number, longitude: number };
   // Store name for dukaan partners
   storeName?: string;
   addresses: Address[];
   cart: CartItem[];
+  // For notifications
+  hasUnreadNotifications?: boolean;
 }
+
+export type Notification = {
+  id: string;
+  userId: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  link?: string;
+};
