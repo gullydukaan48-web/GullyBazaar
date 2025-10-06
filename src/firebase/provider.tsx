@@ -145,7 +145,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
 };
 
 /** Hook to access Firebase Auth instance. */
-export const useAuth = (): Auth => {
+export const useAuthService = (): Auth => { // Renamed to avoid conflict with `useAuth` from auth-context
   const { auth } = useFirebase();
   return auth;
 };
