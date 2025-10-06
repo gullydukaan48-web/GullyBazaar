@@ -574,7 +574,14 @@ export default function ProductList() {
   }
 
   const handleSaveProduct = async (productData: Product) => {
-    if (!firestore || !user) return;
+    if (!firestore || !user || !user.pincode) {
+        toast({
+            title: "Cannot save product",
+            description: "User information is missing. Please ensure you are logged in and have a pincode set in your profile.",
+            variant: "destructive"
+        });
+        return;
+    }
 
     const isEditing = !!editingProduct;
     const productWithDukaanId = { ...productData, dukaanId: user.id, pincode: user.pincode };
@@ -594,7 +601,6 @@ export default function ProductList() {
             description: "Please check your Firestore security rules and network connection.",
             variant: "destructive"
         });
-        // Do not close the dialog on error, so the user can retry
     }
   }
 
@@ -703,3 +709,5 @@ export default function ProductList() {
     </>
   )
 }
+
+    

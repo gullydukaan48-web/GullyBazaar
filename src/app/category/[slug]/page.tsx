@@ -68,3 +68,5 @@ function CategoryPageContent({ params }: { params: { slug: string } }) {
 export default function CategoryPage({ params }: { params: { slug: string } }) {
     return <CategoryPageContent params={params} />;
 }
+
+    
