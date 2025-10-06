@@ -33,6 +33,7 @@ export type Variant = {
 export type Product = {
   id: string;
   dukaanId?: string; // To know which store it belongs to
+  pincode?: string; // To associate product with a location
   title: string;
   description: string;
   category: string;
@@ -91,6 +92,7 @@ export type Review = {
   date: string;
   productName: string;
   orderId: string;
+  dukaanId?: string;
   refundStatus?: 'offered' | 'processed' | 'ignored' | 'none';
   refundAmount?: number;
   replies: ReviewReply[];
@@ -103,7 +105,7 @@ export type Payout = {
   status: 'completed' | 'pending' | 'failed';
   method: string;
   orderIds?: string[];
-  dukaanId?: string;
+  vendorId?: string;
 };
 
 export type CartItem = {

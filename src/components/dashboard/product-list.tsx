@@ -58,10 +58,12 @@ import { collection, query, doc, setDoc, deleteDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
+import { categories } from "@/lib/data-categories"
 
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => Promise<void>, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
   const [description, setDescription] = React.useState(product?.description || "")
+  const [category, setCategory] = React.useState(product?.category || "")
   const [variants, setVariants] = React.useState<Variant[]>(product?.variants || [{ id: `var_${Date.now()}`, size: '', color: '', stock: 0, price: 0, mrp: 0 }])
   const [details, setDetails] = React.useState<ProductDetails>(product?.details || {})
   const [images, setImages] = React.useState<(string | File)[]>(product?.images || [])
@@ -129,6 +131,14 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
   };
 
   const handleSubmit = async () => {
+    if (!category) {
+        toast({ title: "Please select a category.", variant: "destructive" });
+        return;
+    }
+    if (!user || !user.pincode) {
+        toast({ title: "User pincode not found.", description: "Please ensure your profile has a pincode set.", variant: "destructive" });
+        return;
+    }
     setIsUploading(true);
     toast({ title: "Saving product...", description: "Please wait while we upload media files." });
 
@@ -147,7 +157,8 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
           id: productId,
           title,
           description,
-          category: product?.category || "Uncategorized",
+          category,
+          pincode: user.pincode,
           images: imageUrls,
           videos: videoUrls,
           details,
@@ -182,12 +193,25 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
             </Label>
             <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="col-span-3" />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right">
+          <div className="grid grid-cols-4 items-start gap-4">
+            <Label htmlFor="description" className="text-right pt-2">
               Description
             </Label>
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="col-span-3" />
           </div>
+           <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="category" className="text-right">Category</Label>
+            <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                    {categories.map(cat => (
+                        <SelectItem key={cat.slug} value={cat.name}>{cat.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+           </div>
 
           <Accordion type="multiple" className="w-full" defaultValue={['variants', 'media']}>
              <AccordionItem value="variants">
@@ -553,7 +577,7 @@ export default function ProductList() {
     if (!firestore || !user) return;
 
     const isEditing = !!editingProduct;
-    const productWithDukaanId = { ...productData, dukaanId: user.id };
+    const productWithDukaanId = { ...productData, dukaanId: user.id, pincode: user.pincode };
     
     const userProductRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
     const publicProductRef = doc(firestore, 'products', productWithDukaanId.id);

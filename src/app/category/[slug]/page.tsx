@@ -10,12 +10,14 @@ import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, limit } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import { useLocation } from '@/context/location-context';
 
 
 function CategoryPageContent({ params }: { params: { slug: string } }) {
   const { firestore } = useFirebase();
   const searchParams = useSearchParams();
   const subcategory = searchParams.get('subcategory');
+  const { pincode } = useLocation();
 
   const category = categoriesData.find(c => c.slug === params.slug);
 
@@ -23,22 +25,33 @@ function CategoryPageContent({ params }: { params: { slug: string } }) {
     notFound();
   }
   
-  // A real app would have a more complex query system.
-  // For now, we query a top-level `products` collection which should be populated
-  // by a function that aggregates products from different dukaans.
-  // The filter for category is very basic.
   const productsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, "products"), where('category', '==', category.name), limit(20));
-  }, [firestore, category.name]);
+    if (!firestore || !pincode) return null;
+    
+    const queryConstraints = [
+        where('pincode', '==', pincode),
+        where('category', '==', category.name)
+    ];
+
+    // This is not efficient for Firestore, but it's a simple way to demonstrate subcategory filtering.
+    // A real app would use a more sophisticated data model or a search service like Algolia.
+    // if (subcategory) {
+    //     queryConstraints.push(where('subcategory', '==', subcategory));
+    // }
+
+    return query(collection(firestore, "products"), ...queryConstraints, limit(20));
+
+  }, [firestore, category.name, pincode, subcategory]);
 
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
 
-  if (isLoading) {
+  if (isLoading || !pincode) {
     return (
       <div className="container py-12 text-center">
           <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-          <h2 className="mt-4 text-xl font-semibold">Loading Products...</h2>
+          <h2 className="mt-4 text-xl font-semibold">
+            {pincode ? `Loading Products for ${category.name}...` : 'Please select a location to view products.'}
+            </h2>
       </div>
     )
   }
@@ -55,4 +68,3 @@ function CategoryPageContent({ params }: { params: { slug: string } }) {
 export default function CategoryPage({ params }: { params: { slug: string } }) {
     return <CategoryPageContent params={params} />;
 }
-

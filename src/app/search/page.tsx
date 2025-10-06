@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Suspense } from 'react';
@@ -13,6 +14,7 @@ import { collection, query, where, limit } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { useLocation } from '@/context/location-context';
 
 const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
 
@@ -23,6 +25,7 @@ function SearchResults() {
   const queryParam = searchParams.get('q');
   
   const { firestore } = useFirebase();
+  const { pincode } = useLocation();
 
   // Redirect if query matches a category/subcategory exactly
   if (queryParam) {
@@ -43,16 +46,17 @@ function SearchResults() {
 
   // --- Firestore Search ---
   // A real search would use a dedicated service like Algolia/Elasticsearch.
-  // Firestore's querying is limited. We'll do a basic "start with" query.
+  // Firestore's querying is limited. We'll do a basic "start with" query on title within the selected pincode.
   const productsQuery = useMemoFirebase(() => {
-    if (!firestore || !queryParam) return null;
+    if (!firestore || !queryParam || !pincode) return null;
     return query(
         collection(firestore, "products"), 
+        where('pincode', '==', pincode),
         where('title', '>=', queryParam),
         where('title', '<=', queryParam + '\uf8ff'),
         limit(20)
     );
-  }, [firestore, queryParam]);
+  }, [firestore, queryParam, pincode]);
 
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
 
@@ -79,6 +83,19 @@ function SearchResults() {
     return sorted;
   }, [products, sortOption]);
 
+  if (!pincode) {
+    return (
+       <div className="text-center py-16">
+          <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl mb-4">
+            Select a location
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Please set a pincode in the header to search for products.
+          </p>
+        </div>
+    )
+  }
+
   return (
     <div className="container py-12">
       
@@ -91,7 +108,7 @@ function SearchResults() {
               </h1>
               {!isLoading && (
                 <p className="text-muted-foreground mt-2">
-                  {sortedProducts.length} {sortedProducts.length === 1 ? 'product' : 'products'} found.
+                  {sortedProducts.length} {sortedProducts.length === 1 ? 'product' : 'products'} found in {pincode}.
                 </p>
               )}
             </div>
@@ -129,7 +146,7 @@ function SearchResults() {
 
           {!isLoading && sortedProducts.length === 0 && (
             <div className="text-center py-16">
-              <p className="text-lg text-muted-foreground">No products found matching your search.</p>
+              <p className="text-lg text-muted-foreground">No products found matching your search in this area.</p>
             </div>
           )}
         </>

@@ -9,22 +9,25 @@ import { ProductCard } from '@/components/product-card';
 import { Button } from '@/components/ui/button';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import type { Product } from '@/lib/types';
-import { collection, limit, query } from 'firebase/firestore';
+import { collection, limit, query, where } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
+import { useLocation } from '@/context/location-context';
 
 const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
 
 
 export default function HomePage() {
   const { firestore } = useFirebase();
+  const { pincode } = useLocation();
 
-  // This query fetches from a top-level 'products' collection which is intended for public access.
-  // In a real application, this collection would be populated by a backend process
-  // that aggregates products from all dukaans.
   const trendingProductsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'products'), limit(10));
-  }, [firestore]);
+    if (!firestore || !pincode) return null;
+    return query(
+        collection(firestore, 'products'), 
+        where('pincode', '==', pincode),
+        limit(10)
+    );
+  }, [firestore, pincode]);
 
   const { data: trendingProducts, isLoading } = useCollection<Product>(trendingProductsQuery);
 
@@ -83,16 +86,21 @@ export default function HomePage() {
                <Loader2 className="h-10 w-10 animate-spin" />
              </div>
            )}
-           {trendingProducts && trendingProducts.length > 0 && (
+           {pincode && trendingProducts && trendingProducts.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
               {trendingProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
            )}
-           {!isLoading && (!trendingProducts || trendingProducts.length === 0) && (
+            {!pincode && (
+                <div className="text-center py-12">
+                    <p className="text-muted-foreground">Please select a pincode to see trending products.</p>
+                </div>
+            )}
+           {!isLoading && pincode && (!trendingProducts || trendingProducts.length === 0) && (
               <div className="text-center py-12">
-                <p className="text-muted-foreground">No trending products available at the moment.</p>
+                <p className="text-muted-foreground">No trending products available in your area at the moment.</p>
               </div>
            )}
         </div>
