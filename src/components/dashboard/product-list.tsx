@@ -55,10 +55,19 @@ import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/auth-context"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, doc, setDoc, deleteDoc } from "firebase/firestore"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes, getDownloadURL, FirebaseStorage } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
 import { categories } from "@/lib/data-categories"
+
+const uploadFile = async (file: File, productId: string, storage: FirebaseStorage, userId: string): Promise<string> => {
+    if (!storage || !userId) throw new Error("Storage service or user ID not available.");
+    const filePath = `products/${userId}/${productId}/${file.name}_${Date.now()}`;
+    const fileRef = ref(storage, filePath);
+    await uploadBytes(fileRef, file);
+    return await getDownloadURL(fileRef);
+};
+
 
 function ProductForm({ product, onSave, onCancel }: { product?: Product | null, onSave: (p: Product) => Promise<void>, onCancel: () => void }) {
   const [title, setTitle] = React.useState(product?.title || "")
@@ -122,14 +131,6 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
     setVariants(variants.filter((_, i) => i !== index));
   };
 
-  const uploadFile = async (file: File, productId: string): Promise<string> => {
-    if (!storage || !user) throw new Error("Storage service not available.");
-    const filePath = `products/${user.id}/${productId}/${file.name}_${Date.now()}`;
-    const fileRef = ref(storage, filePath);
-    await uploadBytes(fileRef, file);
-    return await getDownloadURL(fileRef);
-  };
-
   const handleSubmit = async () => {
     if (!category) {
         toast({ title: "Please select a category.", variant: "destructive" });
@@ -139,6 +140,10 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
         toast({ title: "User pincode not found.", description: "Please ensure your profile has a pincode set.", variant: "destructive" });
         return;
     }
+     if (!storage) {
+      toast({ title: "Storage service not available. Please try again later.", variant: "destructive" });
+      return;
+    }
     setIsUploading(true);
     toast({ title: "Saving product...", description: "Please wait while we upload media files." });
 
@@ -146,17 +151,17 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
     
     try {
         const imageUrls = await Promise.all(
-            images.map(img => (typeof img === 'string' ? Promise.resolve(img) : uploadFile(img, productId)))
+            images.map(img => (typeof img === 'string' ? Promise.resolve(img) : uploadFile(img, productId, storage, user.id)))
         );
 
         const videoUrls = await Promise.all(
-            videos.map(vid => (typeof vid === 'string' ? Promise.resolve(vid) : uploadFile(vid, productId)))
+            videos.map(vid => (typeof vid === 'string' ? Promise.resolve(vid) : uploadFile(vid, productId, storage, user.id)))
         );
 
         const newProductData: Product = {
           id: productId,
-          dukaanId: user.id, // Ensure dukaanId is set
-          pincode: user.pincode, // Ensure pincode is set
+          dukaanId: user.id,
+          pincode: user.pincode,
           title,
           description,
           category,
@@ -582,18 +587,16 @@ export default function ProductList() {
     
     const isEditing = !!editingProduct;
     try {
-        // Get references to both the private and public documents
         const userProductRef = doc(firestore, 'users', user.id, 'products', productData.id);
         const publicProductRef = doc(firestore, 'products', productData.id);
 
-        // Write to both locations
         await Promise.all([
             setDoc(userProductRef, productData, { merge: true }),
             setDoc(publicProductRef, productData, { merge: true })
         ]);
         
         toast({ title: isEditing ? "Product Updated" : "Product Added" });
-        handleCancel(); // Close dialog on success
+        handleCancel();
     } catch (error) {
         console.error("Error saving product: ", error);
         toast({
