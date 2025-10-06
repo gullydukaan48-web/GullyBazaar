@@ -155,10 +155,11 @@ function ProductForm({ product, onSave, onCancel }: { product?: Product | null, 
 
         const newProductData: Product = {
           id: productId,
+          dukaanId: user.id, // Ensure dukaanId is set
+          pincode: user.pincode, // Ensure pincode is set
           title,
           description,
           category,
-          pincode: user.pincode,
           images: imageUrls,
           videos: videoUrls,
           details,
@@ -574,24 +575,23 @@ export default function ProductList() {
   }
 
   const handleSaveProduct = async (productData: Product) => {
-    if (!firestore || !user || !user.pincode) {
-        toast({
-            title: "Cannot save product",
-            description: "User information is missing. Please ensure you are logged in and have a pincode set in your profile.",
-            variant: "destructive"
-        });
+    if (!firestore || !user) {
+        toast({ title: "Authentication error", variant: "destructive" });
         return;
     }
-
+    
     const isEditing = !!editingProduct;
-    const productWithDukaanId = { ...productData, dukaanId: user.id, pincode: user.pincode };
-    
-    const userProductRef = doc(firestore, 'users', user.id, 'products', productWithDukaanId.id);
-    const publicProductRef = doc(firestore, 'products', productWithDukaanId.id);
-    
     try {
-        await setDoc(userProductRef, productWithDukaanId, { merge: true });
-        await setDoc(publicProductRef, productWithDukaanId, { merge: true });
+        // 1. Get references to both the private and public documents
+        const userProductRef = doc(firestore, 'users', user.id, 'products', productData.id);
+        const publicProductRef = doc(firestore, 'products', productData.id);
+
+        // 2. Write to both locations
+        await Promise.all([
+            setDoc(userProductRef, productData, { merge: true }),
+            setDoc(publicProductRef, productData, { merge: true })
+        ]);
+        
         toast({ title: isEditing ? "Product Updated" : "Product Added" });
         handleCancel(); // Close dialog on success
     } catch (error) {
@@ -709,5 +709,3 @@ export default function ProductList() {
     </>
   )
 }
-
-    
