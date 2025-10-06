@@ -268,15 +268,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const addOrder = async (order: Omit<Order, 'id'>) => {
     if (user && firestore) {
         const ordersCollectionRef = collection(firestore, 'orders');
-        const newOrderRef = await addDoc(ordersCollectionRef, order);
-        await updateDoc(newOrderRef, { id: newOrderRef.id });
+        
+        // This is a non-blocking operation. It will return a promise that resolves
+        // with the new document reference, but we are not awaiting it here.
+        // Instead, we chain a .catch() to handle potential permission errors.
+        addDoc(ordersCollectionRef, order)
+          .then(async (newOrderRef) => {
+            // Once the document is created, update it with its own ID.
+            // This is also a non-blocking operation.
+            updateDoc(newOrderRef, { id: newOrderRef.id });
 
-        // This is a client-side update which is not ideal.
-        // In a real app, you would listen to a query of user's orders.
-        // For now, we clear the cart and optimistically update the user object.
-        const userDocRef = doc(firestore, 'users', user.id);
-        await updateDoc(userDocRef, { cart: [] });
-        setUser({ ...user, cart: [] });
+            // Optimistically update the local state.
+            const userDocRef = doc(firestore, 'users', user.id);
+            await updateDoc(userDocRef, { cart: [] });
+            setUser({ ...user, cart: [] });
+          })
+          .catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: ordersCollectionRef.path,
+                operation: 'create',
+                requestResourceData: order,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            // We don't re-throw here because we don't want to crash the UI,
+            // the error has been emitted for the developer to see.
+          });
     }
   }
 
