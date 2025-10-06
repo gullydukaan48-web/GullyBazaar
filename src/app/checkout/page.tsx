@@ -109,63 +109,74 @@ export default function CheckoutPage() {
     }
   }
   
-  const onSubmit = (data: ShippingFormData) => {
-    
-    if (user && cart.length > 0) {
-        if (selectedAddress === 'new' && data.saveAddress) {
-            const newAddress: Address = {
-                name: data.name,
-                address: data.address,
-                city: data.city,
-                pincode: data.pincode,
-                phone: data.phone,
-            };
-            // Prevent duplicate addresses
-            const addressExists = user.addresses?.some(addr => 
-                addr.address === newAddress.address && addr.pincode === newAddress.pincode
-            );
-            if (!addressExists) {
-                addAddress(newAddress);
-            }
-        }
-        
-        // All items in cart should have the same dukaanId
-        const dukaanId = cart[0].dukaanId;
-        if (!dukaanId) {
-            toast({
-                title: "Order Error",
-                description: "Could not determine the store for this order. Please try again.",
-                variant: "destructive"
-            });
-            return;
-        }
-        
-        const newOrder: Omit<Order, 'id'> = {
-            customerId: user.id,
-            customerName: user.name,
-            dukaanId: dukaanId,
-            date: new Date().toISOString(),
-            status: 'placed',
-            statusHistory: [{ status: 'placed', timestamp: new Date().toISOString() }],
-            items: cart,
-            total: total,
-            shippingAddress: {
-                name: data.name,
-                address: data.address,
-                city: data.city,
-                pincode: data.pincode,
-                phone: data.phone,
-            }
-        }
-        addOrder(newOrder);
-    }
+  const onSubmit = async (data: ShippingFormData) => {
+    if (!user || cart.length === 0) return;
 
-    toast({
-      title: "Order Placed Successfully!",
-      description: "Thank you for your purchase. You will be redirected to your orders page.",
-    });
-    clearCart();
-    setTimeout(() => router.push('/account/orders'), 2000);
+    if (selectedAddress === 'new' && data.saveAddress) {
+        const newAddress: Address = {
+            name: data.name,
+            address: data.address,
+            city: data.city,
+            pincode: data.pincode,
+            phone: data.phone,
+        };
+        // Prevent duplicate addresses
+        const addressExists = user.addresses?.some(addr => 
+            addr.address === newAddress.address && addr.pincode === newAddress.pincode
+        );
+        if (!addressExists) {
+            addAddress(newAddress);
+        }
+    }
+    
+    // All items in cart should have the same dukaanId
+    const dukaanId = cart[0].dukaanId;
+    if (!dukaanId) {
+        toast({
+            title: "Order Error",
+            description: "Could not determine the store for this order. Please try again.",
+            variant: "destructive"
+        });
+        return;
+    }
+    
+    const newOrder: Omit<Order, 'id'> = {
+        customerId: user.id,
+        customerName: user.name,
+        dukaanId: dukaanId,
+        date: new Date().toISOString(),
+        status: 'placed',
+        statusHistory: [{ status: 'placed', timestamp: new Date().toISOString() }],
+        items: cart,
+        total: total,
+        shippingAddress: {
+            name: data.name,
+            address: data.address,
+            city: data.city,
+            pincode: data.pincode,
+            phone: data.phone,
+        }
+    };
+    
+    try {
+        await addOrder(newOrder);
+
+        toast({
+            title: "Order Placed Successfully!",
+            description: "Thank you for your purchase. You will be redirected to your orders page.",
+        });
+        clearCart();
+        setTimeout(() => router.push('/account/orders'), 2000);
+    } catch (error: any) {
+        // The error is already emitted by the auth context,
+        // so we don't need to emit it again here.
+        // We can, however, show a user-facing message if we want.
+        toast({
+          title: "Order Failed",
+          description: "Could not place your order due to a permissions issue. Please contact support.",
+          variant: "destructive"
+        });
+    }
   };
 
   if (isAuthLoading || !user || isPincodeLoading) {
