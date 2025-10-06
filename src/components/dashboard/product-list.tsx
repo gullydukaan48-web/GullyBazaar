@@ -582,11 +582,11 @@ export default function ProductList() {
     
     const isEditing = !!editingProduct;
     try {
-        // 1. Get references to both the private and public documents
+        // Get references to both the private and public documents
         const userProductRef = doc(firestore, 'users', user.id, 'products', productData.id);
         const publicProductRef = doc(firestore, 'products', productData.id);
 
-        // 2. Write to both locations
+        // Write to both locations
         await Promise.all([
             setDoc(userProductRef, productData, { merge: true }),
             setDoc(publicProductRef, productData, { merge: true })
