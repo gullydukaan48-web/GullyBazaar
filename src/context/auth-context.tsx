@@ -387,7 +387,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   const updateUser = async (details: Partial<User>) => {
     if (user && firestore) {
-        const wasDukaan = user.type === 'dukaan';
+        const wasDukaanOrDelivery = user.type === 'dukaan' || user.type === 'delivery';
         const oldPincode = user.pincode;
 
         const updatedUser = { ...user, ...details };
@@ -395,7 +395,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await updateDoc(userDocRef, details);
         setUser(updatedUser);
 
-        if (wasDukaan && details.pincode && details.pincode !== oldPincode) {
+        if (wasDukaanOrDelivery && details.pincode && details.pincode !== oldPincode) {
             await updateServiceablePincodes(firestore, details.pincode);
         }
     }
@@ -416,5 +416,3 @@ export function useAuth() {
   }
   return context;
 }
-
-    
