@@ -166,3 +166,4 @@ export const categories = [
       subcategories: ['Holiday', 'Birthday', 'Corporate'],
     },
   ];
+
