@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useAuth } from '@/context/auth-context';
@@ -40,6 +39,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import Map from '@/components/map';
+import ChatDialog from '@/components/chat-dialog';
 
 function LiveTrackingMap({ deliveryPartnerId }: { deliveryPartnerId: string }) {
     const { firestore } = useFirebase();
@@ -103,6 +103,7 @@ function OrderActions({ order }: { order: Order }) {
 
     return (
         <CardFooter className="flex justify-end gap-2">
+            <ChatDialog orderId={order.id} />
             {order.status === 'out_for_delivery' && order.deliveryPartnerId && (
                 <Dialog>
                     <DialogTrigger asChild>
@@ -383,3 +384,5 @@ export default function OrdersPage() {
     </div>
   );
 }
+
+    

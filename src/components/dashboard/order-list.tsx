@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal, Loader2, Check, X, Truck } from "lucide-react"
+import { MoreHorizontal, Loader2, Check, X, Truck, MessageSquare } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -25,6 +25,7 @@ import { useAuth } from "@/context/auth-context"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc, updateDoc, arrayUnion } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
+import ChatDialog from "../chat-dialog"
 
 export default function OrderList() {
   const { user } = useAuth();
@@ -62,7 +63,7 @@ export default function OrderList() {
         toast({
             title: "Error",
             description: "Failed to update order status.",
-            variant: "destructive",
+            variant: "destructive"
         });
     }
   };
@@ -133,23 +134,26 @@ export default function OrderList() {
                     Mark as Prepared
                 </Button>
               ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" disabled={order.status === 'cancelled' || order.status === 'rejected' || order.status === 'delivered'}>
-                      <MoreHorizontal className="h-4 w-4" />
-                      <span className="sr-only">Order Actions</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>View Details</DropdownMenuItem>
-                    {order.status === 'prepared' && (
-                        <DropdownMenuItem disabled>
-                            <Truck className="mr-2 h-4 w-4" />
-                            Awaiting Delivery Partner
-                        </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex justify-center items-center gap-2">
+                    <ChatDialog orderId={order.id} />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" disabled={order.status === 'cancelled' || order.status === 'rejected' || order.status === 'delivered'}>
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Order Actions</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>View Details</DropdownMenuItem>
+                        {order.status === 'prepared' && (
+                            <DropdownMenuItem disabled>
+                                <Truck className="mr-2 h-4 w-4" />
+                                Awaiting Delivery Partner
+                            </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
               )}
             </TableCell>
           </TableRow>
@@ -164,3 +168,5 @@ export default function OrderList() {
     </Table>
   );
 }
+
+    

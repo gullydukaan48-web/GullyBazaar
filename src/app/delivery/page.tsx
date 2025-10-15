@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import Map from '@/components/map';
+import ChatDialog from '@/components/chat-dialog';
 
 function AvailableJobCard({ order, onAccept }: { order: Order; onAccept: (orderId: string) => void }) {
   return (
@@ -66,7 +67,8 @@ function ActiveJobCard({ order, onStatusChange }: { order: Order; onStatusChange
            <Map address={`${order.shippingAddress.address}, ${order.shippingAddress.city}, ${order.shippingAddress.pincode}`} />
         </div>
       </CardContent>
-      <CardFooter className="flex justify-end">
+      <CardFooter className="flex justify-end gap-2">
+        <ChatDialog orderId={order.id} />
         {order.status === 'out_for_delivery' && order.deliveryPartnerId === user?.id && <Button onClick={handleDeliver}>Mark as Delivered</Button>}
       </CardFooter>
     </Card>
@@ -250,3 +252,5 @@ export default function DeliveryPage() {
     </div>
   );
 }
+
+    

@@ -13,7 +13,7 @@ export type Order = {
   dukaanId: string;
   deliveryPartnerId?: string;
   deliveryPartnerName?: string;
-s
+
   items: CartItem[];
   total: number;
   status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'rejected';
@@ -34,21 +34,6 @@ export type Variant = {
   mrp: number;
 };
 
-export type Product = {
-  id: string;
-  dukaanId?: string; // To know which store it belongs to
-  pincode?: string; // To associate product with a location
-  title: string;
-  description:string;
-  category: string;
-  images: string[]; // These will now be GCS URLs or placeholder IDs
-  videos?: string[]; // These will now be GCS URLs
-  details?: ProductDetails;
-  variants: Variant[];
-  rating?: number; // Add rating to product
-  reviewCount?: number; // Add review count
-};
-
 export type ProductDetails = {
     keyFeatures?: string[];
     gender?: 'Men' | 'Women' | 'Unisex' | 'Kids';
@@ -65,6 +50,21 @@ export type ProductDetails = {
     manufacturer?: string;
     marketer?: string;
     countryOfOrigin?: string;
+};
+
+export type Product = {
+  id: string;
+  dukaanId?: string; // To know which store it belongs to
+  pincode?: string; // To associate product with a location
+  title: string;
+  description:string;
+  category: string;
+  images: string[]; // These will now be GCS URLs or placeholder IDs
+  videos?: string[]; // These will now be GCS URLs
+  details?: ProductDetails;
+  variants: Variant[];
+  rating?: number; // Add rating to product
+  reviewCount?: number; // Add review count
 };
 
 export type SalesData = {
@@ -167,3 +167,13 @@ export type Notification = {
   read: boolean;
   link?: string;
 };
+
+export type ChatMessage = {
+  id: string;
+  authorId: string;
+  authorName: string;
+  text: string;
+  timestamp: string; // ISO string
+};
+
+    
