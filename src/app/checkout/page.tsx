@@ -97,7 +97,7 @@ export default function CheckoutPage() {
           form.reset({
             name: user?.name || '',
             phone: '', address: '', city: 'Hyderabad', pincode: '',
-            paymentMethod: 'cod', saveAddress: false, sameAsShipping: true,
+            paymentMethod: form.getValues('paymentMethod'), saveAddress: false, sameAsShipping: true,
           });
       }
   }
@@ -485,7 +485,8 @@ export default function CheckoutPage() {
               </div>
             </CardContent>
             <div className="p-6 pt-0">
-              <Button type="submit" className="w-full" size="lg">
+              <Button type="submit" className="w-full" size="lg" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {paymentMethod === 'cod' ? 'Place Order' : 'Proceed to Pay'}
               </Button>
             </div>
@@ -495,5 +496,3 @@ export default function CheckoutPage() {
     </div>
   );
 }
-
-    

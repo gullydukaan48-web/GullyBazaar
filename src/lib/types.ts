@@ -13,6 +13,7 @@ export type Order = {
   dukaanId: string;
   deliveryPartnerId?: string;
   deliveryPartnerName?: string;
+s
   items: CartItem[];
   total: number;
   status: 'placed' | 'confirmed' | 'prepared' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'rejected';
@@ -166,5 +167,3 @@ export type Notification = {
   read: boolean;
   link?: string;
 };
-
-    
