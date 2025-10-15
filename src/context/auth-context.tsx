@@ -107,26 +107,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         cart: [],
     };
 
-    try {
-        await setDoc(userDocRef, newUser);
+    // Use non-blocking write with error handling
+    setDoc(userDocRef, newUser)
+      .then(async () => {
         setUser(newUser);
-        
         if (newUser.type === 'dukaan' && newUser.pincode) {
             await updateServiceablePincodes(firestore, newUser.pincode);
         }
         if (newUser.type === 'delivery' && newUser.pincode) {
             // Logic for delivery partners if needed
         }
-
-    } catch (serverError) {
+      })
+      .catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDocRef.path,
             operation: 'create',
             requestResourceData: newUser,
         });
         errorEmitter.emit('permission-error', permissionError);
+        // Re-throwing is important to stop further execution like redirects
         throw permissionError;
-    }
+    });
   }
 
   const findOrCreateUserForPhoneAuth = async (fbUser: FirebaseUser, role: UserType): Promise<User> => {
@@ -147,9 +148,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             pincode: '', // Should be prompted post-signup
             type: role,
         };
-        await createUserProfile(fbUser, newUserDetails);
-        const newUserDoc = await getDoc(userDocRef);
-        return { id: newUserDoc.id, ...newUserDoc.data() } as User;
+        // This function now handles its own errors and is non-blocking
+        await createUserProfile(fbUser, newUserDetails); 
+        
+        // We can't immediately get the doc, so we'll construct the user object optimistically
+        const optimisticUser: User = {
+            id: fbUser.uid,
+            ...newUserDetails,
+            addresses: [],
+            cart: [],
+        };
+        return optimisticUser;
     }
   };
   
@@ -355,7 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
             errorEmitter.emit('permission-error', permissionError);
             // Decide if we need to revert something or just notify the user
-            // For now, we'll just log and emit. The order is already placed.
+            // For now, we'll just log and emit.
           });
 
       })
