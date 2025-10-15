@@ -12,10 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Package, Loader2, CheckCircle, CircleDot, Truck, ShoppingCart, User, MapPin, X } from 'lucide-react';
-import React, { useMemo, useEffect } from 'react';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import React, { useMemo, useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import Invoice from '@/components/invoice';
-import type { Order, StatusHistory } from '@/lib/types';
+import type { Order, StatusHistory, User as DeliveryUser } from '@/lib/types';
 import { useSettings } from '@/context/settings-context';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
@@ -31,7 +31,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useCollection, useDoc, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc, onSnapshot } from 'firebase/firestore';
+import { collection, query, where, doc, onSnapshot, GeoPoint } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -39,6 +39,37 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import Map from '@/components/map';
+
+function LiveTrackingMap({ deliveryPartnerId }: { deliveryPartnerId: string }) {
+    const { firestore } = useFirebase();
+    const deliveryPartnerRef = useMemoFirebase(() => {
+        if (!firestore || !deliveryPartnerId) return null;
+        return doc(firestore, 'users', deliveryPartnerId);
+    }, [firestore, deliveryPartnerId]);
+
+    const { data: deliveryPartner, isLoading } = useDoc<DeliveryUser>(deliveryPartnerRef);
+
+    if (isLoading) {
+        return <div className="h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    }
+
+    if (!deliveryPartner || !deliveryPartner.liveLocation) {
+        return <div className="h-full flex items-center justify-center"><p>Waiting for delivery partner's location...</p></div>;
+    }
+    
+    // In a real app, destination would be the customer's address geocoded.
+    // For now, we'll simulate it. This requires geocoding to be robust.
+    const destinationLatLng = { lat: deliveryPartner.liveLocation.latitude + 0.05, lng: deliveryPartner.liveLocation.longitude + 0.05 };
+
+    return (
+        <Map 
+            deliveryAgentLocation={{ lat: deliveryPartner.liveLocation.latitude, lng: deliveryPartner.liveLocation.longitude }}
+            destinationLocation={destinationLatLng}
+        />
+    )
+}
+
 
 function OrderActions({ order }: { order: Order }) {
     const { addVariantToCart } = useCart();
@@ -72,7 +103,24 @@ function OrderActions({ order }: { order: Order }) {
 
     return (
         <CardFooter className="flex justify-end gap-2">
-            {order.status === 'out_for_delivery' && <Button variant="outline">Track Order</Button>}
+            {order.status === 'out_for_delivery' && order.deliveryPartnerId && (
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button variant="outline">Track Order</Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl p-0 h-[60vh]">
+                        <DialogHeader className="p-6 pb-0">
+                            <DialogTitle>Live Order Tracking</DialogTitle>
+                            <DialogDescription>
+                                Order #{order.id.slice(-6).toUpperCase()}
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="h-full w-full">
+                           <LiveTrackingMap deliveryPartnerId={order.deliveryPartnerId} />
+                        </div>
+                    </DialogContent>
+                </Dialog>
+            )}
             
             {order.status === 'delivered' && (
                 <>

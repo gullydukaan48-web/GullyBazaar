@@ -1,10 +1,10 @@
 
 'use client';
 
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc, updateDoc, arrayUnion, GeoPoint } from 'firebase/firestore';
+import { collection, query, where, doc, updateDoc, arrayUnion, GeoPoint, addDoc } from 'firebase/firestore';
 import type { Order, User } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -77,7 +77,7 @@ export default function DeliveryPage() {
   const { user, updateUser, isLoading: isAuthLoading } = useAuth();
   const { firestore } = useFirebase();
   const { toast } = useToast();
-  const [isAvailable, setIsAvailable] = React.useState(false);
+  const [isAvailable, setIsAvailable] = useState(user?.isAvailable || false);
 
   // --- Real-time Location Tracking ---
   useEffect(() => {
@@ -86,16 +86,15 @@ export default function DeliveryPage() {
     const updateLocationInFirestore = async (position: GeolocationPosition) => {
         if (!firestore || !user) return;
         const { latitude, longitude } = position.coords;
-        const userRef = doc(firestore, "users", user.id);
-        // Firestore works with GeoPoint for location queries
         const geoPoint = new GeoPoint(latitude, longitude);
-        await updateDoc(userRef, { liveLocation: geoPoint });
+        await updateUser({ liveLocation: geoPoint });
     }
 
     if (isAvailable && navigator.geolocation) {
       // Get initial position
       navigator.geolocation.getCurrentPosition(updateLocationInFirestore, 
-        (error) => console.error("Error getting initial location:", error)
+        (error) => console.error("Error getting initial location:", error),
+        { enableHighAccuracy: true }
       );
       // Watch for subsequent position changes
       watchId = navigator.geolocation.watchPosition(updateLocationInFirestore, 
@@ -110,7 +109,7 @@ export default function DeliveryPage() {
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  }, [isAvailable, firestore, user]);
+  }, [isAvailable, firestore, user, updateUser]);
 
   const handleAvailabilityChange = (checked: boolean) => {
     setIsAvailable(checked);

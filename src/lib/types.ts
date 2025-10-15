@@ -1,5 +1,7 @@
 
 
+import type { GeoPoint } from 'firebase/firestore';
+
 export type StatusHistory = {
   status: Order['status'];
   timestamp: string; // ISO date string
@@ -35,7 +37,7 @@ export type Product = {
   dukaanId?: string; // To know which store it belongs to
   pincode?: string; // To associate product with a location
   title: string;
-  description: string;
+  description:string;
   category: string;
   images: string[]; // These will now be GCS URLs or placeholder IDs
   videos?: string[]; // These will now be GCS URLs
@@ -145,7 +147,7 @@ export type User = {
   vehicleType?: 'bike' | 'scooter' | 'bicycle';
   licensePlate?: string;
   isAvailable?: boolean; // For delivery partners
-  liveLocation?: { latitude: number, longitude: number };
+  liveLocation?: GeoPoint; // Use Firestore GeoPoint
   // Store name for dukaan partners
   storeName?: string;
   addresses: Address[];

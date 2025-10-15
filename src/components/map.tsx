@@ -11,32 +11,45 @@ const render = (status: Status) => {
 };
 
 interface MapProps extends google.maps.MapOptions {
-  address: string;
+  address?: string;
+  center?: google.maps.LatLngLiteral;
+  zoom?: number;
+  deliveryAgentLocation?: google.maps.LatLngLiteral;
+  destinationLocation?: google.maps.LatLngLiteral;
 }
 
-const MapComponent: React.FC<MapProps> = ({ address, ...options }) => {
+const MapComponent: React.FC<MapProps> = ({
+  address,
+  center,
+  zoom = 15,
+  deliveryAgentLocation,
+  destinationLocation,
+  ...options
+}) => {
   const ref = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<google.maps.Map>();
   const [geocoder, setGeocoder] = useState<google.maps.Geocoder>();
-
+  const [agentMarker, setAgentMarker] = useState<google.maps.Marker | null>(null);
+  const [destinationMarker, setDestinationMarker] = useState<google.maps.Marker | null>(null);
+  const [routePolyline, setRoutePolyline] = useState<google.maps.Polyline | null>(null);
+  
+  // Initialize map and geocoder
   useEffect(() => {
     if (ref.current && !map) {
       setMap(new window.google.maps.Map(ref.current, {
-        center: { lat: 20.5937, lng: 78.9629 }, // Default to center of India
-        zoom: 5,
+        center: center || { lat: 20.5937, lng: 78.9629 },
+        zoom: center ? zoom : 5,
         ...options,
       }));
     }
-  }, [ref, map, options]);
-
-  useEffect(() => {
     if (typeof window.google !== 'undefined' && !geocoder) {
       setGeocoder(new window.google.maps.Geocoder());
     }
-  }, [geocoder]);
+  }, [ref, map, geocoder, center, zoom, options]);
 
+  // Geocode address for single-point maps
   useEffect(() => {
-    if (map && geocoder && address) {
+    if (map && geocoder && address && !deliveryAgentLocation && !destinationLocation) {
       geocoder.geocode({ address: address }, (results, status) => {
         if (status === 'OK' && results) {
           map.setCenter(results[0].geometry.location);
@@ -50,12 +63,69 @@ const MapComponent: React.FC<MapProps> = ({ address, ...options }) => {
         }
       });
     }
-  }, [map, geocoder, address]);
+  }, [map, geocoder, address, deliveryAgentLocation, destinationLocation]);
+  
+  // Handle live tracking map
+  useEffect(() => {
+    if (map && deliveryAgentLocation && destinationLocation) {
+
+      // Update or create agent marker
+      if (agentMarker) {
+        agentMarker.setPosition(deliveryAgentLocation);
+      } else {
+        setAgentMarker(new window.google.maps.Marker({
+          position: deliveryAgentLocation,
+          map: map,
+          title: "Delivery Agent",
+          icon: {
+            path: window.google.maps.SymbolPath.CIRCLE,
+            scale: 8,
+            fillColor: "#4285F4",
+            fillOpacity: 1,
+            strokeWeight: 2,
+            strokeColor: "white",
+          }
+        }));
+      }
+
+      // Create destination marker if it doesn't exist
+      if (!destinationMarker) {
+        setDestinationMarker(new window.google.maps.Marker({
+          position: destinationLocation,
+          map: map,
+          title: "Your Location",
+        }));
+      }
+      
+      // Update route and bounds
+      const bounds = new window.google.maps.LatLngBounds();
+      bounds.extend(deliveryAgentLocation);
+      bounds.extend(destinationLocation);
+      map.fitBounds(bounds);
+
+      // Create or update polyline (simulated route)
+      const routePath = [deliveryAgentLocation, destinationLocation];
+      if (routePolyline) {
+        routePolyline.setPath(routePath);
+      } else {
+        setRoutePolyline(new window.google.maps.Polyline({
+            path: routePath,
+            geodesic: true,
+            strokeColor: '#4285F4',
+            strokeOpacity: 0.8,
+            strokeWeight: 4,
+            map: map,
+        }));
+      }
+
+    }
+  }, [map, deliveryAgentLocation, destinationLocation, agentMarker, destinationMarker, routePolyline]);
+
 
   return <div ref={ref} style={{ width: '100%', height: '100%' }} />;
 };
 
-const Map: React.FC<{ address: string }> = ({ address }) => {
+const Map: React.FC<MapProps> = (props) => {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [keyError, setKeyError] = useState<boolean>(false);
 
@@ -82,7 +152,7 @@ const Map: React.FC<{ address: string }> = ({ address }) => {
 
   return (
     <Wrapper apiKey={apiKey} render={render}>
-      <MapComponent address={address} />
+      <MapComponent {...props} />
     </Wrapper>
   );
 };
