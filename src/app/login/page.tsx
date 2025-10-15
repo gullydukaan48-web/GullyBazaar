@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { useState } from 'react';
@@ -19,10 +18,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
-import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, Shield } from 'lucide-react';
-import Image from 'next/image';
+import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, Phone } from 'lucide-react';
+import type { RecaptchaVerifier } from 'firebase/auth';
 
 type Role = 'customer' | 'dukaan' | 'delivery' | 'admin' | null;
+type AuthMode = 'email' | 'phone' | null;
 
 function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, null>) => void }) {
   return (
@@ -56,8 +56,7 @@ function RoleSelector({ onSelectRole }: { onSelectRole: (role: Exclude<Role, nul
   );
 }
 
-
-function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => void }) {
+function EmailLoginForm({ userType, onBack }: { userType: UserType, onBack: () => void }) {
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
@@ -207,31 +206,168 @@ function LoginForm({ userType, onBack }: { userType: UserType, onBack: () => voi
   );
 }
 
+function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () => void }) {
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [recaptcha, setRecaptcha] = useState<RecaptchaVerifier | null>(null);
+  
+  const { signInWithPhone, verifyOtp } = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
+  
+  const handleSendOtp = async () => {
+    setIsLoading(true);
+    try {
+      const result = await signInWithPhone(`+91${phone}`);
+      setConfirmationResult(result);
+      toast({ title: 'OTP Sent', description: 'Please check your phone for the verification code.' });
+    } catch (error: any) {
+      toast({ title: 'Failed to send OTP', description: error.message, variant: 'destructive' });
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!confirmationResult) return;
+    setIsLoading(true);
+    try {
+      const user = await verifyOtp(confirmationResult, otp, userType);
+      
+      if (user.type !== userType) {
+        throw new Error(`You are logged in, but not as a ${userType}. Please check the account type.`);
+      }
+
+      toast({ title: "Login Successful", description: `Welcome back, ${user.name}!` });
+
+      if (redirectUrl) {
+          router.push(redirectUrl);
+          return;
+      }
+
+      switch(user.type) {
+        case 'dukaan': router.push('/dashboard'); break;
+        case 'admin': router.push('/admin/dashboard'); break;
+        case 'delivery': router.push('/delivery'); break;
+        case 'customer': default: router.push('/'); break;
+      }
+    } catch (error: any) {
+      toast({ title: 'Login Failed', description: error.message, variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div>
+       <button onClick={onBack} className='text-sm text-muted-foreground hover:text-primary mb-4'>&larr; Back to role selection</button>
+      <div id="recaptcha-container"></div>
+      <CardHeader className='p-0'>
+        <CardTitle className="text-2xl capitalize">{userType === 'dukaan' ? 'Dukaan Partner' : userType} Login with Phone</CardTitle>
+        <CardDescription className='pt-1'>Enter your phone number to receive an OTP.</CardDescription>
+      </CardHeader>
+      <CardContent className='p-0 pt-6'>
+        <div className="grid gap-4">
+          {!confirmationResult ? (
+            <>
+              <div className="grid gap-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <div className="flex">
+                  <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 bg-muted text-sm">+91</span>
+                  <Input id="phone" type="tel" placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value)} required disabled={isLoading} className="rounded-l-none" />
+                </div>
+              </div>
+              <Button onClick={handleSendOtp} disabled={isLoading || phone.length !== 10}>
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Send OTP'}
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="grid gap-2">
+                <Label htmlFor="otp">OTP</Label>
+                <Input id="otp" type="text" placeholder="6-digit OTP" value={otp} onChange={e => setOtp(e.target.value)} required disabled={isLoading} />
+              </div>
+              <Button onClick={handleVerifyOtp} disabled={isLoading || otp.length !== 6}>
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Verify OTP & Login'}
+              </Button>
+              <Button variant="link" onClick={() => setConfirmationResult(null)}>Change phone number</Button>
+            </>
+          )}
+        </div>
+      </CardContent>
+    </div>
+  );
+}
+
+function AuthMethodSelector({ userType, onSelectAuthMethod, onBack }: { userType: UserType, onSelectAuthMethod: (method: AuthMode) => void, onBack: () => void }) {
+    return (
+      <div>
+        <button onClick={onBack} className='text-sm text-muted-foreground hover:text-primary mb-4'>&larr; Back to role selection</button>
+        <CardHeader className='p-0 text-center'>
+            <CardTitle className="text-2xl capitalize">Sign in as a {userType === 'dukaan' ? 'Dukaan Partner' : userType}</CardTitle>
+            <CardDescription className='pt-1'>Choose how you want to sign in.</CardDescription>
+        </CardHeader>
+        <CardContent className="p-0 pt-6 grid gap-4">
+            <Button variant="outline" size="lg" className="h-14" onClick={() => onSelectAuthMethod('email')}>
+                <UserIcon className="mr-4" />
+                Sign in with Email
+            </Button>
+            <Button variant="outline" size="lg" className="h-14" onClick={() => onSelectAuthMethod('phone')}>
+                <Phone className="mr-4" />
+                Sign in with Phone
+            </Button>
+        </CardContent>
+      </div>
+    );
+}
 
 export default function LoginPage() {
   const searchParams = useSearchParams();
   const initialRole = searchParams.get('role') as Role;
   const [selectedRole, setSelectedRole] = useState<Role>(initialRole);
-
+  const [authMode, setAuthMode] = useState<AuthMode>(null);
+  
   const handleSelectRole = (role: Exclude<Role, null>) => {
       setSelectedRole(role);
   };
   
-  const handleBack = () => {
+  const handleBackToRole = () => {
     setSelectedRole(null);
+    setAuthMode(null);
   };
+  
+  const handleBackToAuthMethod = () => {
+    setAuthMode(null);
+  }
+
+  const renderContent = () => {
+      if (!selectedRole) {
+          return <RoleSelector onSelectRole={handleSelectRole} />;
+      }
+      if (!authMode) {
+          return <AuthMethodSelector userType={selectedRole as UserType} onSelectAuthMethod={setAuthMode} onBack={handleBackToRole} />;
+      }
+      if (authMode === 'email') {
+          return <EmailLoginForm userType={selectedRole as UserType} onBack={handleBackToAuthMethod} />;
+      }
+      if (authMode === 'phone') {
+          return <PhoneLoginForm userType={selectedRole as UserType} onBack={handleBackToAuthMethod} />;
+      }
+  }
 
   return (
      <div className="w-full min-h-screen flex items-center justify-center py-12 px-4">
-      <div className="mx-auto grid w-full max-w-[400px] gap-6 text-center">
+      <div className="mx-auto grid w-full max-w-[400px] gap-6">
         <Link href="/" className="flex items-center justify-center mb-4">
             <GullyBazaarLogo className="h-28 w-auto" />
         </Link>
-        {!selectedRole ? (
-          <RoleSelector onSelectRole={handleSelectRole} />
-        ) : (
-          <LoginForm userType={selectedRole as UserType} onBack={handleBack} />
-        )}
+        {renderContent()}
+        <div id="recaptcha-container" className="flex justify-center"></div>
       </div>
     </div>
   )

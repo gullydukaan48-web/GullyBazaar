@@ -8,10 +8,13 @@ import {
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     signOut,
+    RecaptchaVerifier,
+    signInWithPhoneNumber,
+    ConfirmationResult,
     type Auth,
     type User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc, arrayUnion, addDoc, collection } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, arrayUnion, addDoc, collection, getDocs, query, where, limit } from 'firebase/firestore';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 
@@ -33,6 +36,9 @@ interface AuthContextType {
   addOrder: (order: Omit<Order, 'id'>) => Promise<void>;
   updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
   updateUser: (details: Partial<User>) => Promise<void>;
+  signInWithPhone: (phoneNumber: string) => Promise<ConfirmationResult>;
+  verifyOtp: (confirmationResult: ConfirmationResult, otp: string, role: UserType) => Promise<User>;
+  setupRecaptcha: () => RecaptchaVerifier;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -89,30 +95,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return combined;
   };
 
-  // This function will be responsible for creating the user profile document in Firestore
   const createUserProfile = async (fbUser: FirebaseUser, additionalDetails: Omit<User, 'id' | 'addresses' | 'cart'>) => {
     if (!firestore) return;
     const userDocRef = doc(firestore, 'users', fbUser.uid);
     const newUser: User = {
         id: fbUser.uid,
         ...additionalDetails,
-        email: fbUser.email || additionalDetails.email, // Ensure email from auth is used
+        email: fbUser.email || additionalDetails.email,
+        phone: fbUser.phoneNumber || additionalDetails.phone,
         addresses: [],
         cart: [],
     };
 
     try {
         await setDoc(userDocRef, newUser);
-        setUser(newUser); // Set the local user state
+        setUser(newUser);
         
-        // If a new Dukaan is created, trigger the pincode update.
         if (newUser.type === 'dukaan' && newUser.pincode) {
             await updateServiceablePincodes(firestore, newUser.pincode);
         }
         if (newUser.type === 'delivery' && newUser.pincode) {
-          // You might want to add delivery partner pincodes to a separate list
-          // or handle them differently depending on business logic.
-          // For now, we assume they operate within dukaan-defined pincodes.
+            // Logic for delivery partners if needed
         }
 
     } catch (serverError) {
@@ -122,10 +125,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             requestResourceData: newUser,
         });
         errorEmitter.emit('permission-error', permissionError);
-        throw permissionError; // Re-throw to signal failure
+        throw permissionError;
     }
   }
 
+  const findOrCreateUserForPhoneAuth = async (fbUser: FirebaseUser, role: UserType): Promise<User> => {
+    if (!firestore) throw new Error("Firestore not initialized.");
+    const userDocRef = doc(firestore, 'users', fbUser.uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (userDoc.exists()) {
+        return { id: userDoc.id, ...userDoc.data() } as User;
+    } else {
+        // User does not exist, create a new profile.
+        // For phone auth, we need to prompt for more details in a real app.
+        // Here, we'll create a minimal profile.
+        const newUserDetails: Omit<User, 'id' | 'addresses' | 'cart'> = {
+            name: `User ${fbUser.uid.slice(0, 5)}`,
+            email: fbUser.email || '',
+            phone: fbUser.phoneNumber || '',
+            pincode: '', // Should be prompted post-signup
+            type: role,
+        };
+        await createUserProfile(fbUser, newUserDetails);
+        const newUserDoc = await getDoc(userDocRef);
+        return { id: newUserDoc.id, ...newUserDoc.data() } as User;
+    }
+  };
+  
   useEffect(() => {
     if (isAuthLoading || !firestore) {
         setIsLoading(true);
@@ -139,7 +166,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (userDoc.exists()) {
                 let userData = { id: userDoc.id, ...userDoc.data() } as User;
                 
-                // Merge local cart with firestore cart on login
                 const localCartString = localStorage.getItem('gullybazaar-cart-anonymous');
                 if (localCartString) {
                     const localCart = JSON.parse(localCartString) as CartItem[];
@@ -163,6 +189,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         type: 'admin' as UserType 
                     };
                     await createUserProfile(fbUser, adminDetails);
+                 } else if (fbUser.providerData[0].providerId === 'phone') {
+                    // This is a phone auth user, but their profile isn't created yet.
+                    // This case is handled during the OTP verification flow.
+                    console.log("Phone user authenticated, profile will be created/fetched after OTP verification.");
                  } else {
                     console.log("User authenticated but profile document not found. It might be in the process of being created.");
                  }
@@ -182,10 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, details.email, password);
         const fbUser = userCredential.user;
-
-        // Create profile after successful auth creation
         await createUserProfile(fbUser, details);
-
         return fbUser;
 
     } catch (error: any) {
@@ -209,10 +236,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (userDoc.exists()) {
         const userData = { id: userDoc.id, ...userDoc.data() } as User;
-        // User data (and cart) will be loaded by the onAuthStateChanged effect
         return userData;
     } else {
-        // Special case for admin login if profile doesn't exist yet
         if (email === 'admin@gullybazaar.com') {
              const adminDetails = { 
                 name: 'Admin', 
@@ -228,6 +253,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     throw new Error('User data not found in Firestore.');
+  };
+  
+  const setupRecaptcha = (): RecaptchaVerifier => {
+    if (!auth) throw new Error("Firebase not initialized");
+    // Ensure the container is clean
+    const container = document.getElementById('recaptcha-container');
+    if (container) {
+        container.innerHTML = '';
+    }
+    return new RecaptchaVerifier(auth, 'recaptcha-container', {
+      'size': 'invisible',
+      'callback': (response: any) => {
+        console.log('reCAPTCHA verified');
+      },
+      'expired-callback': () => {
+        console.log('reCAPTCHA expired');
+      }
+    });
+  };
+
+  const signInWithPhone = async (phoneNumber: string): Promise<ConfirmationResult> => {
+    if (!auth) throw new Error("Firebase not initialized");
+    const recaptchaVerifier = setupRecaptcha();
+    return signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier);
+  };
+  
+  const verifyOtp = async (confirmationResult: ConfirmationResult, otp: string, role: UserType): Promise<User> => {
+    const userCredential = await confirmationResult.confirm(otp);
+    const fbUser = userCredential.user;
+    return await findOrCreateUserForPhoneAuth(fbUser, role);
   };
 
   const logout = async () => {
@@ -267,40 +322,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const addOrder = async (order: Omit<Order, 'id'>) => {
     if (!user || !firestore) return;
-
+    
     const ordersCollectionRef = collection(firestore, 'orders');
-    try {
-        const newOrderRef = await addDoc(ordersCollectionRef, order);
-        
-        // Non-blocking update for order ID
+    
+    // Use a non-blocking write for order creation and chain error handling
+    addDoc(ordersCollectionRef, order)
+      .then(newOrderRef => {
+        // Non-blocking update for the order ID
         updateDoc(newOrderRef, { id: newOrderRef.id }).catch(error => {
-             const permissionError = new FirestorePermissionError({
-                path: newOrderRef.path,
-                operation: 'update',
-                requestResourceData: { id: newOrderRef.id },
-            });
-            errorEmitter.emit('permission-error', permissionError);
+          console.error("Error updating order with ID:", error);
+          const permissionError = new FirestorePermissionError({
+            path: newOrderRef.path,
+            operation: 'update',
+            requestResourceData: { id: newOrderRef.id },
+          });
+          errorEmitter.emit('permission-error', permissionError);
         });
 
-        // Clear cart and update UI optimistically
+        // After successfully initiating the order creation, update the user's cart
         const userDocRef = doc(firestore, 'users', user.id);
-        
-        // This is now a blocking part of the 'happy path'
-        // But we handle its error separately.
-        await updateDoc(userDocRef, { cart: [] });
-        setUser({ ...user, cart: [] });
+        updateDoc(userDocRef, { cart: [] })
+          .then(() => {
+            // Optimistically update local state
+            setUser({ ...user, cart: [] });
+          })
+          .catch(error => {
+            console.error("Error clearing user cart:", error);
+            const permissionError = new FirestorePermissionError({
+              path: userDocRef.path,
+              operation: 'update',
+              requestResourceData: { cart: [] },
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            // Decide if we need to revert something or just notify the user
+            // For now, we'll just log and emit. The order is already placed.
+          });
 
-    } catch (error: any) {
-        // This will catch permission errors on the initial `addDoc`
-         const permissionError = new FirestorePermissionError({
-            path: ordersCollectionRef.path,
-            operation: 'create',
-            requestResourceData: order,
+      })
+      .catch(error => {
+        // This catches permission errors on the initial `addDoc`
+        const permissionError = new FirestorePermissionError({
+          path: ordersCollectionRef.path,
+          operation: 'create',
+          requestResourceData: order,
         });
         errorEmitter.emit('permission-error', permissionError);
         // We re-throw here to stop the rest of the process (e.g., toast notifications)
         throw permissionError;
-    }
+      });
   };
 
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
@@ -320,7 +389,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await updateDoc(userDocRef, details);
         setUser(updatedUser);
 
-        // If the user is a dukaan and their pincode changed, trigger the public list update
         if (wasDukaan && details.pincode && details.pincode !== oldPincode) {
             await updateServiceablePincodes(firestore, details.pincode);
         }
@@ -329,7 +397,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, firebaseUser: fbUser, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser }}>
+    <AuthContext.Provider value={{ user, firebaseUser: fbUser, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser, signInWithPhone, verifyOtp, setupRecaptcha }}>
       {children}
     </AuthContext.Provider>
   );
