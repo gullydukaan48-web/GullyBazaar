@@ -71,7 +71,7 @@ export default function HomePage() {
                     />
                 </div>
                 <div className='p-4 flex flex-col flex-grow'>
-                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2">{category.name}</h3>
+                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2 min-h-[2.5rem]">{category.name}</h3>
                   <p className='text-xs text-muted-foreground'>{category.subcategories.join(', ')}</p>
                 </div>
               </Link>
