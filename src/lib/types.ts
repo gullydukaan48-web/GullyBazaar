@@ -1,5 +1,4 @@
 
-
 import type { GeoPoint } from 'firebase/firestore';
 
 export type StatusHistory = {
