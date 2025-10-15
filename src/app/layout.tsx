@@ -221,6 +221,7 @@ function LocationSelector() {
     const [inputValue, setInputValue] = React.useState(pincode || '');
     const [error, setError] = React.useState('');
     const { toast } = useToast();
+    const [isOpen, setIsOpen] = React.useState(false);
 
     const handleCheck = () => {
         setError('');
@@ -235,19 +236,20 @@ function LocationSelector() {
                 title: "Location Updated!",
                 description: `We are now showing products available for delivery to ${inputValue}.`
             });
+            setIsOpen(false);
         } else {
             setError("Sorry! We do not currently serve this pincode.");
         }
     };
 
     return (
-        <Popover>
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
             <PopoverTrigger asChild>
                  <Button variant="ghost" className="flex items-center gap-2 text-left h-auto">
                     <MapPin className="w-5 h-5 text-primary" />
                     <div className="hidden lg:grid gap-0.5">
-                        <p className="font-bold text-sm">Delivering to</p>
-                        <p className="text-xs text-muted-foreground">{pincode ? `${pincode}, Hyderabad` : 'Hyderabad, Telangana'}</p>
+                        <p className="font-bold text-sm">{pincode ? "Delivering to" : "Set Your Location"}</p>
+                        <p className="text-xs text-muted-foreground">{pincode ? `${pincode}, Hyderabad` : 'Select a Pincode'}</p>
                     </div>
                     <ChevronDown className="w-4 h-4 text-muted-foreground hidden lg:block" />
                     <span className="sr-only lg:hidden">Change Location</span>

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import type { Product } from '@/lib/types';
 import { collection, limit, query, where } from 'firebase/firestore';
-import { Loader2 } from 'lucide-react';
+import { Loader2, MapPin } from 'lucide-react';
 import { useLocation } from '@/context/location-context';
 
 const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replace(/, /g, '-').replace(/ /g, '-');
@@ -18,7 +18,7 @@ const slugify = (text: string) => text.toLowerCase().replace(/ & /g, '-').replac
 
 export default function HomePage() {
   const { firestore } = useFirebase();
-  const { pincode } = useLocation();
+  const { pincode, isPincodeLoading } = useLocation();
 
   const trendingProductsQuery = useMemoFirebase(() => {
     if (!firestore || !pincode) return null;
@@ -29,7 +29,9 @@ export default function HomePage() {
     );
   }, [firestore, pincode]);
 
-  const { data: trendingProducts, isLoading } = useCollection<Product>(trendingProductsQuery);
+  const { data: trendingProducts, isLoading: areProductsLoading } = useCollection<Product>(trendingProductsQuery);
+
+  const isLoading = isPincodeLoading || areProductsLoading;
 
   return (
     <>
@@ -86,20 +88,22 @@ export default function HomePage() {
                <Loader2 className="h-10 w-10 animate-spin" />
              </div>
            )}
-           {pincode && trendingProducts && trendingProducts.length > 0 && (
+           {!isPincodeLoading && pincode && trendingProducts && trendingProducts.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
               {trendingProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
            )}
-            {!pincode && (
-                <div className="text-center py-12">
-                    <p className="text-muted-foreground">Please select a pincode to see trending products.</p>
+            {!isLoading && !pincode && (
+                <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                    <MapPin className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <p className="mt-4 text-lg font-semibold">Set your location to start shopping</p>
+                    <p className="text-muted-foreground mt-1">Select a pincode in the header to see trending products in your area.</p>
                 </div>
             )}
            {!isLoading && pincode && (!trendingProducts || trendingProducts.length === 0) && (
-              <div className="text-center py-12">
+              <div className="text-center py-12 border-2 border-dashed rounded-lg">
                 <p className="text-muted-foreground">No trending products available in your area at the moment.</p>
               </div>
            )}
@@ -108,5 +112,3 @@ export default function HomePage() {
     </>
   );
 }
-
-    
