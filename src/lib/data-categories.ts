@@ -3,8 +3,8 @@ export const categories = [
     { 
       name: 'Daily Needs & Grocery', 
       slug: 'daily-needs-grocery',
-      imageUrl: 'https://storage.googleapis.com/res_studio/gcp-project-id/2024-08-23T11:00:03.958742Z/user_image_0.jpg', 
-      hint: 'vegetables grocery',
+      imageUrl: 'https://picsum.photos/seed/fresh-groceries/200/200', 
+      hint: 'fresh groceries',
       subcategories: [
         "Fruits & Vegetables",
         "Dairy, Bread & Eggs",
@@ -17,7 +17,7 @@ export const categories = [
     { 
       name: 'Home & Essentials', 
       slug: 'home-essentials',
-      imageUrl: 'https://picsum.photos/seed/home-essentials/200/200', 
+      imageUrl: 'https://picsum.photos/seed/cleaning-supplies/200/200', 
       hint: 'cleaning supplies',
       subcategories: [
           "Cleaning & Household Supplies",
@@ -31,8 +31,8 @@ export const categories = [
     { 
       name: 'Fashion & Lifestyle', 
       slug: 'fashion-lifestyle',
-      imageUrl: 'https://picsum.photos/seed/fashion-lifestyle/200/200', 
-      hint: 'fashion clothing',
+      imageUrl: 'https://picsum.photos/seed/fashion-apparel/200/200', 
+      hint: 'fashion apparel',
       subcategories: [
           "Men’s Wear (Shirts, T-Shirts, Trousers, Ethnic)",
           "Women’s Wear (Sarees, Kurtis, Western, Dresses)",
@@ -45,8 +45,8 @@ export const categories = [
     { 
       name: 'Beauty & Personal Care', 
       slug: 'beauty-personal-care',
-      imageUrl: 'https://picsum.photos/seed/beauty-personal/200/200', 
-      hint: 'cosmetics skincare',
+      imageUrl: 'https://picsum.photos/seed/skincare-cosmetics/200/200', 
+      hint: 'skincare cosmetics',
       subcategories: [
           "Skincare & Haircare",
           "Makeup & Cosmetics",
@@ -57,8 +57,8 @@ export const categories = [
     { 
       name: 'Food & Beverages', 
       slug: 'food-beverages',
-      imageUrl: 'https://picsum.photos/seed/food-beverages/200/200', 
-      hint: 'restaurant food',
+      imageUrl: 'https://picsum.photos/seed/restaurant-meal/200/200', 
+      hint: 'restaurant meal',
       subcategories: [
           "Local Restaurants / Tiffin Centers",
           "Sweets & Bakery",
@@ -69,8 +69,8 @@ export const categories = [
     { 
       name: 'Health & Wellness', 
       slug: 'health-wellness',
-      imageUrl: 'https://picsum.photos/seed/health-wellness/200/200', 
-      hint: 'medicine pharmacy',
+      imageUrl: 'https://picsum.photos/seed/pharmacy-medicine/200/200', 
+      hint: 'pharmacy medicine',
       subcategories: [
           "Medicines & OTC",
           "Health Drinks & Supplements",
@@ -81,7 +81,7 @@ export const categories = [
     { 
       name: 'Kids & Baby Care', 
       slug: 'kids-baby-care',
-      imageUrl: 'https://picsum.photos/seed/baby-care/200/200', 
+      imageUrl: 'https://picsum.photos/seed/baby-products/200/200', 
       hint: 'baby products',
       subcategories: [
           "Baby Food & Formula",
@@ -93,7 +93,7 @@ export const categories = [
     { 
       name: 'Gifting & Occasions', 
       slug: 'gifting-occasions',
-      imageUrl: 'https://picsum.photos/seed/gifting/200/200', 
+      imageUrl: 'https://picsum.photos/seed/gift-box/200/200', 
       hint: 'gift box',
       subcategories: [
           "Flowers & Bouquets",
@@ -105,7 +105,7 @@ export const categories = [
     { 
       name: 'Home & Living', 
       slug: 'home-living',
-      imageUrl: 'https://picsum.photos/seed/home-living/200/200', 
+      imageUrl: 'https://picsum.photos/seed/home-decor/200/200', 
       hint: 'home decor',
       subcategories: [
           "Furnishings (Bedsheets, Towels, Curtains)",
@@ -117,7 +117,7 @@ export const categories = [
     { 
       name: 'Pet Supplies', 
       slug: 'pet-supplies',
-      imageUrl: 'https://picsum.photos/seed/pet-supplies/200/200', 
+      imageUrl: 'https://picsum.photos/seed/pet-food/200/200', 
       hint: 'pet food',
       subcategories: [
           "Pet Food",
@@ -128,8 +128,8 @@ export const categories = [
     {
       name: 'Electronics & Gadgets',
       slug: 'electronics-gadgets',
-      imageUrl: 'https://picsum.photos/seed/electronics-gadgets/200/200',
-      hint: 'electronics gadgets',
+      imageUrl: 'https://picsum.photos/seed/tech-gadgets/200/200',
+      hint: 'tech gadgets',
       subcategories: [
         'Mobiles & Accessories',
         'Headphones & Speakers',
@@ -140,28 +140,28 @@ export const categories = [
     {
       name: 'Stationery Needs',
       slug: 'stationery-needs',
-      imageUrl: 'https://picsum.photos/seed/stationery/200/200',
-      hint: 'stationery supplies',
+      imageUrl: 'https://picsum.photos/seed/office-supplies/200/200',
+      hint: 'office supplies',
       subcategories: ['Pens & Pencils', 'Notebooks', 'Art Supplies'],
     },
     {
       name: 'Books',
       slug: 'books',
-      imageUrl: 'https://picsum.photos/seed/books/200/200',
-      hint: 'books novels',
+      imageUrl: 'https://picsum.photos/seed/library-books/200/200',
+      hint: 'library books',
       subcategories: ['Fiction', 'Non-Fiction', 'Childrens Books'],
     },
     {
       name: 'Toys & Games',
       slug: 'toys-games',
-      imageUrl: 'https://picsum.photos/seed/toys/200/200',
-      hint: 'toys games',
+      imageUrl: 'https://picsum.photos/seed/children-toys/200/200',
+      hint: 'children toys',
       subcategories: ['Action Figures', 'Board Games', 'Puzzles'],
     },
     {
       name: 'E-Gift Cards',
       slug: 'e-gift-cards',
-      imageUrl: 'https://picsum.photos/seed/giftcard/200/200',
+      imageUrl: 'https://picsum.photos/seed/gift-card-present/200/200',
       hint: 'gift card',
       subcategories: ['Holiday', 'Birthday', 'Corporate'],
     },
