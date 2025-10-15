@@ -3,7 +3,7 @@ export const categories = [
     { 
       name: 'Daily Needs & Grocery', 
       slug: 'daily-needs-grocery',
-      imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1080&auto=format&fit=crop', 
+      imageUrl: 'https://storage.googleapis.com/res_studio/gcp-project-id/2024-08-23T11:00:03.958742Z/user_image_0.jpg', 
       hint: 'vegetables grocery',
       subcategories: [
         "Fruits & Vegetables",
