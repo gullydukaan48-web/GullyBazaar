@@ -20,6 +20,8 @@ export type Order = {
   date: string; // ISO date string
   shippingAddress: Address;
   isAvailable?: boolean; // New field for available jobs
+  paymentMethod: 'cod' | 'card' | 'upi';
+  paymentStatus: 'pending' | 'completed' | 'failed';
 };
 
 export type Variant = {
@@ -164,3 +166,5 @@ export type Notification = {
   read: boolean;
   link?: string;
 };
+
+    

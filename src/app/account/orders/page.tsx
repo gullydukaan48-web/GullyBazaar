@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Package, Loader2, CheckCircle, CircleDot, Truck, ShoppingCart, User, MapPin, X } from 'lucide-react';
+import { Package, Loader2, CheckCircle, CircleDot, Truck, ShoppingCart, User, MapPin, X, IndianRupee, CreditCard, CircleDotDashed } from 'lucide-react';
 import React, { useMemo, useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import Invoice from '@/components/invoice';
@@ -183,6 +183,11 @@ const statusDescriptions = {
     rejected: "The store has rejected your order. Any payment made will be refunded.",
 };
 
+const paymentMethodIcons = {
+    cod: <IndianRupee className="h-4 w-4" />,
+    card: <CreditCard className="h-4 w-4" />,
+    upi: <CircleDotDashed className="h-4 w-4" />,
+}
 
 function OrderStatusTracker({ statusHistory, currentStatus }: { statusHistory: StatusHistory[], currentStatus: Order['status'] }) {
     const statuses: Order['status'][] = ['placed', 'confirmed', 'prepared', 'out_for_delivery', 'delivered'];
@@ -265,6 +270,10 @@ function OrderCard({ order: initialOrder }: { order: Order }) {
                     <CardDescription>Placed on {new Date(displayOrder.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</CardDescription>
                 </div>
                  <div className="flex items-center gap-4">
+                    <Badge variant="secondary" className="capitalize flex items-center gap-2">
+                        {paymentMethodIcons[displayOrder.paymentMethod]}
+                        <span>{displayOrder.paymentMethod.toUpperCase()} - {displayOrder.paymentStatus}</span>
+                    </Badge>
                     <Badge variant="secondary" className="capitalize">{displayOrder.status.replace(/_/g, ' ')}</Badge>
                     <span className="font-bold text-lg">₹{displayOrder.total.toFixed(2)}</span>
                 </div>
@@ -374,3 +383,5 @@ export default function OrdersPage() {
     </div>
   );
 }
+
+    

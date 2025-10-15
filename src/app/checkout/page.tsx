@@ -74,6 +74,7 @@ export default function CheckoutPage() {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryFee = 50;
   const total = subtotal + deliveryFee;
+  const paymentMethod = form.watch('paymentMethod');
 
   const handleAddressSelect = (index: number | 'new') => {
       setSelectedAddress(index);
@@ -155,7 +156,9 @@ export default function CheckoutPage() {
             city: data.city,
             pincode: data.pincode,
             phone: data.phone,
-        }
+        },
+        paymentMethod: data.paymentMethod,
+        paymentStatus: 'pending',
     };
     
     try {
@@ -369,7 +372,7 @@ export default function CheckoutPage() {
               <CardHeader>
                 <CardTitle>Payment Method</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="grid gap-6">
                  <FormField
                     control={form.control}
                     name="paymentMethod"
@@ -401,7 +404,7 @@ export default function CheckoutPage() {
                                     <CreditCard className="h-6 w-6" />
                                     <div className="grid gap-1">
                                         <span className="font-semibold">Credit/Debit Card</span>
-                                        <span className="text-sm text-muted-foreground">Pay with your card.</span>
+                                        <span className="text-sm text-muted-foreground">Pay securely with your card.</span>
                                     </div>
                                 </Label>
                             </FormItem>
@@ -423,6 +426,23 @@ export default function CheckoutPage() {
                         </FormItem>
                     )}
                     />
+                
+                 {paymentMethod === 'card' && (
+                    <div className="border rounded-lg p-4 grid gap-4">
+                        <Label>Enter Card Details</Label>
+                        {/* Placeholder for Stripe Elements */}
+                        <div id="card-element-placeholder" className="h-10 border rounded-md bg-muted/50 flex items-center justify-center text-sm text-muted-foreground">
+                            Secure Card Form
+                        </div>
+                    </div>
+                )}
+                 {paymentMethod === 'upi' && (
+                    <div className="border rounded-lg p-4 grid gap-4">
+                         <Label htmlFor="upi-id">Enter UPI ID</Label>
+                         <Input id="upi-id" placeholder="yourname@bank" />
+                    </div>
+                )}
+
               </CardContent>
             </Card>
           </div>
@@ -465,7 +485,9 @@ export default function CheckoutPage() {
               </div>
             </CardContent>
             <div className="p-6 pt-0">
-              <Button type="submit" className="w-full" size="lg">Place Order</Button>
+              <Button type="submit" className="w-full" size="lg">
+                {paymentMethod === 'cod' ? 'Place Order' : 'Proceed to Pay'}
+              </Button>
             </div>
           </Card>
         </form>
@@ -473,3 +495,5 @@ export default function CheckoutPage() {
     </div>
   );
 }
+
+    
