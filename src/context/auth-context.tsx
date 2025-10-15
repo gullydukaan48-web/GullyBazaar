@@ -111,11 +111,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setDoc(userDocRef, newUser)
       .then(async () => {
         setUser(newUser);
-        if (newUser.type === 'dukaan' && newUser.pincode) {
+        if ((newUser.type === 'dukaan' || newUser.type === 'delivery') && newUser.pincode) {
             await updateServiceablePincodes(firestore, newUser.pincode);
-        }
-        if (newUser.type === 'delivery' && newUser.pincode) {
-            // Logic for delivery partners if needed
         }
       })
       .catch(serverError => {
@@ -419,3 +416,5 @@ export function useAuth() {
   }
   return context;
 }
+
+    
