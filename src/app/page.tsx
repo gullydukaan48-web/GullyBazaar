@@ -60,7 +60,7 @@ export default function HomePage() {
            <h2 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-4xl text-center mb-8">Shop by Category</h2>
            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
             {categories.map((category) => (
-              <Link key={category.name} href={`/category/${slugify(category.name)}`} className="group block overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-1">
+              <Link key={category.name} href={`/category/${slugify(category.name)}`} className="group flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-1">
                 <div className="relative w-full aspect-square">
                     <Image 
                       src={category.imageUrl} 
@@ -70,9 +70,9 @@ export default function HomePage() {
                       data-ai-hint={category.hint}
                     />
                 </div>
-                <div className='p-4'>
-                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2 truncate">{category.name}</h3>
-                  <p className='text-xs text-muted-foreground line-clamp-2'>{category.subcategories.join(', ')}</p>
+                <div className='p-4 flex flex-col flex-grow'>
+                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2">{category.name}</h3>
+                  <p className='text-xs text-muted-foreground'>{category.subcategories.join(', ')}</p>
                 </div>
               </Link>
             ))}
