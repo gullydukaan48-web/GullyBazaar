@@ -17,7 +17,7 @@ export const categories = [
     { 
       name: 'Home & Essentials', 
       slug: 'home-essentials',
-      imageUrl: 'https://images.unsplash.com/photo-1583947215259-38e34be8751f?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://i.postimg.cc/9F0M5c5R/home-essentials.jpg',
       hint: 'cleaning supplies',
       subcategories: [
           "Cleaning & Household Supplies",
@@ -81,7 +81,7 @@ export const categories = [
     { 
       name: 'Kids & Baby Care', 
       slug: 'kids-baby-care',
-      imageUrl: 'https://images.unsplash.com/photo-1525999147711-835474620964?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://i.postimg.cc/50G7D2rP/kids-baby-care.jpg',
       hint: 'baby products',
       subcategories: [
           "Baby Food & Formula",
@@ -93,7 +93,7 @@ export const categories = [
     { 
       name: 'Gifting & Occasions', 
       slug: 'gifting-occasions',
-      imageUrl: 'https://images.unsplash.com/photo-1513201099705-49cb2c6b2678?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://i.postimg.cc/KzR38T6M/gifting-occasions.jpg',
       hint: 'gift boxes',
       subcategories: [
           "Flowers & Bouquets",
@@ -154,16 +154,17 @@ export const categories = [
     {
       name: 'Toys & Games',
       slug: 'toys-games',
-      imageUrl: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://i.postimg.cc/tJ0M1G2g/toys-games.jpg',
       hint: 'kids toys',
       subcategories: ['Action Figures', 'Board Games', 'Puzzles'],
     },
     {
       name: 'E-Gift Cards',
       slug: 'e-gift-cards',
-      imageUrl: 'https://images.unsplash.com/photo-1560624042-de654b423f83?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://i.postimg.cc/mD3g9d1L/e-gift-cards.jpg',
       hint: 'gift voucher',
       subcategories: ['Holiday', 'Birthday', 'Corporate'],
     },
   ];
+
 
