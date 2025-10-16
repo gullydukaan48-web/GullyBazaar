@@ -19,6 +19,12 @@ const nextConfig = {
         hostname: 'picsum.photos',
         port: '',
         pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.postimg.cc',
+        port: '',
+        pathname: '**',
       }
     ],
   },

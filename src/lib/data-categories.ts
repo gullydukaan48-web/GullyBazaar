@@ -3,7 +3,7 @@ export const categories = [
     { 
       name: 'Daily Needs & Grocery', 
       slug: 'daily-needs-grocery',
-      imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxncm9jZXJpZXN8ZW58MHx8fHwxNzU4NzM3ODg5fDA&ixlib=rb-4.1.0&q=80&w=1080', 
+      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', 
       hint: 'grocery basket',
       subcategories: [
         "Fruits & Vegetables",
@@ -166,3 +166,4 @@ export const categories = [
       subcategories: ['Holiday', 'Birthday', 'Corporate'],
     },
   ];
+
