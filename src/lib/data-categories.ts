@@ -17,7 +17,7 @@ export const categories = [
     { 
       name: 'Home & Essentials', 
       slug: 'home-essentials',
-      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', // Temporary fix
+      imageUrl: 'https://i.postimg.cc/478V5ytJ/home-essentials.jpg',
       hint: 'cleaning supplies',
       subcategories: [
           "Cleaning & Household Supplies",
@@ -81,7 +81,7 @@ export const categories = [
     { 
       name: 'Kids & Baby Care', 
       slug: 'kids-baby-care',
-      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', // Temporary fix
+      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg',
       hint: 'baby products',
       subcategories: [
           "Baby Food & Formula",
@@ -93,7 +93,7 @@ export const categories = [
     { 
       name: 'Gifting & Occasions', 
       slug: 'gifting-occasions',
-      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', // Temporary fix
+      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg',
       hint: 'gift boxes',
       subcategories: [
           "Flowers & Bouquets",
@@ -154,18 +154,19 @@ export const categories = [
     {
       name: 'Toys & Games',
       slug: 'toys-games',
-      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', // Temporary fix
+      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg',
       hint: 'kids toys',
       subcategories: ['Action Figures', 'Board Games', 'Puzzles'],
     },
     {
       name: 'E-Gift Cards',
       slug: 'e-gift-cards',
-      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', // Temporary fix
+      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg',
       hint: 'gift voucher',
       subcategories: ['Holiday', 'Birthday', 'Corporate'],
     },
   ];
+
 
 
 
