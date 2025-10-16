@@ -3,7 +3,7 @@ export const categories = [
     { 
       name: 'Daily Needs & Grocery', 
       slug: 'daily-needs-grocery',
-      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg', 
+      imageUrl: 'https://i.postimg.cc/sQjX64G5/d.jpg',
       hint: 'grocery basket',
       subcategories: [
         "Fruits & Vegetables",
@@ -17,7 +17,7 @@ export const categories = [
     { 
       name: 'Home & Essentials', 
       slug: 'home-essentials',
-      imageUrl: 'https://images.unsplash.com/photo-1583947215259-38e34be8751f?q=80&w=1080&auto=format&fit=crop', 
+      imageUrl: 'https://picsum.photos/seed/homeessentials/600/600',
       hint: 'cleaning supplies',
       subcategories: [
           "Cleaning & Household Supplies",
@@ -81,7 +81,7 @@ export const categories = [
     { 
       name: 'Kids & Baby Care', 
       slug: 'kids-baby-care',
-      imageUrl: 'https://images.unsplash.com/photo-1546015720-6928a51a1e67?q=80&w=1080&auto=format&fit=crop', 
+      imageUrl: 'https://picsum.photos/seed/babycare/600/600',
       hint: 'baby products',
       subcategories: [
           "Baby Food & Formula",
@@ -93,7 +93,7 @@ export const categories = [
     { 
       name: 'Gifting & Occasions', 
       slug: 'gifting-occasions',
-      imageUrl: 'https://images.unsplash.com/photo-1513201099705-4ff8d2d93635?q=80&w=1080&auto=format&fit=crop', 
+      imageUrl: 'https://picsum.photos/seed/gifting/600/600',
       hint: 'gift boxes',
       subcategories: [
           "Flowers & Bouquets",
@@ -154,14 +154,14 @@ export const categories = [
     {
       name: 'Toys & Games',
       slug: 'toys-games',
-      imageUrl: 'https://images.unsplash.com/photo-1550355191-aa8a84c4839b?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://picsum.photos/seed/toys/600/600',
       hint: 'kids toys',
       subcategories: ['Action Figures', 'Board Games', 'Puzzles'],
     },
     {
       name: 'E-Gift Cards',
       slug: 'e-gift-cards',
-      imageUrl: 'https://images.unsplash.com/photo-1561823150-51a829a39a48?q=80&w=1080&auto=format&fit=crop',
+      imageUrl: 'https://picsum.photos/seed/giftcard/600/600',
       hint: 'gift voucher',
       subcategories: ['Holiday', 'Birthday', 'Corporate'],
     },
