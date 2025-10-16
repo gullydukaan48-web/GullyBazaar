@@ -66,13 +66,13 @@ export default function HomePage() {
                       src={category.imageUrl} 
                       alt={category.name} 
                       fill
-                      className="object-cover"
+                      className="object-contain p-2"
                       data-ai-hint={category.hint}
                     />
                 </div>
-                <div className='p-4 flex flex-col flex-grow'>
-                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2 min-h-[2.5rem]">{category.name}</h3>
-                  <p className='text-xs text-muted-foreground'>{category.subcategories.join(', ')}</p>
+                <div className='p-4 pt-0 flex flex-col flex-grow'>
+                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary mb-2 min-h-fit">{category.name}</h3>
+                  <p className='text-xs text-muted-foreground select-none'>{category.subcategories.join(', ')}</p>
                 </div>
               </Link>
             ))}
