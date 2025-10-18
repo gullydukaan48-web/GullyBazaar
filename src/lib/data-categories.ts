@@ -161,11 +161,12 @@ export const categories = [
     {
       "name": "E-Gift Cards",
       "slug": "e-gift-cards",
-      "imageUrl": "https://i.postimg.cc/NMyB0T8m/e-gift-cards.jpg",
+      "imageUrl": "https://i.postimg.cc/2yjZb6bt/E-gift-cards.jpg",
       "hint": "gift voucher",
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
