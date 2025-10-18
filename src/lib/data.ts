@@ -1,4 +1,4 @@
-import { type Order, type Product, type SalesData, type Promotion, type Review, type Payout } from '@/lib/types';
+import { type Order, type SalesData, type Promotion, type Review, type Payout } from '@/lib/types';
 
 export const salesData: SalesData[] = [
   { month: 'Jan', totalSales: Math.floor(Math.random() * 5000) + 1000 },

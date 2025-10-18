@@ -1,3 +1,4 @@
+'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ReviewList from "@/components/dashboard/review-list";

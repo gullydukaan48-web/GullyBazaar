@@ -1,3 +1,5 @@
+'use client';
+
 "use client"
 
 import { generateCustomerResponse } from "@/ai/flows/generate-customer-response";

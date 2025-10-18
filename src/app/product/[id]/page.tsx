@@ -1,8 +1,6 @@
-
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -16,7 +14,7 @@ import type { Product, Variant } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/hooks/use-toast';
-import { useDoc, useFirebase } from '@/firebase';
+import { useDoc, useFirebase, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
@@ -38,7 +36,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const [selectedVariant, setSelectedVariant] = useState<Variant | undefined>(undefined);
   const [quantity, setQuantity] = useState(1);
   
-  React.useEffect(() => {
+  useEffect(() => {
     if (product && product.variants.length > 0 && !selectedVariant) {
         setSelectedVariant(product.variants[0]);
     }
