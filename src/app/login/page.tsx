@@ -20,7 +20,7 @@ import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, Phone } from 'lucide-react';
 import type { RecaptchaVerifier, ConfirmationResult } from 'firebase/auth';
-import { getAuth } from 'firebase/auth';
+import { getAuth, RecaptchaVerifier as FirebaseRecaptchaVerifier } from 'firebase/auth';
 
 type Role = 'customer' | 'dukaan' | 'delivery' | 'admin' | null;
 type AuthMode = 'email' | 'phone' | null;
@@ -212,29 +212,54 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
   const [otp, setOtp] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  
+  const [recaptcha, setRecaptcha] = useState<RecaptchaVerifier | null>(null);
+
   const { signInWithPhone, verifyOtp, auth } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
+
+  useEffect(() => {
+    if (auth && !recaptcha) {
+      const verifier = new FirebaseRecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          console.log('reCAPTCHA verified');
+        },
+        'expired-callback': () => {
+          console.log('reCAPTCHA expired, please try again.');
+          toast({ title: 'reCAPTCHA Expired', description: 'Please try sending the OTP again.', variant: 'destructive' });
+        }
+      });
+      setRecaptcha(verifier);
+    }
+
+    // Cleanup function
+    return () => {
+      recaptcha?.clear();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth]);
   
   const handleSendOtp = async () => {
+    if (!recaptcha) {
+      toast({ title: 'reCAPTCHA not ready.', description: 'Please wait a moment and try again.', variant: 'destructive' });
+      return;
+    }
     setIsLoading(true);
     try {
-      if (!window.recaptchaVerifier) {
-          throw new Error("Recaptcha verifier not initialized.");
-      }
-      const result = await signInWithPhone(`+91${phone}`, window.recaptchaVerifier);
+      const result = await signInWithPhone(`+91${phone}`, recaptcha);
       setConfirmationResult(result);
       toast({ title: 'OTP Sent', description: 'Please check your phone for the verification code.' });
     } catch (error: any) {
       toast({ title: 'Failed to send OTP', description: error.message, variant: 'destructive' });
       console.error(error);
-      // Reset recaptcha for another attempt
-      if (window.grecaptcha && window.recaptchaVerifier) {
-          window.grecaptcha.reset(window.recaptchaVerifier.widgetId);
-      }
+      recaptcha.render().then((widgetId) => {
+        if (typeof widgetId === 'number') {
+            grecaptcha.reset(widgetId);
+        }
+      });
     } finally {
       setIsLoading(false);
     }
@@ -288,7 +313,7 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
                   <Input id="phone" type="tel" placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value)} required disabled={isLoading} className="rounded-l-none" />
                 </div>
               </div>
-              <Button onClick={handleSendOtp} disabled={isLoading || phone.length !== 10}>
+              <Button onClick={handleSendOtp} disabled={isLoading || phone.length !== 10 || !recaptcha}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Send OTP'}
               </Button>
             </>
@@ -337,27 +362,11 @@ export default function LoginPage() {
   const initialRole = searchParams.get('role') as Role;
   const [selectedRole, setSelectedRole] = useState<Role>(initialRole);
   const [authMode, setAuthMode] = useState<AuthMode>(null);
-  const { auth } = useAuth();
   
   useEffect(() => {
-    if (auth && !window.recaptchaVerifier) {
-      const { RecaptchaVerifier } = require("firebase/auth");
-      // Ensure the container exists before initializing
-      if (document.getElementById('recaptcha-container')) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-            'size': 'invisible',
-            'callback': (response: any) => {
-                console.log('reCAPTCHA verified');
-            },
-            'expired-callback': () => {
-                console.log('reCAPTCHA expired, please try again.');
-            }
-        });
-        // Render the verifier
-        window.recaptchaVerifier.render().catch((error: any) => console.error("ReCAPTCHA render error:", error));
-      }
-    }
-  }, [auth]);
+    // This effect runs on the client after hydration
+    // It's a good place for things that need the `window` object
+  }, []);
 
   const handleSelectRole = (role: Exclude<Role, null>) => {
       setSelectedRole(role);
