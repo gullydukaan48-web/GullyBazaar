@@ -66,7 +66,7 @@ export default function HomePage() {
                       src={category.imageUrl} 
                       alt={category.name} 
                       fill
-                      className="object-contain p-2"
+                      className="object-cover p-2"
                       data-ai-hint={category.hint}
                     />
                 </div>
