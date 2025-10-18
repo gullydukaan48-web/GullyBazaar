@@ -10,7 +10,7 @@ export default function NotFound() {
     <div className="container py-12 text-center">
         <Frown className="mx-auto h-24 w-24 text-muted-foreground" />
         <h1 className="mt-4 text-3xl font-bold tracking-tight">404 - Page Not Found</h1>
-        <p className="mt-2 text-lg text-muted-foreground">Sorry, we couldn&apos;t find the page you&apos;re looking for.</p>
+        <p className="mt-2 text-lg text-muted-foreground">Sorry, we couldn't find the page you're looking for.</p>
         <div className="mt-6 flex justify-center gap-4">
             <Button asChild>
                 <Link href="/">Go Back Home</Link>
@@ -23,12 +23,10 @@ export default function NotFound() {
         <div className="mt-12">
             <h2 className="text-xl font-semibold">Or try searching for a product:</h2>
             {/* 
-              Wrap the component that uses `useSearchParams` in a Suspense boundary.
-              This allows the static parts of the 404 page to be rendered while the client part loads.
+              This now works because SearchPage itself contains the Suspense boundary 
+              needed for its client component that uses useSearchParams.
             */}
-            <Suspense fallback={<div className="py-8">Loading search...</div>}>
-                <SearchPage />
-            </Suspense>
+            <SearchPage />
         </div>
     </div>
   );
