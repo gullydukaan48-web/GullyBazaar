@@ -93,7 +93,7 @@ export const categories = [
     { 
       "name": "Gifting & Occasions", 
       "slug": "gifting-occasions",
-      "imageUrl": "https://i.postimg.cc/52d3g6j0/gifting-occasions.jpg",
+      "imageUrl": "https://i.postimg.cc/wT9Dr92t/Gifting-and-Occasions.jpg",
       "hint": "gift boxes",
       "subcategories": [
           "Flowers & Bouquets",
@@ -166,4 +166,5 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
