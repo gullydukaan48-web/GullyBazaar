@@ -52,7 +52,7 @@ export default function CustomerRegisterPage() {
     setIsLoading(true);
     
     try {
-        const newUserDetails: Omit<User, 'id'> = {
+        const newUserDetails: Omit<User, 'id' | 'addresses' | 'cart'> = {
             name,
             email,
             phone,
