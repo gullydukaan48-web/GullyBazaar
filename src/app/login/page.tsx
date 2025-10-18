@@ -212,54 +212,47 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
   const [otp, setOtp] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [recaptcha, setRecaptcha] = useState<RecaptchaVerifier | null>(null);
-
+  
   const { signInWithPhone, verifyOtp, auth } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
-
+  
   useEffect(() => {
-    if (auth && !recaptcha) {
-      const verifier = new FirebaseRecaptchaVerifier(auth, 'recaptcha-container', {
+    if (!window.recaptchaVerifier && auth) {
+      window.recaptchaVerifier = new FirebaseRecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible',
         'callback': (response: any) => {
-          console.log('reCAPTCHA verified');
-        },
-        'expired-callback': () => {
-          console.log('reCAPTCHA expired, please try again.');
-          toast({ title: 'reCAPTCHA Expired', description: 'Please try sending the OTP again.', variant: 'destructive' });
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
         }
       });
-      setRecaptcha(verifier);
     }
-
-    // Cleanup function
-    return () => {
-      recaptcha?.clear();
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Cleanup function is not strictly necessary here since it's on the window object,
+    // but good practice if the component could be unmounted and remounted frequently.
   }, [auth]);
-  
+
   const handleSendOtp = async () => {
-    if (!recaptcha) {
+    if (!window.recaptchaVerifier) {
       toast({ title: 'reCAPTCHA not ready.', description: 'Please wait a moment and try again.', variant: 'destructive' });
       return;
     }
     setIsLoading(true);
     try {
-      const result = await signInWithPhone(`+91${phone}`, recaptcha);
+      const result = await signInWithPhone(`+91${phone}`, window.recaptchaVerifier);
       setConfirmationResult(result);
       toast({ title: 'OTP Sent', description: 'Please check your phone for the verification code.' });
     } catch (error: any) {
       toast({ title: 'Failed to send OTP', description: error.message, variant: 'destructive' });
       console.error(error);
-      recaptcha.render().then((widgetId) => {
-        if (typeof widgetId === 'number') {
-            grecaptcha.reset(widgetId);
-        }
-      });
+      // Reset reCAPTCHA
+      if (window.grecaptcha && window.recaptchaVerifier) {
+         window.recaptchaVerifier.render().then((widgetId) => {
+            if (typeof widgetId === 'number') {
+                window.grecaptcha.reset(widgetId);
+            }
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -313,7 +306,7 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
                   <Input id="phone" type="tel" placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value)} required disabled={isLoading} className="rounded-l-none" />
                 </div>
               </div>
-              <Button onClick={handleSendOtp} disabled={isLoading || phone.length !== 10 || !recaptcha}>
+              <Button onClick={handleSendOtp} disabled={isLoading || phone.length !== 10}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Send OTP'}
               </Button>
             </>
@@ -334,6 +327,7 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
     </div>
   );
 }
+
 
 function AuthMethodSelector({ userType, onSelectAuthMethod, onBack }: { userType: UserType, onSelectAuthMethod: (method: AuthMode) => void, onBack: () => void }) {
     return (
@@ -363,11 +357,6 @@ export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<Role>(initialRole);
   const [authMode, setAuthMode] = useState<AuthMode>(null);
   
-  useEffect(() => {
-    // This effect runs on the client after hydration
-    // It's a good place for things that need the `window` object
-  }, []);
-
   const handleSelectRole = (role: Exclude<Role, null>) => {
       setSelectedRole(role);
   };
@@ -408,3 +397,5 @@ export default function LoginPage() {
     </div>
   )
 }
+
+    
