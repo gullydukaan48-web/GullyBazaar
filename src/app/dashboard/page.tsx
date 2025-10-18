@@ -14,13 +14,15 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { firestore } = useFirebase();
 
+  // FIX: Ensure query only runs if user and user.id exist.
   const ordersQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!user || !user.id || !firestore) return null;
     return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
   }, [user, firestore]);
   
+  // FIX: Ensure query only runs if user and user.id exist.
   const promotionsQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!user || !user.id || !firestore) return null;
     // Assuming promotions are stored under the user's/dukaan's subcollection
     return query(collection(firestore, 'users', user.id, 'promotions'));
   }, [user, firestore]);
