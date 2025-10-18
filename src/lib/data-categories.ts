@@ -117,7 +117,7 @@ export const categories = [
     { 
       "name": "Pet Supplies", 
       "slug": "pet-supplies",
-      "imageUrl": "https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?q=80&w=1080&auto=format&fit=crop", 
+      "imageUrl": "https://i.postimg.cc/5tnYcJRx/Pet-Supplies.jpg", 
       "hint": "pet supplies",
       "subcategories": [
           "Pet Food",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
