@@ -153,10 +153,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             pincode: '', // Should be prompted post-signup
             type: role,
         };
-        // This function now handles its own errors and is non-blocking
+        // This function now handles its own errors. Await it to ensure profile is created before proceeding.
         await createUserProfile(fbUser, newUserDetails); 
         
-        // We can't immediately get the doc, so we'll construct the user object optimistically
+        // After awaiting, we can now fetch the created document to be sure.
+        const newUserDoc = await getDoc(userDocRef);
+        if (newUserDoc.exists()) {
+          return { id: newUserDoc.id, ...newUserDoc.data() } as User;
+        }
+
+        // As a fallback, though unlikely if await succeeds.
         const optimisticUser: User = {
             id: fbUser.uid,
             ...newUserDetails,
