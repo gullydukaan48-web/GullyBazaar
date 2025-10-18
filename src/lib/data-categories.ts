@@ -31,7 +31,7 @@ export const categories = [
     { 
       "name": "Fashion & Lifestyle", 
       "slug": "fashion-lifestyle",
-      "imageUrl": "https://i.postimg.cc/CMBC20Sc/20251016-1909-Clothing-Store-Display-remix-01k7pksgeefzzac0ptz3zvh9vc.png", 
+      "imageUrl": "https://i.postimg.cc/RhkyMN0H/Fashion-Lifestyle.jpg", 
       "hint": "fashion clothing",
       "subcategories": [
           "Men’s Wear (Shirts, T-Shirts, Trousers, Ethnic)",
@@ -166,5 +166,6 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
