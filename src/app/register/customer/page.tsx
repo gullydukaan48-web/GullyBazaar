@@ -52,12 +52,14 @@ export default function CustomerRegisterPage() {
     setIsLoading(true);
     
     try {
-        const newUserDetails: Omit<User, 'id' | 'addresses' | 'cart'> = {
+        const newUserDetails: Omit<User, 'id'> = {
             name,
             email,
             phone,
             pincode,
             type: 'customer',
+            addresses: [],
+            cart: [],
         };
 
         const user = await register(newUserDetails, password);
