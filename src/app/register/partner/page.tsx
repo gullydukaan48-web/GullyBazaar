@@ -49,6 +49,8 @@ export default function DukaanRegisterPage() {
             pincode,
             type: 'dukaan',
             storeName,
+            addresses: [],
+            cart: [],
         };
 
         const user = await register(newUserDetails, password);
