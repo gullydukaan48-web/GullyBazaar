@@ -12,11 +12,7 @@ import { Loader2 } from 'lucide-react';
 import { useLocation } from '@/context/location-context';
 
 
-interface CategoryPageProps {
-  params: { slug: string };
-}
-
-function CategoryPageContent({ params }: CategoryPageProps) {
+function CategoryPageContent({ params }: { params: { slug: string } }) {
   const { firestore } = useFirebase();
   const searchParams = useSearchParams();
   const subcategory = searchParams.get('subcategory');
