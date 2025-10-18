@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -19,7 +19,7 @@ import { GullyBazaarLogo } from '@/components/ui/gullybazaar-logo';
 import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, Phone } from 'lucide-react';
-import type { RecaptchaVerifier } from 'firebase/auth';
+import type { RecaptchaVerifier, ConfirmationResult } from 'firebase/auth';
 
 type Role = 'customer' | 'dukaan' | 'delivery' | 'admin' | null;
 type AuthMode = 'email' | 'phone' | null;
@@ -209,25 +209,39 @@ function EmailLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
 function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () => void }) {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [recaptcha, setRecaptcha] = useState<RecaptchaVerifier | null>(null);
   
-  const { signInWithPhone, verifyOtp } = useAuth();
+  const { signInWithPhone, verifyOtp, setupRecaptcha, auth } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
+
+  useEffect(() => {
+    if (auth) {
+        window.recaptchaVerifier = setupRecaptcha();
+    }
+  }, [auth, setupRecaptcha]);
   
   const handleSendOtp = async () => {
     setIsLoading(true);
     try {
-      const result = await signInWithPhone(`+91${phone}`);
+      if (!window.recaptchaVerifier) {
+          throw new Error("Recaptcha verifier not initialized.");
+      }
+      const result = await signInWithPhone(`+91${phone}`, window.recaptchaVerifier);
       setConfirmationResult(result);
       toast({ title: 'OTP Sent', description: 'Please check your phone for the verification code.' });
     } catch (error: any) {
       toast({ title: 'Failed to send OTP', description: error.message, variant: 'destructive' });
       console.error(error);
+      // Reset recaptcha for another attempt
+      if (window.recaptchaVerifier) {
+          window.recaptchaVerifier.render().then((widgetId: any) => {
+              window.grecaptcha.reset(widgetId);
+          });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -266,7 +280,6 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
   return (
     <div>
        <button onClick={onBack} className='text-sm text-muted-foreground hover:text-primary mb-4'>&larr; Back to role selection</button>
-      <div id="recaptcha-container"></div>
       <CardHeader className='p-0'>
         <CardTitle className="text-2xl capitalize">{userType === 'dukaan' ? 'Dukaan Partner' : userType} Login with Phone</CardTitle>
         <CardDescription className='pt-1'>Enter your phone number to receive an OTP.</CardDescription>

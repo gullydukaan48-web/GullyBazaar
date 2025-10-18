@@ -23,9 +23,18 @@ export type UserType = 'customer' | 'dukaan' | 'delivery' | 'admin';
 // Re-export User type to be used in other components
 export type { User };
 
+// Extend window type for recaptchaVerifier
+declare global {
+  interface Window {
+    recaptchaVerifier?: RecaptchaVerifier;
+    grecaptcha?: any;
+  }
+}
+
 interface AuthContextType {
   user: User | null;
   firebaseUser: FirebaseUser | null;
+  auth: Auth | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<User>;
   register: (details: Omit<User, 'id' | 'addresses' | 'cart'>, password: string) => Promise<FirebaseUser | undefined>;
@@ -36,7 +45,7 @@ interface AuthContextType {
   addOrder: (order: Omit<Order, 'id'>) => Promise<void>;
   updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
   updateUser: (details: Partial<User>) => Promise<void>;
-  signInWithPhone: (phoneNumber: string) => Promise<ConfirmationResult>;
+  signInWithPhone: (phoneNumber: string, appVerifier: RecaptchaVerifier) => Promise<ConfirmationResult>;
   verifyOtp: (confirmationResult: ConfirmationResult, otp: string, role: UserType) => Promise<User>;
   setupRecaptcha: () => RecaptchaVerifier;
 }
@@ -263,26 +272,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   const setupRecaptcha = (): RecaptchaVerifier => {
     if (!auth) throw new Error("Firebase not initialized");
-    // Ensure the container is clean
     const container = document.getElementById('recaptcha-container');
-    if (container) {
-        container.innerHTML = '';
+    if (!container) throw new Error("Recaptcha container not found");
+    
+    // Use an existing verifier if it's on the window object, otherwise create one.
+    if (window.recaptchaVerifier) {
+      // If a verifier exists, we may need to clear the previous attempt if it failed.
+      // However, creating a new one each time is safer if the container is managed properly.
+       window.recaptchaVerifier.clear();
     }
-    return new RecaptchaVerifier(auth, 'recaptcha-container', {
+    
+    const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
       'size': 'invisible',
       'callback': (response: any) => {
         console.log('reCAPTCHA verified');
       },
       'expired-callback': () => {
-        console.log('reCAPTCHA expired');
+        console.log('reCAPTCHA expired, please try again.');
       }
     });
+    return verifier;
   };
 
-  const signInWithPhone = async (phoneNumber: string): Promise<ConfirmationResult> => {
+  const signInWithPhone = async (phoneNumber: string, appVerifier: RecaptchaVerifier): Promise<ConfirmationResult> => {
     if (!auth) throw new Error("Firebase not initialized");
-    const recaptchaVerifier = setupRecaptcha();
-    return signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier);
+    return signInWithPhoneNumber(auth, phoneNumber, appVerifier);
   };
   
   const verifyOtp = async (confirmationResult: ConfirmationResult, otp: string, role: UserType): Promise<User> => {
@@ -403,7 +417,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, firebaseUser: fbUser, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser, signInWithPhone, verifyOtp, setupRecaptcha }}>
+    <AuthContext.Provider value={{ user, firebaseUser: fbUser, auth, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser, signInWithPhone, verifyOtp, setupRecaptcha }}>
       {children}
     </AuthContext.Provider>
   );
@@ -416,5 +430,3 @@ export function useAuth() {
   }
   return context;
 }
-
-    
