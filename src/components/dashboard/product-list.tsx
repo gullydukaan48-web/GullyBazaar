@@ -466,8 +466,8 @@ function ProductCard({ product, promotions, onEdit, onDelete, onMarkOutOfStock }
             opts={{
               loop: imageCount > 1,
             }}
-            onMouseEnter={plugin.current.stop}
-            onMouseLeave={plugin.current.play}
+            onMouseEnter={() => plugin.current.stop()}
+            onMouseLeave={() => plugin.current.play()}
           >
             <CarouselContent>
               {product.images.map((imageUrl, index) => {
