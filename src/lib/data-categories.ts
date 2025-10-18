@@ -57,7 +57,7 @@ export const categories = [
     { 
       "name": "Food & Beverages", 
       "slug": "food-beverages",
-      "imageUrl": "https://i.postimg.cc/CMm9tQNm/food-and-restaurant.jpg", 
+      "imageUrl": "https://i.postimg.cc/NjNryT1c/food-and-Beverages.jpg", 
       "hint": "food dishes",
       "subcategories": [
           "Local Restaurants / Tiffin Centers",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
