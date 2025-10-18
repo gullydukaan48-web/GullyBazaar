@@ -72,7 +72,6 @@ export const categories = [
       "imageUrl": "https://i.postimg.cc/90jvGDG0/Health-Wellness.jpg", 
       "hint": "healthcare",
       "subcategories": [
-          "Medicines & OTC",
           "Health Drinks & Supplements",
           "Fitness Equipment",
           "First Aid & Essentials",
@@ -166,5 +165,6 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
