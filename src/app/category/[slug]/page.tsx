@@ -3,7 +3,6 @@
 'use client';
 
 import { notFound, useSearchParams } from 'next/navigation';
-import { products as mockProducts } from '@/lib/data';
 import { categories as categoriesData } from '@/lib/data-categories';
 import CategoryClientPage from './category-client-page';
 import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
@@ -13,7 +12,11 @@ import { Loader2 } from 'lucide-react';
 import { useLocation } from '@/context/location-context';
 
 
-function CategoryPageContent({ params }: { params: { slug: string } }) {
+interface CategoryPageProps {
+  params: { slug: string };
+}
+
+function CategoryPageContent({ params }: CategoryPageProps) {
   const { firestore } = useFirebase();
   const searchParams = useSearchParams();
   const subcategory = searchParams.get('subcategory');
@@ -65,8 +68,6 @@ function CategoryPageContent({ params }: { params: { slug: string } }) {
 }
 
 
-export default function CategoryPage({ params }: { params: { slug: string } }) {
+export default function CategoryPage({ params }: CategoryPageProps) {
     return <CategoryPageContent params={params} />;
 }
-
-    
