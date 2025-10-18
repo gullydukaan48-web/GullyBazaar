@@ -218,21 +218,6 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
-
-  useEffect(() => {
-    if (auth && !window.recaptchaVerifier) {
-        const { RecaptchaVerifier } = require("firebase/auth");
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-            'size': 'invisible',
-            'callback': (response: any) => {
-                console.log('reCAPTCHA verified');
-            },
-            'expired-callback': () => {
-                console.log('reCAPTCHA expired, please try again.');
-            }
-        });
-    }
-  }, [auth]);
   
   const handleSendOtp = async () => {
     setIsLoading(true);
@@ -352,7 +337,28 @@ export default function LoginPage() {
   const initialRole = searchParams.get('role') as Role;
   const [selectedRole, setSelectedRole] = useState<Role>(initialRole);
   const [authMode, setAuthMode] = useState<AuthMode>(null);
+  const { auth } = useAuth();
   
+  useEffect(() => {
+    if (auth && !window.recaptchaVerifier) {
+      const { RecaptchaVerifier } = require("firebase/auth");
+      // Ensure the container exists before initializing
+      if (document.getElementById('recaptcha-container')) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+            'size': 'invisible',
+            'callback': (response: any) => {
+                console.log('reCAPTCHA verified');
+            },
+            'expired-callback': () => {
+                console.log('reCAPTCHA expired, please try again.');
+            }
+        });
+        // Render the verifier
+        window.recaptchaVerifier.render().catch((error: any) => console.error("ReCAPTCHA render error:", error));
+      }
+    }
+  }, [auth]);
+
   const handleSelectRole = (role: Exclude<Role, null>) => {
       setSelectedRole(role);
   };
