@@ -10,7 +10,7 @@ interface PageProps {
 }
 
 // 1. Mark the component as 'async'
-export default async function Page({ params }: PagePageProps) {
+export default async function Page({ params }: PageProps) {
   // 2. Access the slug/id directly
   const { id } = params;
 
