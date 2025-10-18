@@ -1,6 +1,6 @@
 "use client"
 
-import { generateCustomerResponse } from "@/ai/flows/generate-customer-response";
+import { generateCustomerResponse } from "genkit/flows/generate-customer-response";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
