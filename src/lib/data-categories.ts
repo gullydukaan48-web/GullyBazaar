@@ -45,7 +45,7 @@ export const categories = [
     { 
       "name": "Beauty & Personal Care", 
       "slug": "beauty-personal-care",
-      "imageUrl": "https://i.postimg.cc/J4CTc0Z6/photo-1556020685-ae41abfc9365.webp", 
+      "imageUrl": "https://i.postimg.cc/tRLLdx4Q/Beauty-and-Personal-Care.jpg", 
       "hint": "beauty products",
       "subcategories": [
           "Skincare & Haircare",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
