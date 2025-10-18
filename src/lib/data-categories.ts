@@ -154,7 +154,7 @@ export const categories = [
     {
       "name": "Toys & Games",
       "slug": "toys-games",
-      "imageUrl": "https://i.postimg.cc/QdG9pBTh/toys-games.jpg",
+      "imageUrl": "https://i.postimg.cc/HnFQ7mwL/Toys-and-Games.jpg",
       "hint": "kids toys",
       "subcategories": ["Action Figures", "Board Games", "Puzzles"],
     },
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
