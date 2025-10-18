@@ -67,6 +67,14 @@ export type Product = {
   reviewCount?: number; // Add review count
 };
 
+export type Category = {
+    name: string;
+    slug: string;
+    imageUrl: string;
+    hint: string;
+    subcategories: string[];
+};
+
 export type SalesData = {
   month: string;
   totalSales: number;

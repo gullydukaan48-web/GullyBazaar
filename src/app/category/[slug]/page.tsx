@@ -1,68 +1,17 @@
-
-'use client';
-
-import { notFound, useSearchParams } from 'next/navigation';
+// src/app/category/[slug]/page.tsx
+import { notFound } from 'next/navigation';
 import { categories as categoriesData } from '@/lib/data-categories';
-import CategoryClientPage from './category-client-page';
-import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit } from 'firebase/firestore';
-import type { Product } from '@/lib/types';
-import { Loader2 } from 'lucide-react';
-import { useLocation } from '@/context/location-context';
+import CategoryPageClient from './category-client';
+import type { Category } from '@/lib/types';
 
 
-function CategoryPageContent({ params }: { params: { slug: string } }) {
-  const { firestore } = useFirebase();
-  const searchParams = useSearchParams();
-  const subcategory = searchParams.get('subcategory');
-  const { pincode } = useLocation();
-
-  const category = categoriesData.find(c => c.slug === params.slug);
+export default async function CategoryPage({ params }: { params: { slug: string } }) {
+  const category = categoriesData.find((c: Category) => c.slug === params.slug);
 
   if (!category) {
     notFound();
   }
   
-  const productsQuery = useMemoFirebase(() => {
-    if (!firestore || !pincode) return null;
-    
-    const queryConstraints = [
-        where('pincode', '==', pincode),
-        where('category', '==', category.name)
-    ];
-
-    // This is not efficient for Firestore, but it's a simple way to demonstrate subcategory filtering.
-    // A real app would use a more sophisticated data model or a search service like Algolia.
-    // if (subcategory) {
-    //     queryConstraints.push(where('subcategory', '==', subcategory));
-    // }
-
-    return query(collection(firestore, "products"), ...queryConstraints, limit(20));
-
-  }, [firestore, category.name, pincode, subcategory]);
-
-  const { data: products, isLoading } = useCollection<Product>(productsQuery);
-
-  if (isLoading || !pincode) {
-    return (
-      <div className="container py-12 text-center">
-          <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-          <h2 className="mt-4 text-xl font-semibold">
-            {pincode ? `Loading Products for ${category.name}...` : 'Please select a location to view products.'}
-            </h2>
-      </div>
-    )
-  }
-
-  // NOTE: This is mock filtering. In a real app, you'd fetch products based on category/subcategory.
-  const displayedProducts = products || [];
-
-  return (
-    <CategoryClientPage category={category} products={displayedProducts} />
-  );
-}
-
-
-export default async function CategoryPage({ params }: { params: { slug: string } }) {
-    return <CategoryPageContent params={params} />;
+  // Pass the necessary props to the Client Component
+  return <CategoryPageClient params={params} category={category} />;
 }
