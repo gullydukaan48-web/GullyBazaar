@@ -34,9 +34,9 @@ export default function OrderList() {
   const { toast } = useToast();
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user || !user.id) return null;
     return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
-  }, [firestore, user]);
+  }, [firestore, user?.id]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
 
