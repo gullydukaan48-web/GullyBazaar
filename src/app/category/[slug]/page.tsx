@@ -1,3 +1,4 @@
+
 // src/app/category/[slug]/page.tsx
 import { notFound } from 'next/navigation';
 import { categories as categoriesData } from '@/lib/data-categories';
