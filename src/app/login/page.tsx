@@ -20,6 +20,7 @@ import { useAuth, UserType } from '@/context/auth-context';
 import Link from 'next/link';
 import { Eye, EyeOff, Loader2, User as UserIcon, Building, Bike, Phone } from 'lucide-react';
 import type { RecaptchaVerifier, ConfirmationResult } from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
 
 type Role = 'customer' | 'dukaan' | 'delivery' | 'admin' | null;
 type AuthMode = 'email' | 'phone' | null;
@@ -219,7 +220,8 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
   const redirectUrl = searchParams.get('redirect');
 
   useEffect(() => {
-    if (auth) {
+    if (auth && !window.recaptchaVerifier) {
+        const { RecaptchaVerifier } = require("firebase/auth");
         window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
             'size': 'invisible',
             'callback': (response: any) => {
