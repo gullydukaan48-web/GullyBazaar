@@ -140,7 +140,7 @@ export const categories = [
     {
       "name": "Stationery Needs",
       "slug": "stationery-needs",
-      "imageUrl": "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?q=80&w=1080&auto=format&fit=crop",
+      "imageUrl": "https://i.postimg.cc/h4ZQjKs5/Stationary-Needs.jpg",
       "hint": "stationery",
       "subcategories": ["Pens & Pencils", "Notebooks", "Art Supplies"],
     },
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
