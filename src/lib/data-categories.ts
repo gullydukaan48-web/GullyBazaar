@@ -81,7 +81,7 @@ export const categories = [
     { 
       "name": "Kids & Baby Care", 
       "slug": "kids-baby-care",
-      "imageUrl": "https://i.postimg.cc/Fz5gD7N1/kids-baby-care.jpg",
+      "imageUrl": "https://i.postimg.cc/fbNdY56L/Kids-n-Baby-Care.jpg",
       "hint": "baby products",
       "subcategories": [
           "Baby Food & Formula",
@@ -166,20 +166,4 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
