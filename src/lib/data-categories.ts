@@ -105,7 +105,7 @@ export const categories = [
     { 
       "name": "Home & Living", 
       "slug": "home-living",
-      "imageUrl": "https://i.postimg.cc/J4CTc0Z6/photo-1556020685-ae41abfc9365.webp", 
+      "imageUrl": "https://i.postimg.cc/qq4QQygN/Home-Living.jpg", 
       "hint": "home decor",
       "subcategories": [
           "Furnishings (Bedsheets, Towels, Curtains)",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
