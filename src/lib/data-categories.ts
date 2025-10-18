@@ -69,7 +69,7 @@ export const categories = [
     { 
       "name": "Health & Wellness", 
       "slug": "health-wellness",
-      "imageUrl": "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?q=80&w=1080&auto=format&fit=crop", 
+      "imageUrl": "https://i.postimg.cc/90jvGDG0/Health-Wellness.jpg", 
       "hint": "healthcare",
       "subcategories": [
           "Medicines & OTC",
@@ -166,4 +166,5 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
