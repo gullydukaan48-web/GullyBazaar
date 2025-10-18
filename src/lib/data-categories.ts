@@ -72,9 +72,9 @@ export const categories = [
       "imageUrl": "https://i.postimg.cc/90jvGDG0/Health-Wellness.jpg", 
       "hint": "healthcare",
       "subcategories": [
-          "Health Drinks & Supplements",
-          "Fitness Equipment",
-          "First Aid & Essentials",
+        "Health Drinks & Supplements",
+        "Fitness Equipment",
+        "First Aid & Essentials",
       ]
     },
     { 
@@ -153,9 +153,9 @@ export const categories = [
     {
       "name": "Toys & Games",
       "slug": "toys-games",
-      "imageUrl": "https://i.postimg.cc/HnFQ7mwL/Toys-and-Games.jpg",
+      "imageUrl": "https://i.postimg.cc/3xHdd14x/Toys-Games.jpg",
       "hint": "kids toys",
-      "subcategories": ["Action Figures", "Board Games", "Puzzles"],
+      "subcategories": ["Toys", "Board Games", "Toy Cars", "Puzzles", "Kids Tents"],
     },
     {
       "name": "E-Gift Cards",
@@ -165,6 +165,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
