@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { notFound, useSearchParams } from 'next/navigation';
@@ -64,6 +63,6 @@ function CategoryPageContent({ params }: { params: { slug: string } }) {
 }
 
 
-export default function CategoryPage({ params }: { params: { slug: string } }) {
+export default async function CategoryPage({ params }: { params: { slug: string } }) {
     return <CategoryPageContent params={params} />;
 }
