@@ -17,7 +17,7 @@ export const categories = [
     { 
       "name": "Home & Essentials", 
       "slug": "home-essentials",
-      "imageUrl": "https://postimg.cc/478V5ytJ",
+      "imageUrl": "https://i.postimg.cc/vTyhG6Z6/20251016-1849-Household-Essentials-Display-simple-compose-01k7pjpe3cf81r2t5kgwjn32nk.png",
       "hint": "cleaning supplies",
       "subcategories": [
           "Cleaning & Household Supplies",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
