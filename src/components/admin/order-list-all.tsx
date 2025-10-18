@@ -16,14 +16,14 @@ import { Loader2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { useFirebase, useCollection } from "@/firebase"
+import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query } from "firebase/firestore"
 import { useMemo } from "react"
 
 export default function AllOrderList() {
   const { firestore } = useFirebase();
 
-  const ordersQuery = useMemo(() => {
+  const ordersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, "orders"));
   }, [firestore]);

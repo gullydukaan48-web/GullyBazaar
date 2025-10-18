@@ -1,16 +1,20 @@
+
 'use client';
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { useCollection, useFirebase } from "@/firebase";
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
 import type { Order, User } from "@/lib/types";
-import { collection } from "firebase/firestore";
+import { collection, query } from "firebase/firestore";
 import { Users, Building, Package, IndianRupee } from "lucide-react";
 
 export default function AdminDashboardPage() {
     const { firestore } = useFirebase();
 
-    const { data: users } = useCollection<User>(firestore ? collection(firestore, 'users') : null);
-    const { data: orders } = useCollection<Order>(firestore ? collection(firestore, 'orders') : null);
+    const usersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'users')) : null, [firestore]);
+    const ordersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'orders')) : null, [firestore]);
+
+    const { data: users } = useCollection<User>(usersQuery);
+    const { data: orders } = useCollection<Order>(ordersQuery);
 
     const totalCustomers = users?.filter(u => u.type === 'customer').length || 0;
     const totalDukaans = users?.filter(u => u.type === 'dukaan').length || 0;

@@ -1,3 +1,4 @@
+
 // src/app/category/[slug]/category-client.tsx
 'use client'; // <-- MUST be at the very top
 
