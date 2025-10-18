@@ -17,7 +17,7 @@ export const categories = [
     { 
       "name": "Home & Essentials", 
       "slug": "home-essentials",
-      "imageUrl": "https://i.postimg.cc/478V5ytJ/home-essentials.jpg",
+      "imageUrl": "https://postimg.cc/478V5ytJ",
       "hint": "cleaning supplies",
       "subcategories": [
           "Cleaning & Household Supplies",
@@ -57,7 +57,7 @@ export const categories = [
     { 
       "name": "Food & Beverages", 
       "slug": "food-beverages",
-      "imageUrl": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1080&auto=format&fit=crop", 
+      "imageUrl": "https://i.postimg.cc/CMm9tQNm/food-and-restaurant.jpg", 
       "hint": "food dishes",
       "subcategories": [
           "Local Restaurants / Tiffin Centers",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 

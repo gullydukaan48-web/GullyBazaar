@@ -25,6 +25,12 @@ const nextConfig = {
         hostname: 'i.postimg.cc',
         port: '',
         pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'postimg.cc',
+        port: '',
+        pathname: '**',
       }
     ],
   },
