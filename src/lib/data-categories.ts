@@ -128,7 +128,7 @@ export const categories = [
     {
       "name": "Electronics & Gadgets",
       "slug": "electronics-gadgets",
-      "imageUrl": "https://i.postimg.cc/SsJqtb9F/Electronics-amp-Gadgets.jpg",
+      "imageUrl": "https://i.postimg.cc/52Gvjbm3/Electronics-Gadgets.jpg",
       "hint": "tech gadgets",
       "subcategories": [
         "Mobiles & Accessories",
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
