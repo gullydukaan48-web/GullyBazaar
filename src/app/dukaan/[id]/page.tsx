@@ -1,33 +1,19 @@
-'use client';
+// src/app/dukaan/[id]/page.tsx
 
-import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import type { Settings } from '@/context/settings-context';
-import { Loader2 } from 'lucide-react';
-import DukaanProfile from '@/components/dashboard/dukaan-profile';
-import { useAuth } from '@/context/auth-context';
+import DukaanClientPage from './dukaan-client';
 
-export default function DukaanProfilePage({ params }: { params: { id: string } }) {
-  const { firestore } = useFirebase();
-  const { user } = useAuth();
+interface PageProps {
+  // params is an object containing the dynamic route segments
+  params: {
+    id: string; // matches the folder name [id]
+  };
+}
 
-  const docRef = useMemoFirebase(() => firestore ? doc(firestore, 'users', params.id) : null, [firestore, params.id]);
-  const { data: dukaanSettings, isLoading } = useDoc<Settings>(docRef);
+// 1. Mark the component as 'async'
+export default async function Page({ params }: PagePageProps) {
+  // 2. Access the slug/id directly
+  const { id } = params;
 
-  if (isLoading || !dukaanSettings) {
-    return (
-        <div className="container py-12 text-center">
-            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-lg text-muted-foreground">Loading Dukaan Profile...</p>
-        </div>
-    )
-  }
-
-  const isOwner = user?.id === params.id;
-
-  return (
-    <div className="p-4 md:p-8">
-      <DukaanProfile settings={dukaanSettings} isOwner={isOwner} />
-    </div>
-  );
+  // The client component will handle fetching and rendering
+  return <DukaanClientPage dukaanId={id} />;
 }
