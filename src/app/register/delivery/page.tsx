@@ -57,6 +57,8 @@ export default function DeliveryPartnerRegisterPage() {
             type: 'delivery',
             vehicleType: vehicleType,
             licensePlate,
+            addresses: [],
+            cart: [],
         };
 
         const user = await register(newUserDetails, password);
