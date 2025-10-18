@@ -147,7 +147,7 @@ export const categories = [
     {
       "name": "Books",
       "slug": "books",
-      "imageUrl": "https://images.unsplash.com/photo-1550399105-c4db5fb85c18?q=80&w=1080&auto=format&fit=crop",
+      "imageUrl": "https://i.postimg.cc/GmTbQCk8/Books.jpg",
       "hint": "bookshelf",
       "subcategories": ["Fiction", "Non-Fiction", "Childrens Books"],
     },
@@ -166,6 +166,7 @@ export const categories = [
       "subcategories": ["Holiday", "Birthday", "Corporate"],
     },
   ];
+
 
 
 
