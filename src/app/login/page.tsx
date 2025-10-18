@@ -212,7 +212,7 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   
-  const { signInWithPhone, verifyOtp, setupRecaptcha, auth } = useAuth();
+  const { signInWithPhone, verifyOtp, auth } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -220,9 +220,17 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
 
   useEffect(() => {
     if (auth) {
-        window.recaptchaVerifier = setupRecaptcha();
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+            'size': 'invisible',
+            'callback': (response: any) => {
+                console.log('reCAPTCHA verified');
+            },
+            'expired-callback': () => {
+                console.log('reCAPTCHA expired, please try again.');
+            }
+        });
     }
-  }, [auth, setupRecaptcha]);
+  }, [auth]);
   
   const handleSendOtp = async () => {
     setIsLoading(true);
@@ -237,10 +245,8 @@ function PhoneLoginForm({ userType, onBack }: { userType: UserType, onBack: () =
       toast({ title: 'Failed to send OTP', description: error.message, variant: 'destructive' });
       console.error(error);
       // Reset recaptcha for another attempt
-      if (window.recaptchaVerifier) {
-          window.recaptchaVerifier.render().then((widgetId: any) => {
-              window.grecaptcha.reset(widgetId);
-          });
+      if (window.grecaptcha && window.recaptchaVerifier) {
+          window.grecaptcha.reset(window.recaptchaVerifier.widgetId);
       }
     } finally {
       setIsLoading(false);

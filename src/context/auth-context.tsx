@@ -47,7 +47,6 @@ interface AuthContextType {
   updateUser: (details: Partial<User>) => Promise<void>;
   signInWithPhone: (phoneNumber: string, appVerifier: RecaptchaVerifier) => Promise<ConfirmationResult>;
   verifyOtp: (confirmationResult: ConfirmationResult, otp: string, role: UserType) => Promise<User>;
-  setupRecaptcha: () => RecaptchaVerifier;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -270,30 +269,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     throw new Error('User data not found in Firestore.');
   };
   
-  const setupRecaptcha = (): RecaptchaVerifier => {
-    if (!auth) throw new Error("Firebase not initialized");
-    const container = document.getElementById('recaptcha-container');
-    if (!container) throw new Error("Recaptcha container not found");
-    
-    // Use an existing verifier if it's on the window object, otherwise create one.
-    if (window.recaptchaVerifier) {
-      // If a verifier exists, we may need to clear the previous attempt if it failed.
-      // However, creating a new one each time is safer if the container is managed properly.
-       window.recaptchaVerifier.clear();
-    }
-    
-    const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-      'size': 'invisible',
-      'callback': (response: any) => {
-        console.log('reCAPTCHA verified');
-      },
-      'expired-callback': () => {
-        console.log('reCAPTCHA expired, please try again.');
-      }
-    });
-    return verifier;
-  };
-
   const signInWithPhone = async (phoneNumber: string, appVerifier: RecaptchaVerifier): Promise<ConfirmationResult> => {
     if (!auth) throw new Error("Firebase not initialized");
     return signInWithPhoneNumber(auth, phoneNumber, appVerifier);
@@ -417,7 +392,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <AuthContext.Provider value={{ user, firebaseUser: fbUser, auth, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser, signInWithPhone, verifyOtp, setupRecaptcha }}>
+    <AuthContext.Provider value={{ user, firebaseUser: fbUser, auth, isLoading, login, register, logout, addAddress, updateAddress, removeAddress, addOrder, updateOrderStatus, updateUser, signInWithPhone, verifyOtp }}>
       {children}
     </AuthContext.Provider>
   );
