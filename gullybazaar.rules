@@ -1,42 +1,66 @@
 rules_version = '2';
 
-function isAdmin() {
-  return request.auth.token.email == 'admin@gullybazaar.com';
-}
-
 service cloud.firestore {
   match /databases/{database}/documents {
+    
+    function isAdmin() {
+      return request.auth.token.email == 'admin@gullybazaar.com';
+    }
 
-    // Admins have full access to all data
+    // Admin Access: Admins can read and write all data.
     match /{document=**} {
       allow read, write: if isAdmin();
     }
-    
-    // Rule for creating orders
+
+    // Orders collection rules
     match /orders/{orderId} {
-      allow create: if request.auth.uid != null && request.auth.uid == request.resource.data.customerId;
+      // Allow customers to create their own orders.
+      allow create: if request.auth.uid == request.resource.data.customerId;
       
-      // Allow a dukaan owner to list and read their own orders
-      allow get, list: if request.auth.uid != null && request.auth.uid == resource.data.dukaanId;
+      // Allow customers to read their own orders.
+      allow get: if request.auth.uid == resource.data.customerId;
+      
+      // Allow Dukaan partners to read orders associated with their store.
+      // This rule enables querying by dukaanId.
+      allow list, get: if request.auth.uid == resource.data.dukaanId;
+    }
+
+    // Products can be read by anyone, but only written by the associated Dukaan partner.
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth.uid == request.resource.data.dukaanId;
     }
     
-    // Customers can see their own user data
+    // User documents can only be read or updated by the owner.
     match /users/{userId} {
-        allow get: if request.auth.uid == userId;
-        allow update: if request.auth.uid == userId;
+       allow read, update: if request.auth.uid == userId;
     }
 
-    // Public read access for products and serviceable pincodes
-    match /products/{productId} {
-        allow get, list: if true;
-    }
-     match /publicConfig/{docId} {
-        allow get: if true;
+    // Notifications can only be accessed by the owner.
+    match /users/{userId}/notifications/{notificationId} {
+      allow read, write: if request.auth.uid == userId;
     }
 
-    // Allow logged-in users to read from chats they are part of
+    // Reviews can be created by any authenticated user.
+    match /reviews/{reviewId} {
+        allow create: if request.auth != null;
+    }
+
+    // Chats are accessible only by the customer, dukaan, or delivery partner involved in the order.
     match /chats/{orderId}/messages/{messageId} {
-        allow read, create: if request.auth.uid != null && (request.auth.uid == resource.data.authorId || get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid || get(/databases/$(database)/documents/orders/$(orderId)).data.dukaanId == request.auth.uid || get(/databases/$(database)/documents/orders/$(orderId)).data.deliveryPartnerId == request.auth.uid);
+       allow read, write: if get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid || 
+                            get(/databases/$(database)/documents/orders/$(orderId)).data.dukaanId == request.auth.uid ||
+                            get(/databases/$(database)/documents/orders/$(orderId)).data.deliveryPartnerId == request.auth.uid;
+    }
+
+    // Payouts can only be read by the vendor they belong to.
+    match /payouts/{payoutId} {
+        allow read: if request.auth.uid == resource.data.vendorId;
+    }
+
+    // Public configuration like serviceable pincodes are readable by anyone.
+    match /publicConfig/{docId} {
+      allow get: if true;
     }
   }
 }
