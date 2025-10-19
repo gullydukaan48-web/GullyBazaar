@@ -82,6 +82,7 @@ export type SalesData = {
 
 export type Promotion = {
   id: string;
+  dukaanId: string; // Field to associate promotion with a dukaan
   title: string;
   description: string;
   discount: number;

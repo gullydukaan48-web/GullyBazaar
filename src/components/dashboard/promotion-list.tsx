@@ -18,9 +18,14 @@ import { Textarea } from "@/components/ui/textarea"
 import type { Promotion } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useAuth } from "@/context/auth-context"
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
+import { collection, query, where, doc, setDoc, deleteDoc } from "firebase/firestore"
+import { useToast } from "@/hooks/use-toast"
+import { Loader2 } from "lucide-react"
 
 
-function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion | null, onSave: (p: Promotion) => void, onCancel: () => void }) {
+function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion | null, onSave: (p: Omit<Promotion, 'dukaanId'>) => void, onCancel: () => void }) {
     const [title, setTitle] = React.useState(promotion?.title || "");
     const [description, setDescription] = React.useState(promotion?.description || "");
     const [discount, setDiscount] = React.useState(promotion?.discount || 0);
@@ -28,7 +33,7 @@ function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion 
     const [status, setStatus] = React.useState<Promotion['status']>(promotion?.status || 'inactive');
 
     const handleSubmit = () => {
-        const newPromotionData: Promotion = {
+        const newPromotionData: Omit<Promotion, 'dukaanId'> = {
             id: promotion?.id || `promo_${Date.now()}`,
             title,
             description,
@@ -95,7 +100,17 @@ function PromotionForm({ promotion, onSave, onCancel }: { promotion?: Promotion 
 
 
 export default function PromotionList() {
-    const [promotions, setPromotions] = React.useState<Promotion[]>([]);
+    const { user } = useAuth();
+    const { firestore } = useFirebase();
+    const { toast } = useToast();
+
+    const promotionsQuery = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return query(collection(firestore, "promotions"), where("dukaanId", "==", user.id));
+    }, [user, firestore]);
+
+    const { data: promotions, isLoading } = useCollection<Promotion>(promotionsQuery);
+
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
     const [editingPromotion, setEditingPromotion] = React.useState<Promotion | null>(null);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = React.useState(false);
@@ -111,13 +126,23 @@ export default function PromotionList() {
         setIsDialogOpen(true);
     };
 
-    const handleSave = (promotion: Promotion) => {
-        if (editingPromotion) {
-            setPromotions(promotions.map(p => p.id === promotion.id ? promotion : p));
-        } else {
-            setPromotions([promotion, ...promotions]);
+    const handleSave = async (promotionData: Omit<Promotion, 'dukaanId'>) => {
+        if (!firestore || !user) {
+            toast({ title: "Authentication error", variant: "destructive" });
+            return;
         }
-        handleCancel();
+
+        const promoWithDukaanId = { ...promotionData, dukaanId: user.id };
+        const promoRef = doc(firestore, 'promotions', promoWithDukaanId.id);
+
+        try {
+            await setDoc(promoRef, promoWithDukaanId, { merge: true });
+            toast({ title: editingPromotion ? "Promotion Updated" : "Promotion Added" });
+            handleCancel();
+        } catch (error) {
+            console.error("Error saving promotion: ", error);
+            toast({ title: "Error saving promotion", variant: "destructive" });
+        }
     };
 
     const handleCancel = () => {
@@ -130,16 +155,32 @@ export default function PromotionList() {
         setDeleteConfirmationOpen(true);
     };
 
-    const handleDelete = () => {
-        if (promotionToDelete) {
-            setPromotions(promotions.filter(p => p.id !== promotionToDelete.id));
+    const handleDelete = async () => {
+        if (promotionToDelete && firestore) {
+            const promoRef = doc(firestore, 'promotions', promotionToDelete.id);
+            try {
+                await deleteDoc(promoRef);
+                toast({ title: "Promotion Deleted" });
+            } catch (error) {
+                console.error("Error deleting promotion: ", error);
+                toast({ title: "Error deleting promotion", variant: "destructive" });
+            }
         }
         setDeleteConfirmationOpen(false);
         setPromotionToDelete(null);
     };
 
-    const handleStatusChange = (promoId: string, status: Promotion['status']) => {
-        setPromotions(promotions.map(p => p.id === promoId ? { ...p, status } : p));
+    const handleStatusChange = async (promoId: string, status: Promotion['status']) => {
+        if (firestore) {
+            const promoRef = doc(firestore, 'promotions', promoId);
+            try {
+                await setDoc(promoRef, { status }, { merge: true });
+                toast({ title: `Promotion ${status === 'active' ? 'activated' : 'deactivated'}.` });
+            } catch (error) {
+                console.error("Error updating promotion status: ", error);
+                toast({ title: "Error updating status", variant: "destructive" });
+            }
+        }
     };
     
     return (
@@ -159,64 +200,68 @@ export default function PromotionList() {
                     </Button>
                 </DialogTrigger>
             </div>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Title</TableHead>
-                        <TableHead className="hidden md:table-cell">Discount</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>
-                            <span className="sr-only">Actions</span>
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {promotions.map((promo) => (
-                        <TableRow key={promo.id}>
-                            <TableCell>
-                                <div className="font-medium">{promo.title}</div>
-                                <div className="hidden text-sm text-muted-foreground md:inline">
-                                    {promo.description}
-                                </div>
-                            </TableCell>
-                            <TableCell className="hidden md:table-cell">
-                                {promo.type === 'percentage' ? `${promo.discount}%` : `₹${promo.discount.toFixed(2)}`}
-                            </TableCell>
-                            <TableCell>
-                                <Badge variant={promo.status === 'active' ? 'default' : 'outline'} className={cn('capitalize', promo.status === 'active' ? 'bg-green-500/80 hover:bg-green-600/80' : '')}>
-                                    {promo.status}
-                                </Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">Promotion Actions</span>
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem onSelect={() => handleEdit(promo)}>Edit</DropdownMenuItem>
-                                        {promo.status === 'active' ? (
-                                            <DropdownMenuItem onSelect={() => handleStatusChange(promo.id, 'inactive')}>Deactivate</DropdownMenuItem>
-                                        ) : (
-                                            <DropdownMenuItem onSelect={() => handleStatusChange(promo.id, 'active')}>Activate</DropdownMenuItem>
-                                        )}
-                                        <DropdownMenuItem onSelect={() => handleDeleteRequest(promo)} className="text-destructive">Delete</DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                     {promotions.length === 0 && (
+             {isLoading ? (
+                <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>
+            ) : (
+                <Table>
+                    <TableHeader>
                         <TableRow>
-                            <TableCell colSpan={4} className="h-24 text-center">
-                                No promotions found.
-                            </TableCell>
+                            <TableHead>Title</TableHead>
+                            <TableHead className="hidden md:table-cell">Discount</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>
+                                <span className="sr-only">Actions</span>
+                            </TableHead>
                         </TableRow>
-                    )}
-                </TableBody>
-            </Table>
+                    </TableHeader>
+                    <TableBody>
+                        {promotions && promotions.map((promo) => (
+                            <TableRow key={promo.id}>
+                                <TableCell>
+                                    <div className="font-medium">{promo.title}</div>
+                                    <div className="hidden text-sm text-muted-foreground md:inline">
+                                        {promo.description}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="hidden md:table-cell">
+                                    {promo.type === 'percentage' ? `${promo.discount}%` : `₹${promo.discount.toFixed(2)}`}
+                                </TableCell>
+                                <TableCell>
+                                    <Badge variant={promo.status === 'active' ? 'default' : 'outline'} className={cn('capitalize', promo.status === 'active' ? 'bg-green-500/80 hover:bg-green-600/80' : '')}>
+                                        {promo.status}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Promotion Actions</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onSelect={() => handleEdit(promo)}>Edit</DropdownMenuItem>
+                                            {promo.status === 'active' ? (
+                                                <DropdownMenuItem onSelect={() => handleStatusChange(promo.id, 'inactive')}>Deactivate</DropdownMenuItem>
+                                            ) : (
+                                                <DropdownMenuItem onSelect={() => handleStatusChange(promo.id, 'active')}>Activate</DropdownMenuItem>
+                                            )}
+                                            <DropdownMenuItem onSelect={() => handleDeleteRequest(promo)} className="text-destructive">Delete</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                        {promotions && promotions.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={4} className="h-24 text-center">
+                                    No promotions found.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            )}
             <DialogContent className="sm:max-w-[480px]">
                 <PromotionForm promotion={editingPromotion} onSave={handleSave} onCancel={handleCancel} />
             </DialogContent>
