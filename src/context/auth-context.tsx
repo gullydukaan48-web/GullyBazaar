@@ -116,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     // Use non-blocking write with error handling
-    setDoc(userDocRef, newUser)
+    await setDoc(userDocRef, newUser)
       .then(async () => {
         setUser(newUser);
         if ((newUser.type === 'dukaan' || newUser.type === 'delivery') && newUser.pincode) {
@@ -322,30 +322,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const addOrder = async (order: Omit<Order, 'id'>) => {
-    if (!user || !firestore) return;
-    
+    if (!user || !firestore) {
+      // No need to throw here, just exit. The calling component will handle the UI.
+      return;
+    }
+  
     const ordersCollectionRef = collection(firestore, 'orders');
     
-    // Use a non-blocking write for order creation and chain error handling
+    // Non-blocking write: initiate the addDoc and handle results in then/catch
     addDoc(ordersCollectionRef, order)
       .then(newOrderRef => {
-        // Non-blocking update for the order ID
-        updateDoc(newOrderRef, { id: newOrderRef.id }).catch(error => {
-          console.error("Error updating order with ID:", error);
-          const permissionError = new FirestorePermissionError({
-            path: newOrderRef.path,
-            operation: 'update',
-            requestResourceData: { id: newOrderRef.id },
+        // Success: now update the new document with its own ID.
+        // This is also non-blocking.
+        updateDoc(newOrderRef, { id: newOrderRef.id })
+          .catch(error => {
+            console.error("Error updating order with ID:", error);
+            // If updating the ID fails, emit a contextual error.
+            const permissionError = new FirestorePermissionError({
+              path: newOrderRef.path,
+              operation: 'update',
+              requestResourceData: { id: newOrderRef.id },
+            });
+            errorEmitter.emit('permission-error', permissionError);
           });
-          errorEmitter.emit('permission-error', permissionError);
-        });
-
-        // After successfully initiating the order creation, update the user's cart
+  
+        // Concurrently, clear the user's cart in a non-blocking way.
         const userDocRef = doc(firestore, 'users', user.id);
         updateDoc(userDocRef, { cart: [] })
           .then(() => {
-            // Optimistically update local state
-            setUser({ ...user, cart: [] });
+            // Optimistically update local state for immediate UI feedback.
+            setUser(currentUser => currentUser ? { ...currentUser, cart: [] } : null);
           })
           .catch(error => {
             console.error("Error clearing user cart:", error);
@@ -355,24 +361,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               requestResourceData: { cart: [] },
             });
             errorEmitter.emit('permission-error', permissionError);
-            // Decide if we need to revert something or just notify the user
-            // For now, we'll just log and emit.
           });
-
       })
       .catch(error => {
-        // This catches permission errors on the initial `addDoc`
+        // This catches permission errors specifically on the initial 'addDoc' operation.
         const permissionError = new FirestorePermissionError({
-          path: ordersCollectionRef.path,
+          path: ordersCollectionRef.path, // The path is the collection path for a create operation
           operation: 'create',
           requestResourceData: order,
         });
         errorEmitter.emit('permission-error', permissionError);
-        // We re-throw here to stop the rest of the process (e.g., toast notifications)
+        // We re-throw the error to ensure the calling component (CheckoutPage) can catch it
+        // and prevent further actions like showing a success toast.
         throw permissionError;
       });
   };
-
+  
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
     if (user && firestore) {
       const orderRef = doc(firestore, 'orders', orderId);
