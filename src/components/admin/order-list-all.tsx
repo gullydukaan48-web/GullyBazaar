@@ -33,8 +33,7 @@ export default function AllOrderList() {
       return query(collection(firestore, "orders"), limit(50));
     }
     
-    // Fallback for other user types to prevent permission errors,
-    // though this component is intended for the admin dashboard.
+    // Fallback for other user types to prevent permission errors.
     // This is the critical fix.
     const userFilter = user.type === 'dukaan' ? 'dukaanId' : 'customerId';
     return query(
@@ -108,4 +107,5 @@ export default function AllOrderList() {
     </Table>
   );
 }
+
 
