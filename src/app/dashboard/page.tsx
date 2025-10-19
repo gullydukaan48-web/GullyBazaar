@@ -14,17 +14,15 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { firestore } = useFirebase();
 
-  // FIX: Ensure query only runs if user and user.id exist.
   const ordersQuery = useMemoFirebase(() => {
     if (!user || !user.id || !firestore) return null;
     return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
   }, [user?.id, firestore]);
   
-  // FIX: Ensure query only runs if user and user.id exist.
   const promotionsQuery = useMemoFirebase(() => {
     if (!user || !user.id || !firestore) return null;
-    // Assuming promotions are stored under the user's/dukaan's subcollection
-    return query(collection(firestore, 'users', user.id, 'promotions'));
+    // Correctly query the top-level 'promotions' collection for the specific dukaan
+    return query(collection(firestore, "promotions"), where("dukaanId", "==", user.id));
   }, [user?.id, firestore]);
 
   const { data: orders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
