@@ -3,64 +3,87 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    // Helper Functions
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
     function isAdmin() {
+      // In a real app, this should check a custom claim, not an email.
+      // See: https://firebase.google.com/docs/auth/admin/custom-claims
       return request.auth.token.email == 'admin@gullybazaar.com';
     }
 
-    // Admin Access: Admins can read and write all data.
+    // Default Deny: Lock down all documents by default.
     match /{document=**} {
       allow read, write: if isAdmin();
     }
-
-    // Orders collection rules
-    match /orders/{orderId} {
-      // Allow customers to create their own orders.
-      allow create: if request.auth.uid == request.resource.data.customerId;
-      
-      // Allow customers to read their own orders.
-      allow get: if request.auth.uid == resource.data.customerId;
-      
-      // Allow Dukaan partners to read orders associated with their store.
-      // This rule enables querying by dukaanId.
-      allow list, get: if request.auth.uid == resource.data.dukaanId;
-    }
-
-    // Products can be read by anyone, but only written by the associated Dukaan partner.
-    match /products/{productId} {
-      allow read: if true;
-      allow write: if request.auth.uid == request.resource.data.dukaanId;
+    
+    // USERS
+    // Allow users to read and update their own profile.
+    match /users/{userId} {
+      allow read, update: if isOwner(userId);
     }
     
-    // User documents can only be read or updated by the owner.
-    match /users/{userId} {
-       allow read, update: if request.auth.uid == userId;
-    }
-
-    // Notifications can only be accessed by the owner.
-    match /users/{userId}/notifications/{notificationId} {
-      allow read, write: if request.auth.uid == userId;
-    }
-
-    // Reviews can be created by any authenticated user.
-    match /reviews/{reviewId} {
-        allow create: if request.auth != null;
-    }
-
-    // Chats are accessible only by the customer, dukaan, or delivery partner involved in the order.
-    match /chats/{orderId}/messages/{messageId} {
-       allow read, write: if get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid || 
-                            get(/databases/$(database)/documents/orders/$(orderId)).data.dukaanId == request.auth.uid ||
-                            get(/databases/$(database)/documents/orders/$(orderId)).data.deliveryPartnerId == request.auth.uid;
-    }
-
-    // Payouts can only be read by the vendor they belong to.
-    match /payouts/{payoutId} {
-        allow read: if request.auth.uid == resource.data.vendorId;
-    }
-
-    // Public configuration like serviceable pincodes are readable by anyone.
-    match /publicConfig/{docId} {
+    // PUBLIC CONFIG
+    // Anyone can read the list of serviceable pincodes.
+    match /publicConfig/serviceablePincodes {
       allow get: if true;
     }
+
+    // PRODUCTS
+    // Anyone can read the public products listing.
+    // Writes are managed by backend processes (or admin).
+    match /products/{productId} {
+      allow read: if true;
+    }
+    
+    // User-specific products (for Dukaans)
+    // A dukaan owner can manage their own products.
+    match /users/{userId}/products/{productId} {
+      allow read, write, delete: if isOwner(userId);
+    }
+
+    // ORDERS
+    match /orders/{orderId} {
+      // CUSTOMER: Can create their own order.
+      allow create: if isOwner(request.resource.data.customerId);
+      
+      // CUSTOMER & DUKAAN: Can read an order they are part of.
+      allow get: if isOwner(resource.data.customerId) || isOwner(resource.data.dukaanId);
+      
+      // DUKAAN: Can update an order they are part of.
+      allow update: if isOwner(resource.data.dukaanId);
+      
+      // DUKAAN: Can query for their own orders.
+      // This is the key rule to fix the dashboard list view.
+      allow list: if request.auth.uid == request.query.where.dukaanId;
+    }
+    
+    // CHATS
+    // Only participants (customer, dukaan, delivery) of an order can read/write to its chat.
+    match /chats/{orderId}/messages/{messageId} {
+      allow read, create: if isOwner(get(/databases/$(database)/documents/orders/$(orderId)).data.customerId) ||
+                           isOwner(get(/databases/$(database)/documents/orders/$(orderId)).data.dukaanId) ||
+                           isOwner(get(/databases/$(database)/documents/orders/$(orderId)).data.deliveryPartnerId);
+    }
+
+    // REVIEWS
+    // Anyone can read reviews.
+    match /reviews/{reviewId} {
+      allow read: if true;
+      // Users can only create reviews if they were the customer on that order.
+      allow create: if isOwner(get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.customerId);
+    }
+
+    // PROMOTIONS & PAYOUTS (Managed by Admin/Backend)
+    match /promotions/{promotionId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /payouts/{payoutId} {
+       allow read, write: if isAdmin();
+    }
+    
   }
 }
