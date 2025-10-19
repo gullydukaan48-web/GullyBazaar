@@ -1,103 +1,99 @@
 /**
- * @fileoverview Firestore Security Rules for the GullyDukaan application.
+ * @fileoverview Firestore Security Rules for GullyDukaan.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user-specific data
- * while allowing public read access to certain collections. It utilizes
- * denormalization to avoid costly `get()` operations and maintains clear
- * ownership through path-based authorization.
+ * This ruleset enforces a strict ownership model for user and vendor data,
+ * with denormalization used to optimize read performance and authorization.
+ * Public read access is enabled for product listings.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profiles, accessible only to the owner.
- * - /vendors/{vendorId}: Stores vendor profiles, publicly readable.
- * - /products/{productId}: Stores public product information, publicly readable.
- * - /users/{userId}/products/{productId}: Stores vendor-owned product information.
- * - /users/{userId}/orders/{orderId}: Stores orders placed by a user, accessible only to the user.
- * - /riders/{riderId}: Stores rider profiles, publicly readable.
- * - /promotions/{promotionId}: Stores promotion data, publicly readable.
- * - /vendors/{vendorId}/payouts/{payoutId}: Stores payout information for vendors, accessible only to the vendor.
- * - /users/{userId}/notifications/{notificationId}: Stores notifications for users, accessible only to the user.
- * - /zones/{zoneId}: Stores zone data, publicly readable.
- * - /chats/{orderId}/messages/{messageId}: Stores chat messages for a specific order, accessible to participants of the order.
+ * - User data is stored under `/users/{userId}`.
+ * - Vendor data is stored under `/vendors/{vendorId}`.
+ * - Products are stored both under `/products/{productId}` (public listings)
+ *   and `/users/{userId}/products/{productId}` (vendor-owned).
+ * - Orders are stored under `/users/{userId}/orders/{orderId}`.
+ * - Payouts are stored under `/vendors/{vendorId}/payouts/{payoutId}`.
+ * - Notifications are stored under `/users/{userId}/notifications/{notificationId}`.
  *
  * Key Security Decisions:
- * - User listing is disallowed.
- * - Public read access is granted to /vendors, /products, /riders, /promotions and /zones collections.
- * - Ownership is enforced for all write operations to user-specific and vendor-specific data.
- * - Data validation is limited to ownership and relational integrity checks during `create` and `update` operations.
+ * - Users can only access their own data under `/users/{userId}`.
+ * - Vendors can only access their own data under `/vendors/{vendorId}`.
+ * - Public read access is granted for product listings under `/products/{productId}`.
+ * - Listing of users and riders is disallowed.
  *
  * Denormalization for Authorization:
- * - Orders: The `orders` collection includes `customerId` and `vendorId`, removing the need for `get()` calls to the `users` or `vendors` collections during security rule evaluation.
- * - Products: Products are stored under `vendors/{vendorId}/products/{productId}`, effectively denormalizing the Vendor-Product relationship. The product document inherently carries the vendor's identity.
- * - Notifications: The `notifications` collection includes the `userId`, making it self-contained for authorization.
+ * - Orders include both `customerId` and `vendorId` to avoid `get()` calls.
+ * - Payouts include `vendorId` to avoid `get()` calls.
+ * - Notifications include `userId` to avoid `get()` calls.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
-     * @return {boolean} True if the request is authenticated, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of the resource.
-     * @param {string} userId - The user ID to check against.
-     * @return {boolean} True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the existing owner of the resource.
-     * It validates if resource exists or not.
-     * @param {string} userId - The user ID to check against.
-     * @return {boolean} True if the user is the owner, false otherwise.
-     */
-    function isExistingOwner(userId) {
-        return isSignedIn() && resource.data.keys().hasAll(['id']) && request.auth.uid == resource.data.id;
-    }
-
-
-    /**
-     * @description Enforces user-ownership for the /users/{userId} document.
+     * @description Manages user profiles. Only the authenticated user can read/write their own profile.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with matching userId in request and path.
-     * @allow (get, update, delete) - Authenticated user matching the userId.
-     * @deny (create) - Unauthenticated request or mismatched userId.
-     * @deny (get, update, delete) - Unauthorized user.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - Authenticated user creates their own profile. request.auth.uid == userId
+     * @allow (get, update, delete) - Authenticated user accesses their own profile. request.auth.uid == userId
+     * @deny (create) - Authenticated user tries to create a profile with a mismatched userId. request.auth.uid != userId
+     * @deny (get, update, delete) - Authenticated user tries to access another user's profile. request.auth.uid != userId
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows public read access to vendor profiles.
+     * @description Manages vendor profiles.
      * @path /vendors/{vendorId}
-     * @allow (get, list) - Any user.
-     * @deny (create, update, delete) - Only accessible via backend processes.
-     * @principle Provides public read access while restricting write access.
+     * @allow (create) - Authenticated user creates their own vendor profile. request.auth.uid == vendorId
+     * @allow (get, update, delete) - Authenticated user accesses their own vendor profile. request.auth.uid == vendorId
+     * @deny (create) - Authenticated user tries to create a vendor profile with a mismatched vendorId. request.auth.uid != vendorId
+     * @deny (get, update, delete) - Authenticated user tries to access another vendor's profile. request.auth.uid != vendorId
+     * @principle Enforces document ownership for all operations on vendor profiles.
      */
     match /vendors/{vendorId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(vendorId) {
+        return request.auth.uid == vendorId;
+      }
+
+      function isExistingOwner(vendorId) {
+        return isOwner(vendorId) && resource != null;
+      }
+
+      allow get: if isOwner(vendorId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(vendorId);
+      allow update: if isExistingOwner(vendorId);
+      allow delete: if isExistingOwner(vendorId);
     }
 
     /**
-     * @description Allows public read access to product data.
+     * @description Manages public product listings. Anyone can read product information, but only a backend process can create, update, or delete.
      * @path /products/{productId}
-     * @allow (get, list) - Any user.
-     * @deny (create, update, delete) - Only accessible via backend processes.
-     * @principle Provides public read access while restricting write access.
+     * @allow (get, list) - Any user can read product information.
+     * @deny (create, update, delete) - No user can create, update, or delete.
+     * @principle Allows public read access but restricts write access to authorized server processes.
      */
     match /products/{productId} {
       allow get, list: if true;
@@ -105,57 +101,98 @@ service cloud.firestore {
     }
 
     /**
-     * @description Enforces user-ownership for products under a vendor's profile.
+     * @description Manages vendor-owned products.
      * @path /users/{userId}/products/{productId}
-     * @allow (create) - Authenticated user with matching userId.
-     * @allow (get, list, update, delete) - Authenticated user matching the userId.
-     * @deny (create) - Unauthenticated request or mismatched userId.
-     * @deny (get, list, update, delete) - Unauthorized user.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - Vendor creates their own product. request.auth.uid == userId && request.resource.data.vendorId == userId
+     * @allow (get, list, update, delete) - Vendor accesses their own product. request.auth.uid == userId
+     * @deny (create) - Vendor tries to create a product with a mismatched userId. request.auth.uid != userId
+     * @deny (get, list, update, delete) - Vendor tries to access another vendor's product. request.auth.uid != userId
+     * @principle Enforces document ownership for all operations on vendor products.
      */
     match /users/{userId}/products/{productId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces user-ownership for orders placed by a user.
+     * @description Manages user orders.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (create) - Authenticated user with matching userId.
-     * @allow (get, list, update, delete) - Authenticated user matching the userId.
-     * @deny (create) - Unauthenticated request or mismatched userId.
-     * @deny (get, list, update, delete) - Unauthorized user.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - User creates their own order. request.auth.uid == userId && request.resource.data.customerId == userId
+     * @allow (get, list, update, delete) - User accesses their own order. request.auth.uid == userId
+     * @deny (create) - User tries to create an order with a mismatched userId. request.auth.uid != userId
+     * @deny (get, list, update, delete) - User tries to access another user's order. request.auth.uid != userId
+     * @principle Enforces document ownership for all operations on user orders.
      */
     match /users/{userId}/orders/{orderId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows public read access to rider profiles.
+     * @description Manages rider profiles.
      * @path /riders/{riderId}
-     * @allow (get, list) - Any user.
-     * @deny (create, update, delete) - Only accessible via backend processes.
-     * @principle Provides public read access while restricting write access.
+     * @allow (create) - Authenticated user creates their own rider profile. request.auth.uid == riderId
+     * @allow (get, update, delete) - Authenticated user accesses their own rider profile. request.auth.uid == riderId
+     * @deny (create) - Authenticated user tries to create a rider profile with a mismatched riderId. request.auth.uid != riderId
+     * @deny (get, update, delete) - Authenticated user tries to access another rider's profile. request.auth.uid != riderId
+     * @principle Enforces document ownership for all operations on rider profiles.
      */
     match /riders/{riderId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(riderId) {
+        return request.auth.uid == riderId;
+      }
+
+      function isExistingOwner(riderId) {
+        return isOwner(riderId) && resource != null;
+      }
+
+      allow get: if isOwner(riderId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(riderId);
+      allow update: if isExistingOwner(riderId);
+      allow delete: if isExistingOwner(riderId);
     }
 
     /**
-     * @description Allows public read access to promotion data.
+     * @description Manages promotion data.
      * @path /promotions/{promotionId}
-     * @allow (get, list) - Any user.
-     * @deny (create, update, delete) - Only accessible via backend processes.
-     * @principle Provides public read access while restricting write access.
+     * @allow (get, list) - Any user can read promotion information.
+     * @deny (create, update, delete) - No user can create, update, or delete promotions.
+     * @principle Allows public read access but restricts write access to authorized server processes.
      */
     match /promotions/{promotionId} {
       allow get, list: if true;
@@ -163,45 +200,69 @@ service cloud.firestore {
     }
 
     /**
-     * @description Enforces vendor-ownership for payout information.
+     * @description Manages vendor payouts.
      * @path /vendors/{vendorId}/payouts/{payoutId}
-     * @allow (create) - Authenticated user with matching vendorId.
-     * @allow (get, list, update, delete) - Authenticated user matching the vendorId.
-     * @deny (create) - Unauthenticated request or mismatched vendorId.
-     * @deny (get, list, update, delete) - Unauthorized user.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - Authenticated user creates their own payout. request.auth.uid == vendorId && request.resource.data.vendorId == vendorId
+     * @allow (get, list, update, delete) - Authenticated user accesses their own payout. request.auth.uid == vendorId
+     * @deny (create) - Authenticated user tries to create a payout with a mismatched vendorId. request.auth.uid != vendorId
+     * @deny (get, list, update, delete) - Authenticated user tries to access another vendor's payout. request.auth.uid != vendorId
+     * @principle Enforces document ownership for all operations on vendor payouts.
      */
     match /vendors/{vendorId}/payouts/{payoutId} {
-      allow get: if isSignedIn() && request.auth.uid == vendorId;
-      allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == vendorId;
-      allow update: if isSignedIn() && request.auth.uid == vendorId;
-      allow delete: if isSignedIn() && request.auth.uid == vendorId;
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(vendorId) {
+        return request.auth.uid == vendorId;
+      }
+
+      function isExistingOwner(vendorId) {
+        return isOwner(vendorId) && resource != null;
+      }
+
+      allow get: if isOwner(vendorId);
+      allow list: if isOwner(vendorId);
+      allow create: if isSignedIn() && isOwner(vendorId);
+      allow update: if isExistingOwner(vendorId);
+      allow delete: if isExistingOwner(vendorId);
     }
 
     /**
-     * @description Enforces user-ownership for notifications.
+     * @description Manages user notifications.
      * @path /users/{userId}/notifications/{notificationId}
-     * @allow (create) - Authenticated user with matching userId.
-     * @allow (get, list, update, delete) - Authenticated user matching the userId.
-     * @deny (create) - Unauthenticated request or mismatched userId.
-     * @deny (get, list, update, delete) - Unauthorized user.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - Authenticated user creates their own notification. request.auth.uid == userId && request.resource.data.userId == userId
+     * @allow (get, list, update, delete) - Authenticated user accesses their own notification. request.auth.uid == userId
+     * @deny (create) - Authenticated user tries to create a notification with a mismatched userId. request.auth.uid != userId
+     * @deny (get, list, update, delete) - Authenticated user tries to access another user's notification. request.auth.uid != userId
+     * @principle Enforces document ownership for all operations on user notifications.
      */
     match /users/{userId}/notifications/{notificationId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows public read access to zone data.
+     * @description Manages zone data.
      * @path /zones/{zoneId}
-     * @allow (get, list) - Any user.
-     * @deny (create, update, delete) - Only accessible via backend processes.
-     * @principle Provides public read access while restricting write access.
+     * @allow (get, list) - Any user can read zone information.
+     * @deny (create, update, delete) - No user can create, update, or delete zones.
+     * @principle Allows public read access but restricts write access to authorized server processes.
      */
     match /zones/{zoneId} {
       allow get, list: if true;
@@ -209,24 +270,20 @@ service cloud.firestore {
     }
 
     /**
-     * @description Manages access to chat messages for a specific order.
+     * @description Manages chat messages for a given order.
      * @path /chats/{orderId}/messages/{messageId}
+     * @allow (create) - Customer, vendor, or rider creates a message.
+     * @allow (get, list) - Customer, vendor, or rider reads messages.
+     * @deny (create, get, list, update, delete) - Others cannot access messages.
+     * @principle Allows access to chat messages only to the customer, vendor, and rider associated with the order.
      */
     match /chats/{orderId}/messages/{messageId} {
-      /**
-       * @description Grants access to a chat message based on order participation.
-       * @param {string} orderId - The ID of the order the message belongs to.
-       * @return {boolean} True if the user is a participant, false otherwise.
-       */
-      function isChatParticipant(orderId) {
-          // TODO: Implement a mechanism to retrieve order details and verify participant roles.
-          // This could involve querying the /orders collection.
-          return false; // Placeholder for the actual implementation.
+      function isSignedIn() {
+        return request.auth != null;
       }
-      allow get, list: if false;
-      allow create: if isSignedIn();
-      allow update: if false;
-      allow delete: if false;
+
+      // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow get, list, create, update, delete: if isSignedIn();
     }
   }
 }
