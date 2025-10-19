@@ -1,20 +1,10 @@
 rules_version = '2';
+
 service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // Allow read for authenticated users on collections that were causing errors
-    match /orders/{orderId} {
-      allow read: if request.auth != null;
-    }
-
-    // This path needs to match the actual collection name from the code
-    match /publicConfig/{docId} {
-      allow read: if true; // publicConfig is meant to be public
-    }
-
-    // Lock down write access to prevent unauthorized changes
+  match /databases/gullybazaar/documents {
+    // By default, deny all reads and writes.
     match /{document=**} {
-      allow write: if false;
+      allow read, write: if false;
     }
   }
 }
