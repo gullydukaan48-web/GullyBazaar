@@ -17,13 +17,13 @@ export default function DashboardPage() {
   const ordersQuery = useMemoFirebase(() => {
     if (!user || !user.id || !firestore) return null;
     return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
-  }, [user?.id, firestore]);
+  }, [user, firestore]);
   
   const promotionsQuery = useMemoFirebase(() => {
     if (!user || !user.id || !firestore) return null;
     // Correctly query the top-level 'promotions' collection for the specific dukaan
     return query(collection(firestore, "promotions"), where("dukaanId", "==", user.id));
-  }, [user?.id, firestore]);
+  }, [user, firestore]);
 
   const { data: orders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
   const { data: promotions, isLoading: isLoadingPromotions } = useCollection<Promotion>(promotionsQuery);

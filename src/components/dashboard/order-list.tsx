@@ -36,7 +36,7 @@ export default function OrderList() {
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user || !user.id) return null;
     return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
-  }, [firestore, user?.id]);
+  }, [firestore, user]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
 
