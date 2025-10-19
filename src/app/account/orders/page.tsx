@@ -30,7 +30,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useCollection, useDoc, useFirebase, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc, onSnapshot, GeoPoint } from 'firebase/firestore';
+import { collection, query, where, doc, onSnapshot, GeoPoint, limit } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -345,7 +345,7 @@ export default function OrdersPage() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, "orders"), where("customerId", "==", user.id));
+    return query(collection(firestore, "orders"), where("customerId", "==", user.id), limit(50));
   }, [firestore, user]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
