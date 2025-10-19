@@ -9,10 +9,14 @@ service cloud.firestore {
     
     // Rule for the 'orders' collection: 
     match /orders/{orderId} {
-      // Allow only authenticated users to 'create' new documents
+      // Allow an authenticated user to create a new order
       allow create: if request.auth.uid != null;
-      // Allow a dukaan owner to read their own orders
-      allow read: if request.auth.uid == resource.data.dukaanId;
+      
+      // Allow a user to read their own order (customer or dukaan)
+      allow get: if request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.dukaanId;
+
+      // Allow a dukaan owner to LIST orders belonging to them
+      allow list: if request.auth.uid == request.query.filters.dukaanId;
     }
   }
 }
