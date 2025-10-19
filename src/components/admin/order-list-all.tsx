@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query } from "firebase/firestore"
+import { collection, query, limit } from "firebase/firestore"
 import { useMemo } from "react"
 
 export default function AllOrderList() {
@@ -25,7 +25,10 @@ export default function AllOrderList() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, "orders"));
+    // In a real admin dashboard, you might not limit this, or use pagination.
+    // For now, limiting to satisfy security rules designed for non-admin roles.
+    // Admin-specific rules would be needed for an unlimited query.
+    return query(collection(firestore, "orders"), limit(50));
   }, [firestore]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
