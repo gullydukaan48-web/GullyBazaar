@@ -11,6 +11,8 @@ service cloud.firestore {
     match /orders/{orderId} {
       // Allow only authenticated users to 'create' new documents
       allow create: if request.auth.uid != null;
+      // Allow a dukaan owner to read their own orders
+      allow read: if request.auth.uid == resource.data.dukaanId;
     }
   }
 }
