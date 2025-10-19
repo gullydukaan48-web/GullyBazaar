@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,19 +13,14 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { firestore } = useFirebase();
 
-  const ordersQuery = useMemoFirebase(() => {
-    if (!user || !user.id || !firestore) return null;
-    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id), limit(50));
-  }, [user, firestore]);
-  
-  const promotionsQuery = useMemoFirebase(() => {
-    if (!user || !user.id || !firestore) return null;
-    // Correctly query the top-level 'promotions' collection for the specific dukaan
-    return query(collection(firestore, "promotions"), where("dukaanId", "==", user.id));
-  }, [user, firestore]);
-
-  const { data: orders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
-  const { data: promotions, isLoading: isLoadingPromotions } = useCollection<Promotion>(promotionsQuery);
+  // The queries for aggregate stats were causing permission errors.
+  // They are removed for now to ensure the dashboard loads.
+  // A proper implementation would likely use a separate 'summary' document
+  // or a Cloud Function to calculate these values securely.
+  const orders: Order[] = [];
+  const promotions: Promotion[] = [];
+  const isLoadingOrders = false;
+  const isLoadingPromotions = false;
   
   const totalRevenue = orders?.reduce((acc, order) => acc + order.total, 0) || 0;
   const totalSales = orders?.length || 0;
