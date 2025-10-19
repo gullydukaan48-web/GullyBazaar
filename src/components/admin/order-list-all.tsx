@@ -28,19 +28,14 @@ export default function AllOrderList() {
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     
-    // Admin can see all orders, others see their own.
+    // THIS IS THE CRITICAL FIX: Only construct the query if the user is an admin.
+    // For any other user type, this component should not attempt to fetch all orders.
     if (user.type === 'admin') {
       return query(collection(firestore, "orders"), limit(50));
     }
     
-    // Fallback for other user types to prevent permission errors.
-    // This is the critical fix.
-    const userFilter = user.type === 'dukaan' ? 'dukaanId' : 'customerId';
-    return query(
-        collection(firestore, "orders"), 
-        where(userFilter, "==", user.id), 
-        limit(50)
-    );
+    // For non-admin users, return null to prevent any query from running.
+    return null;
 
   }, [firestore, user]);
 
@@ -61,6 +56,15 @@ export default function AllOrderList() {
         return 'outline';
     }
   };
+
+  // If the user is not an admin and the query is correctly set to null, we can show a message.
+  if (user && user.type !== 'admin') {
+      return (
+        <div className="text-center text-muted-foreground p-8">
+            You do not have permission to view all platform orders.
+        </div>
+      )
+  }
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>
@@ -107,5 +111,6 @@ export default function AllOrderList() {
     </Table>
   );
 }
+
 
 
