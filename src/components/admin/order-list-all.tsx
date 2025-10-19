@@ -14,22 +14,36 @@ import {
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import type { Order } from "@/lib/types"
+import type { Order, User } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, limit } from "firebase/firestore"
+import { collection, query, limit, where } from "firebase/firestore"
 import { useMemo } from "react"
+import { useAuth } from "@/context/auth-context"
 
 export default function AllOrderList() {
   const { firestore } = useFirebase();
+  const { user } = useAuth(); // Get the current user to check their role
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    // In a real admin dashboard, you might not limit this, or use pagination.
-    // For now, limiting to satisfy security rules designed for non-admin roles.
-    // Admin-specific rules would be needed for an unlimited query.
-    return query(collection(firestore, "orders"), limit(50));
-  }, [firestore]);
+    if (!firestore || !user) return null;
+    
+    // Admin can see all orders, others see their own.
+    if (user.type === 'admin') {
+      return query(collection(firestore, "orders"), limit(50));
+    }
+    
+    // Fallback for other user types to prevent permission errors,
+    // though this component is intended for the admin dashboard.
+    // This is the critical fix.
+    const userFilter = user.type === 'dukaan' ? 'dukaanId' : 'customerId';
+    return query(
+        collection(firestore, "orders"), 
+        where(userFilter, "==", user.id), 
+        limit(50)
+    );
+
+  }, [firestore, user]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
 
