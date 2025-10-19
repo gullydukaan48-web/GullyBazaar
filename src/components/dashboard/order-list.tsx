@@ -24,7 +24,7 @@ import type { Order } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/auth-context"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, where, doc, updateDoc, arrayUnion } from "firebase/firestore"
+import { collection, query, where, doc, updateDoc, arrayUnion, limit } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import ChatDialog from "../chat-dialog"
 
@@ -35,7 +35,7 @@ export default function OrderList() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user || !user.id) return null;
-    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
+    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id), limit(50));
   }, [firestore, user]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);

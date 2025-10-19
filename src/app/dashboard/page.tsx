@@ -7,7 +7,7 @@ import SalesChart from "@/components/dashboard/sales-chart";
 import RecentOrders from "@/components/dashboard/recent-orders";
 import { useAuth } from "@/context/auth-context";
 import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { collection, query, where, limit } from "firebase/firestore";
 import type { Order, Promotion } from "@/lib/types";
 
 export default function DashboardPage() {
@@ -16,7 +16,7 @@ export default function DashboardPage() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!user || !user.id || !firestore) return null;
-    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id));
+    return query(collection(firestore, "orders"), where("dukaanId", "==", user.id), limit(50));
   }, [user, firestore]);
   
   const promotionsQuery = useMemoFirebase(() => {
