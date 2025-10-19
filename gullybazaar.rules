@@ -1,22 +1,42 @@
 rules_version = '2';
+
+function isAdmin() {
+  return request.auth.token.email == 'admin@gullybazaar.com';
+}
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Global rule to lock everything down by default
+    // Admins have full access to all data
     match /{document=**} {
-      allow read, write: if false; 
+      allow read, write: if isAdmin();
     }
     
-    // Rule for the 'orders' collection: 
+    // Rule for creating orders
     match /orders/{orderId} {
-      // Allow an authenticated user to create a new order
-      allow create: if request.auth.uid != null;
+      allow create: if request.auth.uid != null && request.auth.uid == request.resource.data.customerId;
       
-      // Allow a user to read their own order (customer or dukaan)
-      allow get: if request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.dukaanId;
+      // Allow a dukaan owner to list and read their own orders
+      allow get, list: if request.auth.uid != null && request.auth.uid == resource.data.dukaanId;
+    }
+    
+    // Customers can see their own user data
+    match /users/{userId} {
+        allow get: if request.auth.uid == userId;
+        allow update: if request.auth.uid == userId;
+    }
 
-      // Allow a dukaan owner to LIST orders belonging to them
-      allow list: if request.auth.uid == request.query.filters.dukaanId;
+    // Public read access for products and serviceable pincodes
+    match /products/{productId} {
+        allow get, list: if true;
+    }
+     match /publicConfig/{docId} {
+        allow get: if true;
+    }
+
+    // Allow logged-in users to read from chats they are part of
+    match /chats/{orderId}/messages/{messageId} {
+        allow read, create: if request.auth.uid != null && (request.auth.uid == resource.data.authorId || get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid || get(/databases/$(database)/documents/orders/$(orderId)).data.dukaanId == request.auth.uid || get(/databases/$(database)/documents/orders/$(orderId)).data.deliveryPartnerId == request.auth.uid);
     }
   }
 }
