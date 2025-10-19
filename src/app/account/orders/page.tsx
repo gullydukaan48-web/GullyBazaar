@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useAuth } from '@/context/auth-context';
@@ -346,7 +345,11 @@ export default function OrdersPage() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, "orders"), where("customerId", "==", user.id), limit(50));
+    return query(
+        collection(firestore, "orders"), 
+        where("customerId", "==", user.id), 
+        limit(50)
+    );
   }, [firestore, user]);
 
   const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
@@ -385,3 +388,5 @@ export default function OrdersPage() {
     </div>
   );
 }
+
+    
